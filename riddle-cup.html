@@ -1,0 +1,440 @@
+<title>Thanksgiving Riddle Cup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;700&display=swap">
+<style>
+/* Layout: single column, phone first. Hub of four rounds, one question per screen, tally at the end. */
+:root {
+  --bg: #EDEFE8; --panel: #FBFBF7; --panel2: #E4E7DD; --ink: #1B211C; --muted: #5E665C; --line: #CBD1C3;
+  --berry: #93264A; --gold: #9A6F16; --green: #2E6A45; --sky: #2C5F86;
+  --good: #2E6A45; --bad: #A3342B; --onAccent: #FFFFFF;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121511; --panel: #1C201B; --panel2: #262B24; --ink: #E9EEE6; --muted: #9AA397; --line: #343A31;
+  --berry: #E58099; --gold: #D9AC4A; --green: #68B98A; --sky: #78AEDA;
+  --good: #68B98A; --bad: #EE7A6D; --onAccent: #121511;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121511; --panel: #1C201B; --panel2: #262B24; --ink: #E9EEE6; --muted: #9AA397; --line: #343A31;
+  --berry: #E58099; --gold: #D9AC4A; --green: #68B98A; --sky: #78AEDA;
+  --good: #68B98A; --bad: #EE7A6D; --onAccent: #121511;
+  color-scheme: dark }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 540px; margin: 0 auto; padding-block: 16px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 14px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; margin: 0; letter-spacing: -.02em; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.3rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tag { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.btn { border: 0; border-radius: 10px; padding: 14px 22px; font-weight: 700; font-size: 1rem; background: var(--berry); color: var(--onAccent); }
+.btn.alt { background: var(--green); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); padding: 10px 16px; font-size: .9rem; }
+.btn.sm { padding: 10px 16px; font-size: .9rem; }
+.btn:disabled { opacity: .45; cursor: default; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row.end { justify-content: flex-end; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.card p { margin: 0; line-height: 1.55; color: var(--muted); }
+.note { font-size: .84rem; color: var(--muted); line-height: 1.5; }
+
+/* Hub */
+.me { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 16px; width: 100%; text-align: left; color: inherit; }
+.me .who { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me .tot { font-family: var(--display); font-weight: 700; font-size: 1.7rem; color: var(--berry); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.me .tot small { font-family: var(--body); font-size: .78rem; color: var(--muted); font-weight: 600; }
+.rounds { display: flex; flex-direction: column; gap: 8px; }
+.r { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; text-align: left;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; color: inherit; }
+.r:hover { border-color: var(--berry); }
+.r .emo { font-size: 1.6rem; line-height: 1; }
+.r .nm { font-family: var(--display); font-weight: 600; font-size: 1.1rem; }
+.r .bl { font-size: .85rem; color: var(--muted); line-height: 1.4; min-width: 0; }
+.r .sc { font-family: var(--display); font-weight: 700; font-size: 1.4rem; color: var(--green); font-variant-numeric: tabular-nums; }
+.r .sc.none { font-family: var(--body); font-size: .76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+/* Question */
+.meter { display: flex; align-items: center; gap: 10px; }
+.meter .track { flex: 1; min-width: 0; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+.meter .fill { height: 100%; width: 100%; background: var(--green); transition: width .25s linear, background-color .3s; }
+.meter .secs { font-family: var(--display); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: right; }
+.prog { font-size: .78rem; color: var(--muted); font-weight: 700; letter-spacing: .04em; }
+.ask { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.riddle { font-family: var(--display); font-weight: 600; font-size: 1.3rem; line-height: 1.4; text-wrap: balance; }
+.emojis { font-size: 2.6rem; line-height: 1.2; text-align: center; letter-spacing: .08em; }
+.scram { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spacing: .22em; text-align: center; text-transform: uppercase; word-break: break-word; }
+.ans { display: flex; gap: 8px; }
+.ans input { flex: 1; min-width: 0; font: inherit; font-weight: 600; font-size: 1.05rem; padding: 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opts button { text-align: left; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); border-radius: 10px;
+  padding: 14px 16px; font-weight: 600; min-width: 0; }
+.opts button:hover { border-color: var(--berry); }
+.set { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.set button { border: 1px solid var(--line); background: var(--panel2); color: var(--ink); border-radius: 10px; padding: 18px 10px;
+  font-family: var(--display); font-weight: 600; font-size: 1.05rem; min-width: 0; }
+.set button:hover { border-color: var(--berry); }
+
+/* Feedback */
+.fb { border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--line); background: var(--panel); }
+.fb .verdict { font-family: var(--display); font-weight: 700; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+.fb.win .verdict { color: var(--good); }
+.fb.lose .verdict { color: var(--bad); }
+.fb .sol { font-size: 1rem; line-height: 1.5; }
+.fb .sol b { font-family: var(--display); font-weight: 700; font-size: 1.1rem; }
+.fb .why { font-size: .92rem; color: var(--muted); line-height: 1.55; }
+
+/* Result */
+.big { font-family: var(--display); font-weight: 700; font-size: 3.4rem; line-height: 1; color: var(--berry); font-variant-numeric: tabular-nums; }
+.recap { display: flex; flex-direction: column; gap: 6px; }
+.recap div { display: grid; grid-template-columns: 1.3rem 1fr auto; gap: 10px; align-items: baseline; font-size: .9rem; line-height: 1.4; }
+.recap .m { text-align: center; }
+.recap .a { color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+/* Tally */
+.tl { display: flex; flex-direction: column; gap: 8px; }
+.tl .t { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; background: var(--panel2);
+  border-radius: 10px; padding: 11px 12px; font-weight: 600; }
+.tl .t .mark { font-size: 1.1rem; width: 1.4em; text-align: center; }
+.tl .t .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl .t .pt { font-family: var(--display); font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.tl .t .x { border: 0; background: transparent; color: var(--muted); font-size: 1rem; padding: 2px 6px; border-radius: 8px; }
+.add { display: grid; grid-template-columns: 1fr 86px auto; gap: 8px; align-items: center; }
+.add input { width: 100%; box-sizing: border-box; min-width: 0; font: inherit; font-weight: 600; padding: 12px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+@media (max-width: 400px) { .add { grid-template-columns: 1fr 78px; } .add .btn { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .meter .fill { transition: none; } }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------- content */
+const RIDDLES = [
+  { q: "I have a neck but no head, a body but no legs, and I'm stuffed long before I'm dressed.", a: ["turkey"], h: "It's the centrepiece." },
+  { q: "I'm full of ears, yet I've never heard a word.", a: ["corn", "cornfield", "sweetcorn", "maize"], h: "It grows in rows." },
+  { q: "Everyone wants a piece of me. I'm pulled two ways at once, and whoever keeps the longer half gets a wish.", a: ["wishbone"], h: "There's only one per bird." },
+  { q: "I have a skin you peel off, flesh you mash, and eyes you'd never look into.", a: ["potato", "potatoes"], h: "It comes out of the ground." },
+  { q: "Cut me and you'll weep, though I've no feelings whatsoever. Every decent stuffing begins with me.", a: ["onion", "onions"], h: "Think layers." },
+  { q: "I wobble out onto the plate still wearing the shape of the tin I arrived in.", a: ["cranberry sauce", "cranberry", "cranberries", "jellied cranberry sauce"], h: "Red, sweet, and faintly ridiculous." },
+  { q: "I'm poured over everything. I'm the last thing anyone makes and the first thing to run out.", a: ["gravy"], h: "It arrives in a boat that has never been to sea." },
+  { q: "I'm spoken before anyone is allowed to eat, and the longer I go on, the colder the dinner gets.", a: ["grace", "saying grace", "the blessing", "blessing", "prayer", "a prayer"], h: "Hands together, eyes down." },
+  { q: "I'm orange, I'm spiced, I come out last, and I'm the reason nobody can stand up afterwards.", a: ["pumpkin pie", "pumpkin"], h: "Dessert." },
+  { q: "I'm a bread with no yeast, baked in a pan, and named after the field I came from.", a: ["cornbread", "corn bread"], h: "Golden and crumbly." },
+  { q: "I'm set before the meal and cleared after it. I hold everything and eat nothing.", a: ["table", "dinner table", "the table"], h: "Everyone gathers round me." },
+  { q: "I turn up uninvited, eat more than anyone, and ask what you intend to do with your life.", a: ["relatives", "relative", "family", "uncle", "an uncle", "inlaws", "in laws", "in-laws", "aunt", "guests"], h: "You're related, unfortunately." },
+  { q: "I'm a day and not a date. I shift about every year, but I'm always the fourth of my kind in November.", a: ["thanksgiving", "thursday", "fourth thursday", "thanksgiving day", "the fourth thursday"], h: "You're celebrating me right now." },
+  { q: "I'm green, I'm crisp, and I spend the whole meal hiding under fried onions in a dish nobody admits to liking.", a: ["green bean casserole", "green beans", "greenbean casserole", "beans", "green bean"], h: "It's a casserole." },
+];
+
+const EMOJI = [
+  { q: "🦃🍽️", a: "Turkey dinner", o: ["Roast beef", "Turkey dinner", "Chicken soup", "Duck confit"] },
+  { q: "🎃🥧", a: "Pumpkin pie", o: ["Pumpkin pie", "Apple crumble", "Pecan tart", "Baked custard"] },
+  { q: "🌽🍞", a: "Cornbread", o: ["Tortilla", "Popcorn", "Cornbread", "Corn chips"] },
+  { q: "🔴🥣", a: "Cranberry sauce", o: ["Tomato soup", "Beetroot dip", "Cranberry sauce", "Red curry"] },
+  { q: "🥔🧈🥛", a: "Mashed potato", o: ["Potato salad", "Mashed potato", "Hot chips", "Gnocchi"] },
+  { q: "🍗🥪", a: "Leftover sandwich", o: ["Club sandwich", "Chicken wrap", "Leftover sandwich", "Cheese toastie"] },
+  { q: "🏈📺", a: "The football game", o: ["The football game", "A movie night", "The evening news", "A music video"] },
+  { q: "🙏🍽️", a: "Saying grace", o: ["Washing up", "Saying grace", "Setting the table", "Blowing out candles"] },
+  { q: "🍠🍬", a: "Candied sweet potato", o: ["Toffee apple", "Pumpkin soup", "Candied sweet potato", "Caramel slice"] },
+  { q: "🧅🍞🌿", a: "Stuffing", o: ["Stuffing", "Garlic bread", "French onion soup", "Herb salad"] },
+  { q: "🛒🏃💳", a: "Black Friday", o: ["Black Friday", "The weekly shop", "Boxing Day", "A clearance rack"] },
+];
+
+const WORDS = ["GRAVY", "STUFFING", "CRANBERRY", "PUMPKIN", "HARVEST", "PILGRIM", "WISHBONE", "LEFTOVERS", "CASSEROLE", "DRUMSTICK", "CORNBREAD", "THANKFUL"];
+
+const ODD = [
+  { o: ["Cranberry", "Pecan", "Pumpkin", "Potato"], a: "Potato", w: "The other three are pies." },
+  { o: ["Turkey", "Goose", "Duck", "Pig"], a: "Pig", w: "Everything else has feathers." },
+  { o: ["Corn", "Beans", "Squash", "Rice"], a: "Rice", w: "Corn, beans and squash are the Three Sisters, planted together in one mound." },
+  { o: ["Stuffing", "Dressing", "Filling", "Gravy"], a: "Gravy", w: "The other three are all names for the same thing, depending on who raised you." },
+  { o: ["Mayflower", "Plymouth", "Pilgrims", "Alamo"], a: "Alamo", w: "The others belong to the Plymouth story. The Alamo is Texas, two centuries later." },
+  { o: ["Pumpkin", "Zucchini", "Cucumber", "Apple"], a: "Apple", w: "The first three are all gourds." },
+  { o: ["Pecan", "Walnut", "Almond", "Peanut"], a: "Peanut", w: "A peanut is a legume that grows underground, not a nut on a tree." },
+];
+
+const ROUNDS = [
+  { id: "riddles",  emo: "🧠", nm: "Riddles",      bl: "Fourteen riddles, six dealt to you. Type the answer.", mode: "type",   secs: 45, n: 6, hint: true },
+  { id: "emoji",    emo: "🍽️", nm: "Emoji Feast",  bl: "Decode the dish. Quick ones, fifteen seconds each.",   mode: "choice", secs: 15, n: 8 },
+  { id: "scramble", emo: "🔤", nm: "Scramble",     bl: "Unjumble the word. The faster you are, the more it's worth.", mode: "type", secs: 25, n: 7, speed: true },
+  { id: "odd",      emo: "🤔", nm: "Odd One Out",  bl: "One of the four doesn't belong. Work out why.",        mode: "choice", secs: 25, n: 6 },
+];
+const MAX = ROUNDS.length * 100;
+
+/* --------------------------------------------------------------- state */
+const KEY = "riddleCup.v1";
+let S = { view: "hub", name: "", best: {}, tally: [], q: null, res: null };
+const app = document.getElementById("app");
+let TO = [], IV = [];
+const later = (fn, ms) => { const i = setTimeout(fn, ms); TO.push(i); return i; };
+function stopAll() { TO.forEach(clearTimeout); IV.forEach(clearInterval); TO = []; IV = []; }
+
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ name: S.name, best: S.best, tally: S.tally })); } catch (e) {} }
+function restore() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S.name = o.name || ""; S.best = o.best || {}; S.tally = Array.isArray(o.tally) ? o.tally : []; } } catch (e) {} }
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const deal = (pool, n) => shuffle(pool.slice()).slice(0, n);
+const total = () => ROUNDS.reduce((n, r) => n + (S.best[r.id] || 0), 0);
+const go = v => { stopAll(); S.view = v; render(); };
+
+const STOP = ["the", "a", "an", "my", "some", "of", "is", "it"];
+const norm = s => String(s).toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(w => w && !STOP.includes(w)).join("");
+function matches(given, accepts) {
+  const g = norm(given);
+  if (!g) return false;
+  return accepts.some(a => {
+    const n = norm(a);
+    return g === n || (n.length >= 5 && (g === n + "s" || g + "s" === n || g === n + "es"));
+  });
+}
+
+/* ----------------------------------------------------------- the rounds */
+function startRound(id) {
+  stopAll();
+  const cfg = ROUNDS.find(r => r.id === id);
+  let items;
+  if (id === "riddles") items = deal(RIDDLES, cfg.n).map(x => ({ kind: "riddle", prompt: x.q, accepts: x.a, hint: x.h, show: x.a[0] }));
+  if (id === "emoji") items = deal(EMOJI, cfg.n).map(x => ({ kind: "emoji", prompt: x.q, correct: x.a, opts: shuffle(x.o.slice()), show: x.a }));
+  if (id === "scramble") items = deal(WORDS, cfg.n).map(w => ({ kind: "scram", prompt: scram(w), accepts: [w], show: w }));
+  if (id === "odd") items = deal(ODD, cfg.n).map(x => ({ kind: "odd", correct: x.a, opts: shuffle(x.o.slice()), why: x.w, show: x.a }));
+  S.q = { cfg, items, i: 0, earned: 0, log: [], stage: "ask", ms: cfg.secs * 1000, hinted: false, last: null };
+  S.view = "round";
+  render();
+  tick();
+}
+function scram(w) {
+  for (let t = 0; t < 40; t++) { const s = shuffle(w.split("")).join(""); if (s !== w) return s; }
+  return w.split("").reverse().join("");
+}
+
+function tick() {
+  const q = S.q, tot = q.cfg.secs * 1000;
+  const iv = setInterval(() => {
+    if (!S.q || S.q !== q || q.stage !== "ask") return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const frac = Math.max(0, q.ms / tot);
+    if (fill) { fill.style.width = (frac * 100) + "%"; fill.style.background = frac > .5 ? "var(--green)" : frac > .22 ? "var(--gold)" : "var(--bad)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); judge(null); }
+  }, 250);
+  IV.push(iv);
+}
+
+function judge(given) {
+  const q = S.q, it = q.items[q.i];
+  let right = false;
+  if (given != null) right = it.kind === "emoji" || it.kind === "odd" ? given === it.correct : matches(given, it.accepts);
+  let credit = 0;
+  if (right) {
+    credit = 1;
+    if (q.cfg.hint && q.hinted) credit = 0.6;
+    if (q.cfg.speed) credit = 0.5 + 0.5 * Math.max(0, q.ms) / (q.cfg.secs * 1000);
+  }
+  q.earned += credit;
+  q.log.push({ show: it.show, right, timeout: given == null, credit });
+  q.last = { right, timeout: given == null, given, it, credit };
+  q.stage = "feedback";
+  stopAll();
+  render();
+}
+
+function next() {
+  const q = S.q;
+  q.i++;
+  if (q.i >= q.items.length) {
+    const score = Math.max(0, Math.min(100, Math.round(100 * q.earned / q.items.length)));
+    const prev = S.best[q.cfg.id] || 0, isBest = score > prev;
+    if (isBest) S.best[q.cfg.id] = score;
+    persist();
+    S.res = { cfg: q.cfg, score, prev, isBest, log: q.log };
+    go("result");
+    return;
+  }
+  q.stage = "ask"; q.ms = q.cfg.secs * 1000; q.hinted = false; q.last = null;
+  render();
+  tick();
+}
+
+/* ----------------------------------------------------------------- views */
+function hub() {
+  const t = total();
+  app.innerHTML = `
+    <div class="top"><h1>Thanksgiving<br>Riddle Cup</h1><span class="tag">Four rounds</span></div>
+    <button class="me" id="nameBtn">
+      <span class="who">${S.name ? esc(S.name) : "Tap to put your name in"}</span>
+      <span class="tot">${t}<small> / ${MAX}</small></span>
+    </button>
+    <div class="rounds">
+      ${ROUNDS.map(r => {
+        const s = S.best[r.id];
+        return `<button class="r" data-go="${r.id}">
+          <span class="emo">${r.emo}</span>
+          <span><span class="nm">${r.nm}</span><br><span class="bl">${r.bl}</span></span>
+          <span class="sc${s == null ? " none" : ""}">${s == null ? "Play" : s}</span>
+        </button>`;
+      }).join("")}
+    </div>
+    <div class="row"><button class="btn alt" id="tally">Championship tally</button>${t ? `<button class="btn ghost" id="reset">Reset my scores</button>` : ""}</div>
+    <p class="note">Every round is marked out of 100, so four rounds make ${MAX}. Each player gets a different hand of questions, so there's no point looking over anyone's shoulder. The clock on each question is short enough that looking it up isn't worth your while. Your best score in a round is the one that counts, so a second attempt can only help you.</p>`;
+  document.getElementById("nameBtn").onclick = askName;
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => startRound(b.dataset.go));
+  document.getElementById("tally").onclick = () => go("tally");
+  const r = document.getElementById("reset");
+  if (r) r.onclick = () => { S.best = {}; persist(); render(); };
+}
+
+function askName() {
+  app.innerHTML = `
+    <div class="top"><h1>Who's playing?</h1></div>
+    <div class="card">
+      <p>A first name is plenty. It stays on this phone.</p>
+      <input id="nm" value="${esc(S.name)}" maxlength="16" placeholder="Your name" autocomplete="given-name" enterkeyhint="done">
+      <div class="row"><button class="btn" id="ok">Save</button><button class="btn ghost" id="back">Back</button></div>
+    </div>`;
+  const inp = document.getElementById("nm");
+  inp.focus();
+  const save = () => { S.name = inp.value.trim().slice(0, 16); persist(); go("hub"); };
+  document.getElementById("ok").onclick = save;
+  inp.onkeydown = e => { if (e.key === "Enter") save(); };
+  document.getElementById("back").onclick = () => go("hub");
+}
+
+function roundView() {
+  const q = S.q, it = q.items[q.i], cfg = q.cfg;
+  if (q.stage === "feedback") return feedbackView();
+  const frac = Math.max(0, q.ms / (cfg.secs * 1000));
+  let body = "";
+  if (it.kind === "riddle") body = `<p class="riddle">${esc(it.prompt)}</p>`;
+  if (it.kind === "emoji") body = `<div class="emojis" role="img" aria-label="Emoji puzzle">${it.prompt}</div>`;
+  if (it.kind === "scram") body = `<div class="scram" aria-label="Unscramble these letters">${esc(it.prompt.split("").join(" "))}</div>`;
+  if (it.kind === "odd") body = `<p class="riddle">Which one doesn't belong?</p>`;
+
+  let input = "";
+  if (cfg.mode === "type") input = `
+    <div class="ans">
+      <input id="in" placeholder="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <button class="btn sm" id="send">Enter</button>
+    </div>
+    ${cfg.hint ? `<div class="row"><button class="btn ghost" id="hint">${q.hinted ? esc(it.hint) : "Give me a nudge (worth less)"}</button><button class="btn ghost" id="pass">Pass</button></div>` : `<div class="row"><button class="btn ghost" id="pass">Pass</button></div>`}`;
+  if (it.kind === "emoji") input = `<div class="opts">${it.opts.map(o => `<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  if (it.kind === "odd") input = `<div class="set">${it.opts.map(o => `<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+
+  app.innerHTML = `
+    <div class="top"><h2>${cfg.emo} ${cfg.nm}</h2><span class="prog">${q.i + 1} of ${q.items.length}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${frac * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="ask">${body}${input}</div>
+    <div class="row end"><button class="btn ghost" id="quit">Leave the round</button></div>`;
+
+  if (cfg.mode === "type") {
+    const inp = document.getElementById("in");
+    inp.focus();
+    const send = () => { if (inp.value.trim()) judge(inp.value); };
+    document.getElementById("send").onclick = send;
+    inp.onkeydown = e => { if (e.key === "Enter") send(); };
+    document.getElementById("pass").onclick = () => judge(null);
+    const h = document.getElementById("hint");
+    if (h) h.onclick = () => { if (!q.hinted) { q.hinted = true; h.textContent = it.hint; h.disabled = true; document.getElementById("in").focus(); } };
+  }
+  app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => judge(b.dataset.o));
+  document.getElementById("quit").onclick = () => go("hub");
+}
+
+function feedbackView() {
+  const q = S.q, l = q.last, it = l.it, cfg = q.cfg, lastOne = q.i + 1 >= q.items.length;
+  const verdict = l.right ? "Got it" : l.timeout ? (q.ms <= 0 ? "Time" : "Passed") : "Not quite";
+  const mark = l.right ? "✓" : "✗";
+  app.innerHTML = `
+    <div class="top"><h2>${cfg.emo} ${cfg.nm}</h2><span class="prog">${q.i + 1} of ${q.items.length}</span></div>
+    <div class="fb ${l.right ? "win" : "lose"}">
+      <div class="verdict"><span>${mark}</span><span>${verdict}</span></div>
+      <div class="sol">${l.right ? `The answer was <b>${esc(it.show)}</b>.` : `The answer was <b>${esc(it.show)}</b>${l.given ? `, not ${esc(String(l.given).slice(0, 30))}` : ""}.`}</div>
+      ${it.why ? `<div class="why">${esc(it.why)}</div>` : ""}
+      ${cfg.speed && l.right ? `<div class="why">Worth ${Math.round(l.credit * 100)}% of the mark, for the time you had left.</div>` : ""}
+      ${cfg.hint && q.hinted && l.right ? `<div class="why">You took the nudge, so that's 60% of the mark.</div>` : ""}
+    </div>
+    <button class="btn" id="next">${lastOne ? "See how you did" : "Next"}</button>`;
+  document.getElementById("next").onclick = next;
+}
+
+function resultView() {
+  const r = S.res;
+  const got = r.log.filter(x => x.right).length;
+  app.innerHTML = `
+    <div class="top"><h2>${r.cfg.emo} ${r.cfg.nm}</h2><span class="tag">${r.isBest ? "New best" : "Round done"}</span></div>
+    <div class="card">
+      <div class="big">${r.score}<span style="font-family:var(--body);font-size:.95rem;color:var(--muted);font-weight:600"> / 100</span></div>
+      <p>${got} of ${r.log.length} right.${r.cfg.speed ? " The clock decided the rest." : ""}</p>
+      <div class="recap">${r.log.map(x => `<div><span class="m" style="color:var(--${x.right ? "good" : "bad"})">${x.right ? "✓" : "✗"}</span><span>${esc(x.show)}</span><span class="a">${Math.round(x.credit * 100)}%</span></div>`).join("")}</div>
+      ${!r.isBest && r.prev ? `<p>Your best in this round is still <b>${r.prev}</b>, and that's what counts.</p>` : ""}
+      <div class="row"><button class="btn" id="again">Another go</button><button class="btn alt" id="hub">Back to the rounds</button></div>
+    </div>
+    <div class="me" style="cursor:default"><span class="who">${S.name ? esc(S.name) : "Your total"}</span><span class="tot">${total()}<small> / ${MAX}</small></span></div>`;
+  document.getElementById("again").onclick = () => startRound(r.cfg.id);
+  document.getElementById("hub").onclick = () => go("hub");
+}
+
+function tallyView() {
+  const rows = S.tally.slice().sort((a, b) => b.pts - a.pts);
+  const marks = ["🥇", "🥈", "🥉"];
+  const mine = total();
+  app.innerHTML = `
+    <div class="top"><h2>Championship tally</h2><button class="btn ghost" id="back">Back</button></div>
+    <div class="card">
+      <p>One phone keeps the tally. As each player finishes their four rounds, put their total in here.</p>
+      <div class="add">
+        <input id="tn" placeholder="Name" maxlength="16" autocomplete="off">
+        <input id="tp" placeholder="Total" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done">
+        <button class="btn sm" id="tadd">Add</button>
+      </div>
+      ${S.name && mine ? `<button class="btn ghost" id="mine">Put my ${mine} in as ${esc(S.name)}</button>` : ""}
+      ${rows.length ? `<div class="tl">${rows.map((t, i) =>
+        `<div class="t"><span class="mark">${marks[i] || ""}</span><span class="nm">${esc(t.nm)}</span><span class="pt">${t.pts}</span><button class="x" data-rm="${esc(t.nm)}" aria-label="Remove ${esc(t.nm)}">✕</button></div>`).join("")}</div>`
+        : `<p class="note">Nobody on the board yet.</p>`}
+      ${rows.length > 1 ? `<p><b>${esc(rows[0].nm)}</b> leads on ${rows[0].pts} of ${MAX}${rows[0].pts === rows[1].pts ? `, level with ${esc(rows[1].nm)}` : `, ${rows[0].pts - rows[1].pts} clear of ${esc(rows[1].nm)}`}.</p>` : ""}
+      ${rows.length ? `<div class="row end"><button class="btn ghost" id="clr">Clear the board</button></div>` : ""}
+    </div>`;
+  document.getElementById("back").onclick = () => go("hub");
+  const add = (nm, pts) => {
+    nm = String(nm).trim().slice(0, 16);
+    pts = Math.max(0, Math.min(MAX, Math.round(Number(pts) || 0)));
+    if (!nm) return;
+    const ex = S.tally.find(t => t.nm.toLowerCase() === nm.toLowerCase());
+    if (ex) ex.pts = pts; else S.tally.push({ nm, pts });
+    persist(); render();
+  };
+  document.getElementById("tadd").onclick = () => add(document.getElementById("tn").value, document.getElementById("tp").value);
+  document.getElementById("tp").onkeydown = e => { if (e.key === "Enter") document.getElementById("tadd").click(); };
+  const m = document.getElementById("mine");
+  if (m) m.onclick = () => add(S.name, mine);
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { S.tally = S.tally.filter(t => t.nm !== b.dataset.rm); persist(); render(); });
+  const c = document.getElementById("clr");
+  if (c) c.onclick = () => { S.tally = []; persist(); render(); };
+}
+
+function render() {
+  const v = S.view;
+  if (v === "round" && S.q) roundView();
+  else if (v === "result" && S.res) resultView();
+  else if (v === "tally") tallyView();
+  else hub();
+}
+
+function boot() {
+  restore();
+  window.claude?.hot?.snapshot?.(() => ({}));
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot();
+</script>
