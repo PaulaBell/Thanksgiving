@@ -1,0 +1,540 @@
+<title>Harvest Games</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: single column, phone first. Hub of four game cards, each game full-width, results and tally as cards. */
+:root {
+  --bg: #E9EFDE; --panel: #FBFAF4; --panel2: #F3F0E2; --ink: #2B2118; --muted: #6A604F; --line: #D3CDB8;
+  --straw: #E8C673; --straw-hi: #F1D690; --hay-line: rgba(120, 80, 20, .16);
+  --soil: #7A5236; --soil-dark: #5A3B25; --soil-ink: #FFF3E2;
+  --barn: #B3362B; --pumpkin: #DE7419; --gold: #E5AE2F; --green: #3A8749;
+  --hot: #D6332A; --warm: #E7811D; --mild: #C79A24; --cold: #5E8DB8;
+  --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #17170F; --panel: #24231B; --panel2: #2D2B20; --ink: #F2EADB; --muted: #AAA08B; --line: #3C3829;
+  --straw: #B8954B; --straw-hi: #C9A65A; --hay-line: rgba(40, 25, 5, .3);
+  --soil: #4C3524; --soil-dark: #382718; --soil-ink: #FFF0DA;
+  --barn: #E2604F; --pumpkin: #F08B34; --gold: #F0C454; --green: #63B874;
+  --hot: #FF5B4D; --warm: #FF9A3D; --mild: #E8C04A; --cold: #82B2DC;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #17170F; --panel: #24231B; --panel2: #2D2B20; --ink: #F2EADB; --muted: #AAA08B; --line: #3C3829;
+  --straw: #B8954B; --straw-hi: #C9A65A; --hay-line: rgba(40, 25, 5, .3);
+  --soil: #4C3524; --soil-dark: #382718; --soil-ink: #FFF0DA;
+  --barn: #E2604F; --pumpkin: #F08B34; --gold: #F0C454; --green: #63B874;
+  --hot: #FF5B4D; --warm: #FF9A3D; --mild: #E8C04A; --cold: #82B2DC;
+  color-scheme: dark }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 560px; margin: 0 auto; padding-block: 14px 30px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 14px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1; margin: 0; color: var(--barn); }
+h2 { font-family: var(--display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; margin: 0; text-wrap: balance; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tag { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 800; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--pumpkin); outline-offset: 2px; }
+.btn { border: 0; border-radius: 999px; padding: 13px 24px; font-weight: 800; font-size: 1rem;
+  background: var(--barn); color: #FFF8EE; box-shadow: 0 3px 0 var(--soil-dark); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--soil-dark); }
+.btn.alt { background: var(--green); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); padding: 9px 16px; font-size: .9rem; }
+.btn.sm { padding: 9px 16px; font-size: .9rem; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row.end { justify-content: flex-end; }
+.card { background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 18px;
+  display: flex; flex-direction: column; gap: 14px; }
+.card p { margin: 0; line-height: 1.5; color: var(--muted); }
+
+/* Hub */
+.me { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; background: var(--panel); border: 2px solid var(--line);
+  border-radius: 16px; padding: 12px 16px; }
+.me .who { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me .tot { font-family: var(--display); font-size: 1.9rem; color: var(--pumpkin); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.me .tot small { font-family: var(--body); font-size: .8rem; color: var(--muted); font-weight: 700; }
+.games { display: flex; flex-direction: column; gap: 10px; }
+.g { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; text-align: left;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 14px; color: inherit; }
+.g:hover { border-color: var(--pumpkin); }
+.g .emo { font-size: 2rem; line-height: 1; }
+.g .nm { font-family: var(--display); font-weight: 400; font-size: 1.2rem; }
+.g .bl { font-size: .85rem; color: var(--muted); line-height: 1.35; min-width: 0; }
+.g .sc { font-family: var(--display); font-size: 1.5rem; color: var(--green); font-variant-numeric: tabular-nums; }
+.g .sc.none { font-family: var(--body); font-size: .8rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+/* shared game bits */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--barn); color: #FFF8EE;
+  border-radius: 14px; padding: 10px 14px; font-weight: 800; }
+.bar .v { font-family: var(--display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.hint { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; min-height: 2.9em;
+  font-weight: 700; line-height: 1.35; display: flex; align-items: center; gap: 10px; }
+.hint .big { font-size: 1.5rem; line-height: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--muted); font-weight: 700; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+/* Hunt */
+.board { display: grid; gap: 5px; padding: 8px; border-radius: 16px; background: var(--soil-dark); aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
+.tile { border: 0; border-radius: 8px; padding: 0; min-width: 0; display: grid; place-items: center;
+  background: var(--straw) repeating-linear-gradient(115deg, var(--hay-line) 0 2px, transparent 2px 7px);
+  box-shadow: inset 0 -4px 0 var(--hay-line), inset 0 2px 0 var(--straw-hi);
+  font-family: var(--display); color: var(--soil-ink); font-size: clamp(1rem, 5vw, 1.5rem); }
+.tile.dug { background: var(--soil); box-shadow: inset 0 3px 6px rgba(0,0,0,.35); cursor: default; }
+.tile .emo { font-size: clamp(1.2rem, 6.5vw, 2rem); line-height: 1; font-family: var(--body); }
+.tile.pop .emo { animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { from { transform: scale(.2) rotate(-20deg); } to { transform: none; } }
+
+/* Pairs */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pc { aspect-ratio: .8; max-width: 100%; border: 0; border-radius: 12px; padding: 0; min-width: 0; display: grid; place-items: center;
+  font-size: clamp(1.6rem, 9vw, 2.6rem); line-height: 1; background: var(--straw); color: transparent;
+  box-shadow: inset 0 -4px 0 var(--hay-line), inset 0 2px 0 var(--straw-hi); }
+.pc::after { content: "🌾"; font-size: clamp(1.2rem, 6vw, 1.8rem); opacity: .5; }
+.pc.up, .pc.done { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+.pc.up::after, .pc.done::after { content: none; }
+.pc.done { opacity: .45; cursor: default; }
+
+/* Tap */
+.holes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
+.hole { border: 0; border-radius: 50%; padding: 0; min-width: 0; display: grid; place-items: center; background: var(--soil);
+  box-shadow: inset 0 6px 10px rgba(0,0,0,.35); font-size: clamp(1.6rem, 10vw, 3rem); line-height: 1; color: transparent; }
+.hole span { display: block; transform: scale(0); transition: transform .12s ease-out; }
+.hole.on span { transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { .hole span { transition: none; } .tile.pop .emo { animation: none; } }
+
+/* Count */
+.field { position: relative; aspect-ratio: 1; max-width: 100%; border-radius: 16px; background: var(--soil); overflow: hidden;
+  box-shadow: inset 0 0 0 2px var(--soil-dark); }
+.kern { position: absolute; width: 7.5%; aspect-ratio: 1; border-radius: 50% 50% 46% 46%; background: var(--gold);
+  box-shadow: inset 0 -2px 0 rgba(120, 70, 0, .35); }
+.field .cover { position: absolute; inset: 0; display: grid; place-items: center; background: var(--soil);
+  font-family: var(--display); font-size: 1.4rem; color: var(--soil-ink); text-align: center; padding: 20px; }
+.guess { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.guess button { border: 0; border-radius: 12px; background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line);
+  font-weight: 800; font-size: 1rem; min-width: 52px; padding: 14px 6px; }
+.guess .n { font-family: var(--display); font-size: 2.4rem; min-width: 72px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Result */
+.score-big { font-family: var(--display); font-size: 4rem; line-height: 1; color: var(--pumpkin); font-variant-numeric: tabular-nums; }
+.stars { font-size: 1.8rem; letter-spacing: .1em; color: var(--gold); }
+
+/* Tally */
+.tl { display: flex; flex-direction: column; gap: 8px; }
+.tl .r { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px;
+  background: var(--panel2); border-radius: 12px; padding: 10px 12px; font-weight: 700; }
+.tl .r .mark { font-size: 1.2rem; width: 1.5em; text-align: center; }
+.tl .r .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl .r .pt { font-family: var(--display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.tl .r .x { border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; padding: 2px 6px; border-radius: 8px; }
+.add { display: grid; grid-template-columns: 1fr 92px auto; gap: 8px; align-items: center; }
+.add input { width: 100%; box-sizing: border-box; min-width: 0; font: inherit; font-weight: 700; padding: 12px;
+  border-radius: 10px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+@media (max-width: 400px) { .add { grid-template-columns: 1fr 80px; } .add .btn { grid-column: 1 / -1; } }
+.note { font-size: .82rem; color: var(--muted); line-height: 1.45; }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+const KEY = "harvestGames.v1";
+const GAMES = [
+  { id: "hunt",  emo: "🌾", nm: "Harvest Hunt", bl: "Dig for the treats. Every empty hole tells you how close you are." },
+  { id: "pairs", emo: "🥧", nm: "Pie Pairs",    bl: "Match all six pairs in as few flips as you can manage." },
+  { id: "tap",   emo: "🦃", nm: "Turkey Tap",   bl: "Twenty seconds. Tap the turkeys, leave the pumpkins alone." },
+  { id: "count", emo: "🌽", nm: "Corn Count",   bl: "Five quick flashes of corn. Guess how many kernels." },
+];
+const MAX = GAMES.length * 100;
+
+let S = { view: "hub", name: "", best: {}, tally: [], g: null, res: null };
+const app = document.getElementById("app");
+let TO = [], IV = [];
+const later = (fn, ms) => { const i = setTimeout(fn, ms); TO.push(i); return i; };
+const every = (fn, ms) => { const i = setInterval(fn, ms); IV.push(i); return i; };
+function stopAll() { TO.forEach(clearTimeout); IV.forEach(clearInterval); TO = []; IV = []; }
+
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ name: S.name, best: S.best, tally: S.tally })); } catch (e) {} }
+function restore() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S.name = o.name || ""; S.best = o.best || {}; S.tally = Array.isArray(o.tally) ? o.tally : []; } } catch (e) {} }
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+const total = () => GAMES.reduce((n, g) => n + (S.best[g.id] || 0), 0);
+const go = v => { stopAll(); S.view = v; render(); };
+
+function finish(id, score, lines) {
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  const prev = S.best[id] || 0, isBest = score > prev;
+  if (isBest) S.best[id] = score;
+  persist();
+  S.res = { id, score, prev, isBest, lines };
+  go("result");
+}
+
+/* ---------------------------------------------------------------- hub */
+function hub() {
+  const t = total();
+  app.innerHTML = `
+    <div class="top"><h1>Harvest Games</h1><span class="tag">Four games, one champion</span></div>
+    <div class="me">
+      <span class="who">${S.name ? esc(S.name) : "Tap to add your name"}</span>
+      <span class="tot">${t}<small> / ${MAX}</small></span>
+    </div>
+    <div class="games">
+      ${GAMES.map(g => {
+        const s = S.best[g.id];
+        return `<button class="g" data-go="${g.id}">
+          <span class="emo">${g.emo}</span>
+          <span><span class="nm">${g.nm}</span><br><span class="bl">${g.bl}</span></span>
+          <span class="sc${s == null ? " none" : ""}">${s == null ? "Play" : s}</span>
+        </button>`;
+      }).join("")}
+    </div>
+    <div class="row"><button class="btn alt" data-view="tally">Championship tally</button>${t ? `<button class="btn ghost" id="reset">Reset my scores</button>` : ""}</div>
+    <p class="note">Each game scores out of 100, so your best four add up to ${MAX}. Play on your own phone, then call out your total for the tally. Your best score in each game is the one that counts.</p>`;
+  app.querySelector(".me").onclick = askName;
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => startGame(b.dataset.go));
+  app.querySelector("[data-view]").onclick = () => go("tally");
+  const r = document.getElementById("reset");
+  if (r) r.onclick = () => { S.best = {}; persist(); render(); };
+}
+
+function askName() {
+  const cur = S.name;
+  app.innerHTML = `
+    <div class="top"><h1>Harvest Games</h1></div>
+    <div class="card">
+      <h2>Who's playing?</h2>
+      <p>Just a first name is fine. It's only used on this phone.</p>
+      <input id="nm" value="${esc(cur)}" maxlength="16" placeholder="Your name" autocomplete="given-name">
+      <div class="row"><button class="btn" id="ok">Save</button><button class="btn ghost" id="back">Back</button></div>
+    </div>`;
+  const inp = document.getElementById("nm");
+  inp.focus();
+  document.getElementById("ok").onclick = () => { S.name = inp.value.trim().slice(0, 16); persist(); go("hub"); };
+  inp.onkeydown = e => { if (e.key === "Enter") document.getElementById("ok").click(); };
+  document.getElementById("back").onclick = () => go("hub");
+}
+
+function startGame(id) {
+  stopAll();
+  if (id === "hunt") huntStart();
+  if (id === "pairs") pairsStart();
+  if (id === "tap") tapStart();
+  if (id === "count") countStart();
+}
+
+/* -------------------------------------------------------------- hunt */
+const TREATS = [
+  { e: "🥧", name: "pumpkin pie" }, { e: "🦃", name: "runaway turkey" }, { e: "🌽", name: "golden corn" },
+  { e: "🍯", name: "honey jar" }, { e: "🍎", name: "red apple" }, { e: "🥕", name: "giant carrot" }, { e: "🥔", name: "lucky potato" },
+];
+const HN = 6, HT = 5;
+function huntStart() {
+  const kinds = shuffle(TREATS.slice()).slice(0, HT).map(t => ({ type: "treat", ...t }));
+  while (kinds.length < HN * HN) kinds.push({ type: "empty" });
+  S.g = { tiles: shuffle(kinds).map(k => ({ ...k, dug: false })), digs: 0, last: -1, msg: "Tap any hay bale to start." };
+  S.view = "hunt"; render();
+}
+const huntLeft = () => S.g.tiles.filter(t => t.type === "treat" && !t.dug).length;
+function huntNear(i) {
+  const r = Math.floor(i / HN), c = i % HN;
+  let best = Infinity;
+  S.g.tiles.forEach((t, j) => { if (t.type === "treat" && !t.dug) best = Math.min(best, Math.abs(Math.floor(j / HN) - r) + Math.abs(j % HN - c)); });
+  return best;
+}
+const heat = d => d <= 1 ? ["hot", "Red hot"] : d === 2 ? ["warm", "Warm"] : d === 3 ? ["mild", "Cool"] : ["cold", "Cold"];
+function huntDig(i) {
+  const t = S.g.tiles[i];
+  if (t.dug) return;
+  t.dug = true; S.g.digs++; S.g.last = i;
+  if (t.type === "treat") {
+    const n = huntLeft();
+    S.g.msg = `<span class="big">${t.e}</span><span>The ${t.name}! ${n ? `${n} treat${n > 1 ? "s" : ""} still buried.` : "That's the last of it."}</span>`;
+    if (!n) { render(); later(() => finish("hunt", 25 + 75 * (HN * HN - S.g.digs) / (HN * HN - HT), [`You cleared the field in <b>${S.g.digs}</b> digs.`, `Around 14 digs is a sharp hunt. Reading the numbers is worth a lot of points.`]), 900); return; }
+  } else {
+    const d = huntNear(i), [cls, word] = heat(d);
+    S.g.msg = `<span class="big" style="color:var(--${cls})">${d}</span><span>${word}. The nearest treat is ${d} step${d > 1 ? "s" : ""} away, counting up, down, left and right.</span>`;
+  }
+  render();
+}
+function huntView() {
+  const tiles = S.g.tiles.map((t, i) => {
+    if (!t.dug) return `<button class="tile" data-i="${i}" aria-label="Hay bale ${Math.floor(i / HN) + 1}, ${i % HN + 1}"></button>`;
+    const pop = i === S.g.last ? " pop" : "";
+    if (t.type === "treat") return `<button class="tile dug${pop}" disabled aria-label="${t.name}"><span class="emo">${t.e}</span></button>`;
+    const d = huntNear(i);
+    return d === Infinity ? `<button class="tile dug" disabled aria-label="Empty"></button>`
+      : `<button class="tile dug" disabled aria-label="${d} away" style="color:var(--${heat(d)[0]})">${d}</button>`;
+  }).join("");
+  app.innerHTML = `
+    <div class="top"><h2>🌾 Harvest Hunt</h2><button class="btn ghost" id="quit">Back</button></div>
+    <div class="bar"><span>Treats left</span><span class="v">${huntLeft()}</span><span>Digs</span><span class="v">${S.g.digs}</span></div>
+    <div class="board" style="grid-template-columns:repeat(${HN},1fr)">${tiles}</div>
+    <div class="hint" aria-live="polite">${S.g.msg}</div>
+    <div class="legend"><span><i style="background:var(--hot)"></i>1 step</span><span><i style="background:var(--warm)"></i>2</span><span><i style="background:var(--mild)"></i>3</span><span><i style="background:var(--cold)"></i>4 or more</span></div>`;
+  app.querySelectorAll(".tile:not(.dug)").forEach(b => b.onclick = () => huntDig(+b.dataset.i));
+  document.getElementById("quit").onclick = () => go("hub");
+}
+
+/* ------------------------------------------------------------- pairs */
+const PAIR_FACES = ["🥧", "🦃", "🌽", "🍎", "🧈", "🫐"];
+function pairsStart() {
+  const deck = shuffle(PAIR_FACES.concat(PAIR_FACES).map((f, k) => ({ f, k, up: false, done: false })));
+  S.g = { deck, flips: 0, open: [], busy: false, msg: "Flip two cards and remember what you saw." };
+  S.view = "pairs"; render();
+}
+function pairsFlip(i) {
+  const c = S.g.deck[i];
+  if (S.g.busy || c.up || c.done) return;
+  c.up = true; S.g.flips++; S.g.open.push(i);
+  if (S.g.open.length === 2) {
+    const [a, b] = S.g.open.map(j => S.g.deck[j]);
+    if (a.f === b.f) {
+      a.done = b.done = true; a.up = b.up = false; S.g.open = [];
+      const left = S.g.deck.filter(x => !x.done).length / 2;
+      S.g.msg = left ? `<span class="big">${a.f}</span><span>A pair. ${left} to go.</span>` : `<span class="big">${a.f}</span><span>All six pairs, done.</span>`;
+      if (!left) { render(); later(() => finish("pairs", 100 * 12 / S.g.flips, [`You matched all six pairs in <b>${S.g.flips}</b> flips.`, `Twelve flips is a perfect memory. Every extra pair of flips costs you.`]), 900); return; }
+    } else {
+      S.g.busy = true; S.g.msg = `<span class="big">🌾</span><span>No match. Remember where those two were.</span>`;
+      render();
+      later(() => { a.up = b.up = false; S.g.open = []; S.g.busy = false; render(); }, 900);
+      return;
+    }
+  }
+  render();
+}
+function pairsView() {
+  app.innerHTML = `
+    <div class="top"><h2>🥧 Pie Pairs</h2><button class="btn ghost" id="quit">Back</button></div>
+    <div class="bar"><span>Pairs left</span><span class="v">${S.g.deck.filter(x => !x.done).length / 2}</span><span>Flips</span><span class="v">${S.g.flips}</span></div>
+    <div class="cards">${S.g.deck.map((c, i) =>
+      `<button class="pc${c.done ? " done" : c.up ? " up" : ""}" data-i="${i}" ${c.done ? "disabled" : ""} aria-label="${c.done || c.up ? c.f : "Face down card"}">${c.done || c.up ? c.f : ""}</button>`).join("")}</div>
+    <div class="hint" aria-live="polite">${S.g.msg}</div>`;
+  app.querySelectorAll(".pc:not(.done)").forEach(b => b.onclick = () => pairsFlip(+b.dataset.i));
+  document.getElementById("quit").onclick = () => go("hub");
+}
+
+/* --------------------------------------------------------------- tap */
+const TAP_SECS = 20;
+function tapStart() { S.g = { live: false, left: TAP_SECS, hits: 0, oops: 0, cells: Array(9).fill(null) }; S.view = "tap"; render(); }
+function tapRun() {
+  S.g.live = true; render();
+  every(() => { S.g.left--; if (S.g.left <= 0) { stopAll(); tapEnd(); } else tapBar(); }, 1000);
+  const spawn = () => {
+    const free = S.g.cells.map((c, i) => c ? -1 : i).filter(i => i >= 0);
+    if (free.length) {
+      const i = free[Math.floor(Math.random() * free.length)];
+      const bad = Math.random() < 0.25;
+      S.g.cells[i] = { emo: bad ? "🎃" : "🦃", bad };
+      tapCell(i);
+      later(() => { if (S.g.cells[i]) { S.g.cells[i] = null; tapCell(i); } }, 850);
+    }
+    if (S.g.live) later(spawn, rnd(280, 520));
+  };
+  spawn();
+}
+function tapEnd() {
+  S.g.live = false;
+  finish("tap", S.g.hits * 3 - S.g.oops * 5, [`You caught <b>${S.g.hits}</b> turkey${S.g.hits === 1 ? "" : "s"}${S.g.oops ? ` and grabbed <b>${S.g.oops}</b> pumpkin${S.g.oops === 1 ? "" : "s"}` : " and left every pumpkin alone"}.`, `Each turkey is 3 points and each pumpkin costs you 5, so a full 100 takes about 34 clean catches.`]);
+}
+function tapHit(i) {
+  const c = S.g.cells[i];
+  if (!S.g.live || !c) return;
+  if (c.bad) S.g.oops++; else S.g.hits++;
+  S.g.cells[i] = null; tapCell(i); tapBar();
+}
+function tapCell(i) {
+  const el = app.querySelector(`.hole[data-i="${i}"]`);
+  if (!el) return;
+  const c = S.g.cells[i];
+  el.classList.toggle("on", !!c);
+  el.querySelector("span").textContent = c ? c.emo : "";
+  el.setAttribute("aria-label", c ? (c.bad ? "Pumpkin, leave it" : "Turkey, tap it") : "Empty hole");
+}
+function tapBar() {
+  const l = app.querySelector("#tleft"), s = app.querySelector("#tsc");
+  if (l) l.textContent = S.g.left;
+  if (s) s.textContent = Math.max(0, S.g.hits * 3 - S.g.oops * 5);
+}
+function tapView() {
+  if (!S.g.live && S.g.left === TAP_SECS) {
+    app.innerHTML = `
+      <div class="top"><h2>🦃 Turkey Tap</h2><button class="btn ghost" id="quit">Back</button></div>
+      <div class="card">
+        <p>Turkeys pop out of the holes for less than a second. Tap every one you can. Pumpkins pop up too, and grabbing one costs you more than a turkey is worth, so keep your hands off.</p>
+        <div class="legend"><span>🦃 +3 points</span><span>🎃 −5 points</span><span>${TAP_SECS} seconds</span></div>
+        <button class="btn" id="start">Start</button>
+      </div>`;
+    document.getElementById("start").onclick = () => { stopAll(); tapRun(); };
+    document.getElementById("quit").onclick = () => go("hub");
+    return;
+  }
+  app.innerHTML = `
+    <div class="top"><h2>🦃 Turkey Tap</h2><span class="tag">Tap turkeys only</span></div>
+    <div class="bar"><span>Seconds</span><span class="v" id="tleft">${S.g.left}</span><span>Points</span><span class="v" id="tsc">0</span></div>
+    <div class="holes">${S.g.cells.map((c, i) => `<button class="hole" data-i="${i}" aria-label="Empty hole"><span></span></button>`).join("")}</div>
+    <p class="note">Leave the pumpkins in the ground.</p>`;
+  app.querySelectorAll(".hole").forEach(b => b.onclick = () => tapHit(+b.dataset.i));
+}
+
+/* ------------------------------------------------------------- count */
+const RANGES = [[6, 13], [10, 19], [14, 25], [18, 30], [22, 34]];
+const FLASH = 1400;
+function countStart() { S.g = { round: 0, got: 0, guess: 12, n: 0, pts: [], stage: "ready", kern: [] }; S.view = "count"; render(); }
+function countDeal() {
+  const [lo, hi] = RANGES[S.g.round];
+  S.g.n = rnd(lo, hi);
+  const pts = [];
+  for (let k = 0; k < S.g.n; k++) {
+    let x, y, tries = 0;
+    do { x = rnd(6, 88); y = rnd(6, 88); tries++; }
+    while (tries < 300 && pts.some(p => Math.hypot(p.x - x, p.y - y) < 8));
+    pts.push({ x, y, r: rnd(-40, 40) });
+  }
+  S.g.kern = pts;
+  S.g.guess = 18;
+  S.g.stage = "flash"; render();
+  later(() => { S.g.stage = "guess"; render(); }, FLASH);
+}
+function countLock() {
+  const diff = Math.abs(S.g.guess - S.g.n);
+  const p = [20, 16, 12, 8, 4][diff] ?? 0;
+  S.g.pts.push({ n: S.g.n, g: S.g.guess, p });
+  S.g.got += p;
+  S.g.stage = "shown"; render();
+  later(() => {
+    S.g.round++;
+    if (S.g.round >= RANGES.length) {
+      const exact = S.g.pts.filter(r => r.g === r.n).length;
+      finish("count", S.g.got, [`You scored <b>${S.g.got}</b> of 100 across five flashes${exact ? `, with <b>${exact}</b> spot on` : ""}.`, `Spot on is 20 points, and you still score if you are within four.`]);
+    } else countDeal();
+  }, 1700);
+}
+function countView() {
+  const g = S.g;
+  if (g.stage === "ready") {
+    app.innerHTML = `
+      <div class="top"><h2>🌽 Corn Count</h2><button class="btn ghost" id="quit">Back</button></div>
+      <div class="card">
+        <p>Corn is spilled across the dirt. You get one quick look, then you guess how many kernels there were. Five rounds, and the piles get bigger.</p>
+        <div class="legend"><span>Spot on: 20</span><span>Out by one: 16</span><span>Out by four: 4</span></div>
+        <p class="note">Don't try to count them one by one. Look at the whole scatter and trust your gut.</p>
+        <button class="btn" id="start">Start</button>
+      </div>`;
+    document.getElementById("start").onclick = countDeal;
+    document.getElementById("quit").onclick = () => go("hub");
+    return;
+  }
+  const kern = g.kern.map(p => `<i class="kern" style="left:${p.x}%;top:${p.y}%;transform:rotate(${p.r}deg)"></i>`).join("");
+  const cover = g.stage === "flash" ? "" :
+    g.stage === "guess" ? `<div class="cover">How many<br>kernels?</div>` : "";
+  const last = g.pts[g.pts.length - 1];
+  app.innerHTML = `
+    <div class="top"><h2>🌽 Corn Count</h2><span class="tag">Round ${g.round + 1} of ${RANGES.length}</span></div>
+    <div class="bar"><span>Points</span><span class="v">${g.got}</span><span>Round</span><span class="v">${g.round + 1}/${RANGES.length}</span></div>
+    <div class="field" aria-label="${g.stage === "flash" ? "Corn kernels, look quickly" : "Covered"}">${g.stage === "shown" || g.stage === "flash" ? kern : ""}${cover}</div>
+    ${g.stage === "guess" ? `
+      <div class="guess">
+        <button data-d="-5" aria-label="Five fewer">−5</button>
+        <button data-d="-1" aria-label="One fewer">−1</button>
+        <span class="n" aria-live="polite">${g.guess}</span>
+        <button data-d="1" aria-label="One more">+1</button>
+        <button data-d="5" aria-label="Five more">+5</button>
+      </div>
+      <button class="btn" id="lock">Lock it in</button>`
+    : g.stage === "shown" ? `
+      <div class="hint"><span class="big">${last.p >= 16 ? "🌟" : last.p > 0 ? "👍" : "😅"}</span><span>There were <b>${last.n}</b>. You said ${last.g}, so that's <b>${last.p}</b> point${last.p === 1 ? "" : "s"}.</span></div>`
+    : `<div class="hint"><span class="big">👀</span><span>Look now.</span></div>`}`;
+  app.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+    S.g.guess = Math.max(1, Math.min(60, S.g.guess + +b.dataset.d));
+    app.querySelector(".guess .n").textContent = S.g.guess;
+  });
+  const lk = document.getElementById("lock");
+  if (lk) lk.onclick = countLock;
+}
+
+/* ------------------------------------------------------------ result */
+function resultView() {
+  const r = S.res, g = GAMES.find(x => x.id === r.id);
+  const stars = r.score >= 85 ? 3 : r.score >= 60 ? 2 : 1;
+  app.innerHTML = `
+    <div class="top"><h2>${g.emo} ${g.nm}</h2><span class="tag">${r.isBest ? "New best" : "Round over"}</span></div>
+    <div class="card">
+      <div class="score-big">${r.score}<span style="font-family:var(--body);font-size:1rem;color:var(--muted);font-weight:700"> / 100</span></div>
+      <div class="stars" aria-label="${stars} of 3 stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+      ${r.lines.map(l => `<p>${l}</p>`).join("")}
+      ${!r.isBest && r.prev ? `<p>Your best in this game is still <b>${r.prev}</b>, and that's the one that counts.</p>` : ""}
+      <div class="row"><button class="btn" id="again">Play again</button><button class="btn alt" id="hub">Back to the games</button></div>
+    </div>
+    <div class="me"><span class="who">${S.name ? esc(S.name) : "Your total"}</span><span class="tot">${total()}<small> / ${MAX}</small></span></div>`;
+  document.getElementById("again").onclick = () => startGame(r.id);
+  document.getElementById("hub").onclick = () => go("hub");
+}
+
+/* ------------------------------------------------------------- tally */
+function tallyView() {
+  const rows = S.tally.slice().sort((a, b) => b.pts - a.pts);
+  const marks = ["🥇", "🥈", "🥉"];
+  app.innerHTML = `
+    <div class="top"><h2>Championship tally</h2><button class="btn ghost" id="back">Back</button></div>
+    <div class="card">
+      <p>One phone keeps the tally. As each player finishes their four games, put their total in here.</p>
+      <div class="add">
+        <input id="tn" placeholder="Name" maxlength="16" autocomplete="off">
+        <input id="tp" placeholder="Total" inputmode="numeric" maxlength="3" autocomplete="off">
+        <button class="btn sm" id="tadd">Add</button>
+      </div>
+      ${S.name && !S.tally.some(t => t.nm === S.name) && total() ? `<button class="btn ghost" id="mine">Add my ${total()} as ${esc(S.name)}</button>` : ""}
+      ${rows.length ? `<div class="tl">${rows.map((t, i) =>
+        `<div class="r"><span class="mark">${marks[i] || ""}</span><span class="nm">${esc(t.nm)}</span><span class="pt">${t.pts}</span><button class="x" data-rm="${esc(t.nm)}" aria-label="Remove ${esc(t.nm)}">✕</button></div>`).join("")}</div>`
+        : `<p class="note">Nobody on the board yet.</p>`}
+      ${rows.length > 1 ? `<p><b>${esc(rows[0].nm)}</b> is leading with ${rows[0].pts} of ${MAX}.</p>` : ""}
+      ${rows.length ? `<div class="row end"><button class="btn ghost" id="clr">Clear the board</button></div>` : ""}
+    </div>`;
+  document.getElementById("back").onclick = () => go("hub");
+  const add = (nm, pts) => {
+    nm = String(nm).trim().slice(0, 16);
+    pts = Math.max(0, Math.min(MAX, Math.round(Number(pts) || 0)));
+    if (!nm) return;
+    const ex = S.tally.find(t => t.nm.toLowerCase() === nm.toLowerCase());
+    if (ex) ex.pts = pts; else S.tally.push({ nm, pts });
+    persist(); render();
+  };
+  document.getElementById("tadd").onclick = () => add(document.getElementById("tn").value, document.getElementById("tp").value);
+  document.getElementById("tp").onkeydown = e => { if (e.key === "Enter") document.getElementById("tadd").click(); };
+  const m = document.getElementById("mine");
+  if (m) m.onclick = () => add(S.name, total());
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+    S.tally = S.tally.filter(t => t.nm !== b.dataset.rm); persist(); render();
+  });
+  const c = document.getElementById("clr");
+  if (c) c.onclick = () => { S.tally = []; persist(); render(); };
+}
+
+/* ------------------------------------------------------------ render */
+function render() {
+  const v = S.view;
+  if (v === "hub") hub();
+  else if (v === "hunt") huntView();
+  else if (v === "pairs") pairsView();
+  else if (v === "tap") tapView();
+  else if (v === "count") countView();
+  else if (v === "result") resultView();
+  else if (v === "tally") tallyView();
+  else hub();
+}
+
+function boot(data) {
+  restore();
+  if (data && data.view && data.view !== "hub") { S.view = "hub"; }
+  window.claude?.hot?.snapshot?.(() => ({ view: "hub" }));
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+</script>
