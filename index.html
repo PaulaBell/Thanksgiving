@@ -1,0 +1,291 @@
+<title>Harvest Hunt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: one column, phone first — turn banner, score chips, square hay field, hint bar. */
+:root {
+  --bg: #E7EEDD; --panel: #FBFAF4; --ink: #2B2118; --muted: #6A604F; --line: #D3CDB8;
+  --straw: #E8C673; --straw-hi: #F1D690; --hay-line: rgba(120, 80, 20, .16);
+  --soil: #7A5236; --soil-dark: #5A3B25; --soil-ink: #FFF3E2;
+  --barn: #B3362B; --pumpkin: #DE7419; --gold: #E5AE2F;
+  --p1: #B3362B; --p2: #2C78AE; --p3: #7F479B; --p4: #3A8749;
+  --hot: #D6332A; --warm: #E7811D; --mild: #D9B13A; --cold: #6E9CC4;
+  --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #191813; --panel: #25231B; --ink: #F2EADB; --muted: #A99E89; --line: #3B372B;
+  --straw: #B8954B; --straw-hi: #C9A65A; --hay-line: rgba(40, 25, 5, .28);
+  --soil: #4C3524; --soil-dark: #3A281A; --soil-ink: #FFF0DA;
+  --barn: #E2604F; --pumpkin: #F08B34; --gold: #F0C454;
+  --p1: #E2604F; --p2: #58A4DA; --p3: #B67AD2; --p4: #63B874;
+  --hot: #FF5B4D; --warm: #FF9A3D; --mild: #EBC651; --cold: #86B4DC;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #191813; --panel: #25231B; --ink: #F2EADB; --muted: #A99E89; --line: #3B372B;
+  --straw: #B8954B; --straw-hi: #C9A65A; --hay-line: rgba(40, 25, 5, .28);
+  --soil: #4C3524; --soil-dark: #3A281A; --soil-ink: #FFF0DA;
+  --barn: #E2604F; --pumpkin: #F08B34; --gold: #F0C454;
+  --p1: #E2604F; --p2: #58A4DA; --p3: #B67AD2; --p4: #63B874;
+  --hot: #FF5B4D; --warm: #FF9A3D; --mild: #EBC651; --cold: #86B4DC;
+  color-scheme: dark }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; }
+.wrap { max-width: 560px; margin: 0 auto; padding-block: 14px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 14px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 2.1rem; line-height: 1; margin: 0; color: var(--barn); letter-spacing: .01em; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tag { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--pumpkin); outline-offset: 2px; }
+.btn { border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 1rem;
+  background: var(--barn); color: #FFF8EE; box-shadow: 0 3px 0 var(--soil-dark); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--soil-dark); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); padding: 8px 14px; font-size: .9rem; }
+
+/* Setup */
+.card { background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.card p { margin: 0; line-height: 1.5; color: var(--muted); }
+.field-label { font-weight: 800; font-size: .95rem; }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg button { flex: 1 1 0; min-width: 0; border: 2px solid var(--line); background: transparent; color: var(--ink);
+  border-radius: 12px; padding: 10px 6px; font-weight: 800; }
+.seg button[aria-pressed="true"] { border-color: var(--pumpkin); background: var(--pumpkin); color: #FFF8EE; }
+.seg small { display: block; font-weight: 600; font-size: .75rem; opacity: .85; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.names input { width: 100%; box-sizing: border-box; min-width: 0; font: inherit; font-weight: 700; padding: 10px 12px;
+  border-radius: 10px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); border-left-width: 8px; }
+.rules { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font-size: .92rem; line-height: 1.4; }
+.rules span:nth-child(odd) { font-size: 1.2rem; text-align: center; }
+
+/* Play */
+.turn { border-radius: 16px; padding: 12px 16px; color: #FFF8EE; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-weight: 800; transition: background-color .3s; }
+.turn b { font-family: var(--display); font-weight: 400; font-size: 1.45rem; }
+.turn .left { font-size: .85rem; opacity: .9; font-variant-numeric: tabular-nums; }
+.scores { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { flex: 1 1 0; min-width: 0; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; font-size: .9rem; }
+.chip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip .pt { font-family: var(--display); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.chip.on { border-color: currentColor; }
+.chip .hoard { font-size: .8rem; letter-spacing: -.1em; }
+
+.board { display: grid; gap: 5px; padding: 8px; border-radius: 16px; background: var(--soil-dark); aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
+.tile { border: 0; border-radius: 8px; position: relative; padding: 0; min-width: 0;
+  background: var(--straw) repeating-linear-gradient(115deg, var(--hay-line) 0 2px, transparent 2px 7px);
+  box-shadow: inset 0 -4px 0 var(--hay-line), inset 0 2px 0 var(--straw-hi);
+  display: grid; place-items: center; font-family: var(--display); color: var(--soil-ink); font-size: clamp(1rem, 5vw, 1.6rem); }
+.tile:hover:not(.dug) { filter: brightness(1.06); }
+.tile.dug { background: var(--soil); box-shadow: inset 0 3px 6px rgba(0,0,0,.35); cursor: default; }
+.tile.dug .n { line-height: 1; }
+.tile.h1 .n { color: var(--hot); } .tile.h2 .n { color: var(--warm); } .tile.h3 .n { color: var(--mild); } .tile.h4 .n { color: var(--cold); }
+.tile .emo { font-size: clamp(1.3rem, 7vw, 2.1rem); line-height: 1; font-family: var(--body); }
+.tile .by { position: absolute; right: 4px; bottom: 4px; width: 9px; height: 9px; border-radius: 50%; }
+.tile.pop .emo { animation: pop .55s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { from { transform: scale(.2) rotate(-25deg); } to { transform: none; } }
+.board.locked .tile { pointer-events: none; }
+
+.hint { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; min-height: 2.9em;
+  font-weight: 700; line-height: 1.4; display: flex; align-items: center; gap: 10px; }
+.hint .big { font-size: 1.6rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); font-weight: 700; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* End */
+.end h2 { font-family: var(--display); font-weight: 400; font-size: 2rem; margin: 0; color: var(--pumpkin); text-wrap: balance; line-height: 1.1; }
+.podium { display: flex; flex-direction: column; gap: 8px; }
+.podium .chip { flex: none; font-size: 1rem; padding: 10px 12px; }
+.stars { font-size: 2rem; letter-spacing: .1em; color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) { .tile.pop .emo { animation: none; } .turn { transition: none; } }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+const TREASURES = [
+  { e: "🥧", name: "Pumpkin Pie", pts: 5 },
+  { e: "🦃", name: "Runaway Turkey", pts: 4 },
+  { e: "🌽", name: "Golden Corn", pts: 3 },
+  { e: "🍯", name: "Honey Jar", pts: 3 },
+  { e: "🍎", name: "Red Apple", pts: 2 },
+  { e: "🥕", name: "Giant Carrot", pts: 2 },
+  { e: "🥔", name: "Lucky Potato", pts: 1 },
+];
+const FIELDS = { small: { n: 6, treasures: 5, crows: 2, clovers: 1 }, big: { n: 8, treasures: 7, crows: 3, clovers: 2 } };
+const COLORS = ["var(--p1)", "var(--p2)", "var(--p3)", "var(--p4)"];
+
+let S;
+const app = document.getElementById("app");
+
+function fresh() {
+  return { phase: "setup", count: 2, names: ["Player 1", "Player 2", "Player 3", "Player 4"], size: "small",
+    players: [], turn: 0, tiles: [], digs: 0, msg: "", lock: false, last: -1 };
+}
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startGame() {
+  const f = FIELDS[S.size];
+  const total = f.n * f.n;
+  const kinds = [];
+  shuffle(TREASURES.slice()).slice(0, f.treasures).forEach(t => kinds.push({ type: "treasure", ...t }));
+  for (let i = 0; i < f.crows; i++) kinds.push({ type: "crow" });
+  for (let i = 0; i < f.clovers; i++) kinds.push({ type: "clover" });
+  while (kinds.length < total) kinds.push({ type: "empty" });
+  S.tiles = shuffle(kinds).map(k => ({ ...k, dug: false, by: -1 }));
+  S.players = S.names.slice(0, S.count).map((nm, i) => ({ name: nm.trim() || `Player ${i + 1}`, score: 0, color: COLORS[i], hoard: [] }));
+  S.turn = 0; S.digs = 0; S.last = -1; S.lock = false;
+  S.msg = S.count === 1 ? "Tap any hay bale to start digging." : `${S.players[0].name}, tap a hay bale to dig.`;
+  S.phase = "play";
+  render();
+}
+
+const N = () => FIELDS[S.size].n;
+const left = () => S.tiles.filter(t => t.type === "treasure" && !t.dug).length;
+
+function nearest(i) {
+  const n = N(), r = Math.floor(i / n), c = i % n;
+  let best = Infinity;
+  S.tiles.forEach((t, j) => {
+    if (t.type === "treasure" && !t.dug) best = Math.min(best, Math.abs(Math.floor(j / n) - r) + Math.abs(j % n - c));
+  });
+  return best;
+}
+const heatWord = d => d <= 1 ? "Red hot!" : d === 2 ? "Warm" : d === 3 ? "Cool" : "Cold";
+const heatClass = d => d <= 1 ? "h1" : d === 2 ? "h2" : d === 3 ? "h3" : "h4";
+
+function dig(i) {
+  const t = S.tiles[i];
+  if (t.dug || S.lock || S.phase !== "play") return;
+  const p = S.players[S.turn];
+  const solo = S.players.length === 1;
+  t.dug = true; t.by = S.turn; S.digs++; S.last = i;
+  let again = false;
+
+  if (t.type === "treasure") {
+    p.score += t.pts; p.hoard.push(t.e); again = true;
+    S.msg = `<span class="big">${t.e}</span><span>${solo ? "You" : esc(p.name)} found the ${t.name}! +${t.pts}${left() ? (solo ? "" : " — dig again!") : ""}</span>`;
+  } else if (t.type === "crow") {
+    if (solo) { S.digs += 2; S.msg = `<span class="big">🐦‍⬛</span><span>A crow swooped in and scared you off. That costs 2 extra digs.</span>`; }
+    else { const lost = Math.min(1, p.score); p.score -= lost; S.msg = `<span class="big">🐦‍⬛</span><span>A crow pecked ${esc(p.name)}! ${lost ? "−1 point." : "Nothing to steal, lucky."}</span>`; }
+  } else if (t.type === "clover") {
+    again = true;
+    S.msg = `<span class="big">🍀</span><span>Four-leaf clover! ${solo ? "A free dig, it doesn't count." : esc(p.name) + " digs again."}</span>`;
+    if (solo) S.digs--;
+  } else {
+    const d = nearest(i);
+    S.msg = `<span class="big n-${heatClass(d)}" style="color:var(--${["hot","warm","mild","cold"][Math.min(d,4)-1]})">${d}</span><span>${heatWord(d)} — the nearest treasure is ${d} step${d === 1 ? "" : "s"} away (up, down, left, right).</span>`;
+  }
+
+  if (!left()) { render(); setTimeout(() => { S.phase = "over"; render(); }, 900); return; }
+
+  if (!again && !solo) {
+    S.lock = true; render();
+    setTimeout(() => { S.turn = (S.turn + 1) % S.players.length; S.lock = false; render(); }, 1100);
+  } else render();
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+
+function renderSetup() {
+  const names = S.names.slice(0, S.count).map((nm, i) =>
+    `<input id="name${i}" aria-label="Player ${i + 1} name" value="${esc(nm)}" maxlength="14" style="border-left-color:${COLORS[i]}">`).join("");
+  app.innerHTML = `
+    <div class="top"><h1>Harvest Hunt</h1><span class="tag">Thanksgiving farm game</span></div>
+    <div class="card">
+      <p>Thanksgiving treats are buried under the hay. Take turns digging. Every empty hole tells you how many steps away the nearest treasure is, so use the numbers to close in.</p>
+      <div class="field-label">Who's playing?</div>
+      <div class="seg" role="group" aria-label="Number of players">
+        ${[1,2,3,4].map(n => `<button data-count="${n}" aria-pressed="${S.count === n}">${n}<small>${n === 1 ? "solo" : "players"}</small></button>`).join("")}
+      </div>
+      <div class="names">${names}</div>
+      <div class="field-label">Field</div>
+      <div class="seg" role="group" aria-label="Field size">
+        <button data-size="small" aria-pressed="${S.size === "small"}">Garden patch<small>6 × 6 · 5 treasures</small></button>
+        <button data-size="big" aria-pressed="${S.size === "big"}">Back forty<small>8 × 8 · 7 treasures</small></button>
+      </div>
+      <div class="rules">
+        <span>🥧</span><span>Pie 5 · Turkey 4 · Corn &amp; Honey 3 · Apple &amp; Carrot 2 · Potato 1. Find one and dig again.</span>
+        <span>🐦‍⬛</span><span>Crows peck off a point and end your turn.</span>
+        <span>🍀</span><span>Clovers give you a free extra dig.</span>
+        <span style="font-family:var(--display);color:var(--hot)">1</span><span>Red hot is 1 step away. Blue numbers mean you're cold.</span>
+      </div>
+      <button class="btn" id="go">Start digging</button>
+    </div>`;
+  app.querySelectorAll("[data-count]").forEach(b => b.onclick = () => { saveNames(); S.count = +b.dataset.count; render(); });
+  app.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { saveNames(); S.size = b.dataset.size; render(); });
+  document.getElementById("go").onclick = () => { saveNames(); startGame(); };
+}
+function saveNames() { for (let i = 0; i < S.count; i++) { const el = document.getElementById("name" + i); if (el) S.names[i] = el.value; } }
+
+function renderPlay() {
+  const n = N(), p = S.players[S.turn], solo = S.players.length === 1;
+  const tiles = S.tiles.map((t, i) => {
+    if (!t.dug) return `<button class="tile" data-i="${i}" aria-label="Hay bale, row ${Math.floor(i / n) + 1}, column ${i % n + 1}"></button>`;
+    const by = solo ? "" : `<span class="by" style="background:${COLORS[t.by]}"></span>`;
+    const pop = i === S.last ? " pop" : "";
+    if (t.type === "treasure") return `<button class="tile dug${pop}" aria-label="${t.name}" disabled><span class="emo">${t.e}</span>${by}</button>`;
+    if (t.type === "crow") return `<button class="tile dug${pop}" aria-label="Crow" disabled><span class="emo">🐦‍⬛</span></button>`;
+    if (t.type === "clover") return `<button class="tile dug${pop}" aria-label="Clover" disabled><span class="emo">🍀</span></button>`;
+    const d = nearest(i);
+    return d === Infinity
+      ? `<button class="tile dug" aria-label="Empty" disabled></button>`
+      : `<button class="tile dug ${heatClass(d)}" aria-label="${d} steps from treasure" disabled><span class="n">${d}</span></button>`;
+  }).join("");
+  const chips = solo ? "" : `<div class="scores">${S.players.map((pl, i) =>
+    `<div class="chip${i === S.turn ? " on" : ""}" style="${i === S.turn ? `color:${pl.color}` : ""}"><span class="nm" style="color:${pl.color}">${esc(pl.name)}</span><span class="hoard">${pl.hoard.join("")}</span><span class="pt" style="color:var(--ink)">${pl.score}</span></div>`).join("")}</div>`;
+  app.innerHTML = `
+    <div class="top"><h1>Harvest Hunt</h1><button class="btn ghost" id="quit">New game</button></div>
+    <div class="turn" style="background:${solo ? "var(--barn)" : p.color}">
+      <b>${solo ? `${p.score} points` : `${esc(p.name)}'s turn`}</b>
+      <span class="left">${left()} left · ${solo ? `${S.digs} digs` : `dig ${S.digs + 1}`}</span>
+    </div>
+    ${chips}
+    <div class="board${S.lock ? " locked" : ""}" style="grid-template-columns:repeat(${n},1fr)">${tiles}</div>
+    <div class="hint" aria-live="polite">${S.msg}</div>
+    <div class="legend"><span><i style="background:var(--hot)"></i>1 step</span><span><i style="background:var(--warm)"></i>2</span><span><i style="background:var(--mild)"></i>3</span><span><i style="background:var(--cold)"></i>4+ cold</span></div>`;
+  app.querySelectorAll(".tile:not(.dug)").forEach(b => b.onclick = () => dig(+b.dataset.i));
+  document.getElementById("quit").onclick = () => { const keep = { count: S.count, names: S.names, size: S.size }; S = { ...fresh(), ...keep }; render(); };
+}
+
+function renderOver() {
+  const solo = S.players.length === 1;
+  let body;
+  if (solo) {
+    const cells = N() * N(), d = S.digs;
+    const stars = d <= cells * 0.35 ? 3 : d <= cells * 0.55 ? 2 : 1;
+    body = `<h2>${["", "Nice digging!", "Great farmhand!", "Master treasure hunter!"][stars]}</h2>
+      <div class="stars" aria-label="${stars} of 3 stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+      <p>You dug up all the treasure in <b>${d}</b> digs and scored <b>${S.players[0].score}</b> points. Fewer digs earns more stars.</p>`;
+  } else {
+    const ranked = S.players.slice().sort((a, b) => b.score - a.score);
+    const top = ranked[0].score, winners = ranked.filter(p => p.score === top);
+    const title = winners.length > 1 ? `It's a tie between ${winners.map(w => esc(w.name)).join(" and ")}!` : `${esc(winners[0].name)} wins the harvest!`;
+    body = `<h2>${title}</h2><div class="podium">${ranked.map(pl =>
+      `<div class="chip"><span class="nm" style="color:${pl.color}">${esc(pl.name)}</span><span class="hoard">${pl.hoard.join(" ")}</span><span class="pt">${pl.score}</span></div>`).join("")}</div>`;
+  }
+  app.innerHTML = `
+    <div class="top"><h1>Harvest Hunt</h1><span class="tag">Field cleared</span></div>
+    <div class="card end">${body}
+      <div class="row"><button class="btn" id="again">Play again</button><button class="btn ghost" id="setup">Change players</button></div>
+    </div>`;
+  document.getElementById("again").onclick = startGame;
+  document.getElementById("setup").onclick = () => { const keep = { count: S.count, names: S.names, size: S.size }; S = { ...fresh(), ...keep }; render(); };
+}
+
+function render() { S.phase === "setup" ? renderSetup() : S.phase === "play" ? renderPlay() : renderOver(); }
+
+function start(data) {
+  S = data && data.phase ? { ...data, lock: false } : fresh();
+  window.claude?.hot?.snapshot?.(() => S);
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
