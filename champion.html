@@ -1,0 +1,400 @@
+<title>Thanksgiving Ultimate Champion</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: single column, phone first. Ready screen, one question per screen, no scores. #board is the TV display. */
+:root {
+  --bg: #EBEBE4; --panel: #FAFAF6; --panel2: #E0E0D6; --ink: #1E1D18; --muted: #5C5B50; --line: #C9C8BB;
+  --gold: #9C6D12; --cran: #9E2C2A; --green: #37664A; --onAccent: #FFFFFF;
+  --display: "Bebas Neue", "Haettenschweiler", "Arial Narrow", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141510; --panel: #1E201A; --panel2: #2A2C24; --ink: #EDEBE0; --muted: #9D9C8D; --line: #35372D;
+  --gold: #E0B04A; --cran: #E5675F; --green: #6FB686; --onAccent: #141510;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141510; --panel: #1E201A; --panel2: #2A2C24; --ink: #EDEBE0; --muted: #9D9C8D; --line: #35372D;
+  --gold: #E0B04A; --cran: #E5675F; --green: #6FB686; --onAccent: #141510;
+  color-scheme: dark }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 540px; margin: 0 auto; padding-block: 16px 30px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 14px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 2.3rem; line-height: .95; margin: 0; letter-spacing: .01em; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1; margin: 0; letter-spacing: .01em; }
+p { margin: 0; line-height: 1.55; }
+.muted { color: var(--muted); }
+.tag { font-family: var(--display); font-size: 1rem; letter-spacing: .1em; color: var(--muted); }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.btn { border: 0; border-radius: 10px; padding: 16px 24px; font-weight: 700; font-size: 1.05rem;
+  background: var(--cran); color: var(--onAccent); width: 100%; }
+.btn.gold { background: var(--gold); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); padding: 11px 18px; font-size: .92rem; width: auto; font-weight: 600; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row.end { justify-content: flex-end; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; font: inherit; font-weight: 600; padding: 14px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+
+/* Masthead */
+.mast { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.mast .sub { font-family: var(--display); font-size: 1.1rem; letter-spacing: .08em; color: var(--gold); line-height: 1; }
+
+/* Ready screen */
+.ready { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; display: flex; flex-direction: column; gap: 18px; text-align: center; }
+.ready .no { font-family: var(--display); font-size: 1.1rem; letter-spacing: .14em; color: var(--muted); }
+.ready h2 { font-size: 2.4rem; color: var(--cran); }
+.ready .rules { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.ready .rules div { display: grid; grid-template-columns: 1.6rem 1fr; gap: 10px; align-items: baseline; font-size: .95rem; line-height: 1.45; }
+.ready .rules .b { font-family: var(--display); color: var(--gold); font-size: 1.1rem; text-align: center; }
+.together { background: var(--panel2); border-radius: 10px; padding: 12px 14px; font-size: .9rem; line-height: 1.45; }
+
+/* Countdown */
+.count { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 50; }
+.count span { font-family: var(--display); font-size: 9rem; line-height: 1; color: var(--cran); }
+@keyframes beat { from { transform: scale(.55); opacity: 0 } 40% { transform: scale(1); opacity: 1 } to { transform: scale(1.1); opacity: 0 } }
+.count span { animation: beat .9s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .count span { animation: none } }
+
+/* Question */
+.meter { display: flex; align-items: center; gap: 10px; }
+.meter .track { flex: 1; min-width: 0; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+.meter .fill { height: 100%; width: 100%; background: var(--green); transition: width .25s linear, background-color .3s; }
+.meter .secs { font-family: var(--display); font-size: 1.3rem; min-width: 1.8em; text-align: right; font-variant-numeric: tabular-nums; }
+.qbox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.qtext { font-size: 1.22rem; line-height: 1.4; font-weight: 600; text-wrap: balance; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opts button { text-align: left; border: 1px solid var(--line); background: var(--panel2); color: var(--ink);
+  border-radius: 10px; padding: 15px 16px; font-weight: 600; min-width: 0; line-height: 1.35; }
+.opts button:hover { border-color: var(--cran); }
+.opts button:active { background: var(--cran); color: var(--onAccent); }
+.opts button:disabled { opacity: .5; }
+.dots { display: flex; gap: 5px; justify-content: center; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--gold); }
+.dots i.now { background: var(--cran); transform: scale(1.4); }
+
+/* Between rounds / total */
+.done { text-align: center; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.done .tick { font-family: var(--display); font-size: 3.4rem; color: var(--green); line-height: 1; }
+.total { font-family: var(--display); font-size: 5.5rem; line-height: .9; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+/* Host board */
+.board { min-height: 100%; }
+.board .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.board h1 { font-size: 2.6rem; }
+.standings { display: flex; flex-direction: column; gap: 8px; }
+.st { display: grid; grid-template-columns: 2.6rem 1fr auto auto; align-items: center; gap: 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.st .pos { font-family: var(--display); font-size: 1.6rem; color: var(--muted); text-align: center; }
+.st .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st .pt { font-family: var(--display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.st .x { border: 0; background: transparent; color: var(--muted); padding: 4px 8px; border-radius: 8px; font-size: 1rem; }
+.st.lead { border-color: var(--gold); }
+.st.lead .pos { color: var(--gold); }
+.addrow { display: grid; grid-template-columns: 1fr 96px auto; gap: 8px; }
+@media (max-width: 420px) { .addrow { grid-template-columns: 1fr 84px; } .addrow .btn { grid-column: 1 / -1; } }
+.addrow .btn { width: auto; padding: 14px 18px; }
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+summary { cursor: pointer; font-weight: 700; }
+.wip { background: var(--panel2); border-radius: 12px; padding: 16px; font-size: .92rem; line-height: 1.5; }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+
+/* =====================================================  content  ===== */
+const TRIVIA = [
+  { q: "Thanksgiving falls on the fourth Thursday of which month?", a: "November", o: ["October", "November", "December", "September"] },
+  { q: "Which president made Thanksgiving a national holiday, during the Civil War?", a: "Abraham Lincoln", o: ["George Washington", "Thomas Jefferson", "Abraham Lincoln", "Theodore Roosevelt"] },
+  { q: "What was the name of the ship that carried the Pilgrims?", a: "The Mayflower", o: ["The Mayflower", "The Endeavour", "The Santa Maria", "The Speedwell"] },
+  { q: "In what year was that first Thanksgiving feast?", a: "1621", o: ["1492", "1587", "1621", "1776"] },
+  { q: "Which bird did Benjamin Franklin supposedly prefer as the national bird?", a: "The turkey", o: ["The bald eagle", "The turkey", "The goose", "The crane"] },
+  { q: "What does the President traditionally do to one turkey every year?", a: "Pardons it", o: ["Carves it himself", "Pardons it", "Names it", "Gives it away"] },
+  { q: "Roughly how many turkeys do Americans eat at Thanksgiving?", a: "46 million", o: ["5 million", "46 million", "150 million", "300 million"] },
+  { q: "What is the day after Thanksgiving known as?", a: "Black Friday", o: ["Cyber Monday", "Boxing Day", "Black Friday", "Grey Thursday"] },
+  { q: "Which sport do Americans traditionally watch on Thanksgiving Day?", a: "American football", o: ["Baseball", "Basketball", "Ice hockey", "American football"] },
+  { q: "Which Australian territory celebrates American Thanksgiving as a public holiday?", a: "Norfolk Island", o: ["Christmas Island", "Norfolk Island", "Lord Howe Island", "Cocos Islands"] },
+];
+
+const ROUNDS = [
+  { n: 1,  id: "trivia",   name: "Trivia",              built: true,
+    rules: ["10 questions, four answers each", "20 seconds a question", "Most right wins, your time splits a tie"],
+    together: true },
+  { n: 2,  id: "memory",   name: "Memory",              built: false },
+  { n: 3,  id: "riddles",  name: "Riddles",             built: false },
+  { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: false },
+  { n: 5,  id: "scramble", name: "Scramble",            built: false },
+  { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: false },
+  { n: 7,  id: "emoji",    name: "Emoji Feast",         built: false },
+  { n: 8,  id: "findword", name: "Find a Word",         built: false },
+  { n: 9,  id: "spot",     name: "Spot the Difference", built: false },
+  { n: 10, id: "murdoku",  name: "Who Killed the Turkey", built: false },
+];
+const TOTAL_ROUNDS = ROUNDS.length;
+
+/* =======================================================  state  ===== */
+const KEY = "tuc.v1";
+const BOARDKEY = "tuc.board.v1";
+let S = { name: "", results: {}, at: 1, view: "home", q: null };
+let BOARD = [];
+const app = document.getElementById("app");
+let TO = [], IV = [];
+const later = (fn, ms) => { const i = setTimeout(fn, ms); TO.push(i); return i; };
+const every = (fn, ms) => { const i = setInterval(fn, ms); IV.push(i); return i; };
+function stopAll() { TO.forEach(clearTimeout); IV.forEach(clearInterval); TO = []; IV = []; }
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: S.name, results: S.results, at: S.at })); } catch (e) {} }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S.name = o.name || ""; S.results = o.results || {}; S.at = o.at || 1; } } catch (e) {} }
+function saveBoard() { try { localStorage.setItem(BOARDKEY, JSON.stringify(BOARD)); } catch (e) {} }
+function loadBoard() { try { const o = JSON.parse(localStorage.getItem(BOARDKEY)); if (Array.isArray(o)) BOARD = o; } catch (e) {} }
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clock = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const grandTotal = () => Object.values(S.results).reduce((n, r) => n + (r.pts || 0), 0);
+const builtCount = () => ROUNDS.filter(r => r.built).length;
+const go = v => { stopAll(); S.view = v; render(); };
+
+function finishRound(n, pts, extra) {
+  S.results[n] = Object.assign({ pts: Math.max(0, Math.min(100, Math.round(pts))) }, extra || {});
+  S.at = n + 1;
+  save();
+  go("between");
+}
+
+/* ======================================================  screens  ==== */
+function mast(sub) {
+  return `<div class="mast"><h1>Thanksgiving<br>Ultimate Champion</h1>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+}
+
+function nameScreen() {
+  app.innerHTML = `
+    ${mast()}
+    <div class="card">
+      <h2>Who are you?</h2>
+      <p class="muted">First name is plenty. It stays on this phone — nothing is sent anywhere.</p>
+      <input id="nm" value="${esc(S.name)}" maxlength="16" placeholder="Your name" autocomplete="given-name" enterkeyhint="go">
+      <button class="btn" id="ok">Start</button>
+    </div>
+    <p class="muted" style="font-size:.85rem">Ten rounds. You won't be told how you're doing until the very end, so there's nothing to compare and no point looking over anyone's shoulder.</p>`;
+  const i = document.getElementById("nm");
+  i.focus();
+  const ok = () => { const v = i.value.trim().slice(0, 16); if (!v) return; S.name = v; save(); go("home"); };
+  document.getElementById("ok").onclick = ok;
+  i.onkeydown = e => { if (e.key === "Enter") ok(); };
+}
+
+function homeScreen() {
+  if (!S.name) return nameScreen();
+  const r = ROUNDS.find(x => x.n === S.at);
+  if (!r) return finalScreen();
+  if (!r.built) return wipScreen(r);
+  readyScreen(r);
+}
+
+function readyScreen(r) {
+  app.innerHTML = `
+    ${mast(`${builtCount()} of ${TOTAL_ROUNDS} ready`)}
+    <div class="ready">
+      <div class="no">Round ${r.n} of ${TOTAL_ROUNDS}</div>
+      <h2>${esc(r.name)}</h2>
+      <div class="rules">${r.rules.map((x, i) => `<div><span class="b">${i + 1}</span><span>${esc(x)}</span></div>`).join("")}</div>
+      ${r.together ? `<div class="together"><b>Everyone starts together.</b> Wait on this screen until someone counts you in, then tap at the same time. You'll get three seconds before the first question.</div>` : ""}
+      <button class="btn" id="go">I'm ready</button>
+    </div>
+    <div class="row end"><button class="btn ghost" id="board">TV board</button><button class="btn ghost" id="reset">Start over</button></div>`;
+  document.getElementById("go").onclick = () => countIn(() => startRound(r));
+  document.getElementById("board").onclick = () => { location.hash = "board"; };
+  document.getElementById("reset").onclick = () => {
+    S.results = {}; S.at = 1; save(); render();
+  };
+}
+
+function wipScreen(r) {
+  app.innerHTML = `
+    ${mast(`${builtCount()} of ${TOTAL_ROUNDS} ready`)}
+    <div class="card">
+      <h2>Round ${r.n}: ${esc(r.name)}</h2>
+      <div class="wip">This one isn't built yet. You've played everything that is ready — come back when the next round lands and it'll pick up right here.</div>
+      <p class="muted" style="font-size:.9rem">Rounds finished so far: ${Object.keys(S.results).length}. Still no scores, and there won't be until all ten are done.</p>
+      <div class="row"><button class="btn ghost" id="again">Replay round ${r.n - 1}</button><button class="btn ghost" id="board">TV board</button></div>
+    </div>`;
+  const a = document.getElementById("again");
+  if (a) a.onclick = () => { S.at = Math.max(1, r.n - 1); save(); render(); };
+  document.getElementById("board").onclick = () => { location.hash = "board"; };
+}
+
+function countIn(then) {
+  stopAll();
+  const el = document.createElement("div");
+  el.className = "count";
+  el.innerHTML = `<span>3</span>`;
+  document.body.appendChild(el);
+  let n = 3;
+  const step = () => {
+    n--;
+    if (n > 0) { el.innerHTML = `<span>${n}</span>`; later(step, 900); }
+    else if (n === 0) { el.innerHTML = `<span>GO</span>`; later(step, 700); }
+    else { el.remove(); then(); }
+  };
+  later(step, 900);
+}
+
+function betweenScreen() {
+  const n = S.at - 1;
+  const nxt = ROUNDS.find(x => x.n === S.at);
+  app.innerHTML = `
+    ${mast()}
+    <div class="card done">
+      <div class="tick">&#10003;</div>
+      <h2>Round ${n} done</h2>
+      <p class="muted">No score, no hints, nothing to report. That's the whole idea.</p>
+      ${nxt ? (nxt.built
+        ? `<button class="btn" id="next">On to round ${nxt.n}: ${esc(nxt.name)}</button>`
+        : `<div class="wip">Round ${nxt.n}, ${esc(nxt.name)}, isn't built yet. You're up to date.</div>`)
+        : `<button class="btn gold" id="next">See your total</button>`}
+      <button class="btn ghost" id="again">Play round ${n} again</button>
+    </div>`;
+  const b = document.getElementById("next");
+  if (b) b.onclick = () => go("home");
+  document.getElementById("again").onclick = () => { S.at = n; save(); go("home"); };
+}
+
+function finalScreen() {
+  app.innerHTML = `
+    ${mast()}
+    <div class="card done">
+      <div class="tag">${esc(S.name)}, your total</div>
+      <div class="total">${grandTotal()}</div>
+      <p class="muted">out of ${TOTAL_ROUNDS * 100}</p>
+      <p>Take this to whoever's running the board.</p>
+      <button class="btn ghost" id="board">Put it on the board</button>
+    </div>`;
+  document.getElementById("board").onclick = () => { location.hash = "board"; };
+}
+
+/* ====================================================  round: 1  ===== */
+function startRound(r) {
+  if (r.id === "trivia") return triviaStart(r);
+}
+
+const Q_SECS = 20;
+function triviaStart(r) {
+  S.q = {
+    r, items: shuffle(TRIVIA.slice()).map(x => ({ ...x, o: shuffle(x.o.slice()) })),
+    i: 0, right: 0, ms: Q_SECS * 1000, started: Date.now(), elapsed: 0,
+  };
+  S.view = "trivia";
+  render();
+  qTick();
+}
+function qTick() {
+  const q = S.q, tot = Q_SECS * 1000;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / tot);
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); answer(null); }
+  }, 250);
+}
+function answer(choice) {
+  const q = S.q;
+  if (!q) return;
+  stopAll();
+  if (choice !== null && choice === q.items[q.i].a) q.right++;
+  q.i++;
+  if (q.i >= q.items.length) {
+    q.elapsed = Date.now() - q.started;
+    return finishRound(q.r.n, q.right * 10, { right: q.right, of: q.items.length, ms: q.elapsed });
+  }
+  q.ms = Q_SECS * 1000;
+  render();
+  qTick();
+}
+function triviaView() {
+  const q = S.q, it = q.items[q.i];
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Trivia</span><span class="tag">${q.i + 1} / ${q.items.length}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (Q_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="qbox">
+      <div class="qtext">${esc(it.q)}</div>
+      <div class="opts">${it.o.map(o => `<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+    </div>
+    <div class="dots">${q.items.map((_, i) => `<i class="${i < q.i ? "on" : i === q.i ? "now" : ""}"></i>`).join("")}</div>`;
+  app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+    app.querySelectorAll("[data-o]").forEach(x => x.disabled = true);
+    answer(b.dataset.o);
+  });
+}
+
+/* =================================================  host / TV  ======= */
+function boardView() {
+  const rows = BOARD.slice().sort((a, b) => b.pts - a.pts);
+  app.innerHTML = `
+    <div class="board">
+      <div class="hd">${mast("Standings")}</div>
+      <div class="card" style="margin-top:14px">
+        <div class="addrow">
+          <input id="bn" placeholder="Name" maxlength="16" autocomplete="off">
+          <input id="bp" placeholder="Total" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done">
+          <button class="btn" id="badd">Add</button>
+        </div>
+        ${rows.length ? `<div class="standings">${rows.map((t, i) => `
+          <div class="st${i === 0 ? " lead" : ""}">
+            <span class="pos">${i + 1}</span>
+            <span class="nm">${esc(t.nm)}</span>
+            <span class="pt">${t.pts}</span>
+            <button class="x" data-rm="${esc(t.nm)}" aria-label="Remove ${esc(t.nm)}">&#10005;</button>
+          </div>`).join("")}</div>`
+        : `<p class="muted">Nobody's finished yet.</p>`}
+        ${rows.length > 1 ? `<p><b>${esc(rows[0].nm)}</b> leads on ${rows[0].pts}${rows[0].pts === rows[1].pts ? `, level with ${esc(rows[1].nm)}` : `, ${rows[0].pts - rows[1].pts} clear`}.</p>` : ""}
+      </div>
+      <div class="row end" style="margin-top:14px"><button class="btn ghost" id="back">Back to the game</button></div>
+      <p class="muted" style="font-size:.84rem;margin-top:10px">This is the board for the TV. Plug the laptop in, keep this screen up, and type each total in as people finish. The full-screen scrolling version comes once the rounds are built.</p>
+    </div>`;
+  const add = () => {
+    const nm = document.getElementById("bn").value.trim().slice(0, 16);
+    const pts = Math.max(0, Math.min(TOTAL_ROUNDS * 100, Math.round(Number(document.getElementById("bp").value) || 0)));
+    if (!nm) return;
+    const ex = BOARD.find(t => t.nm.toLowerCase() === nm.toLowerCase());
+    if (ex) ex.pts = pts; else BOARD.push({ nm, pts });
+    saveBoard(); render();
+  };
+  document.getElementById("badd").onclick = add;
+  document.getElementById("bp").onkeydown = e => { if (e.key === "Enter") add(); };
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { BOARD = BOARD.filter(t => t.nm !== b.dataset.rm); saveBoard(); render(); });
+  document.getElementById("back").onclick = () => { location.hash = ""; go("home"); };
+}
+
+/* ======================================================  render  ===== */
+function render() {
+  if ((location.hash || "").replace("#", "") === "board") return boardView();
+  const v = S.view;
+  if (v === "trivia" && S.q) return triviaView();
+  if (v === "between") return betweenScreen();
+  if (v === "final") return finalScreen();
+  if (!S.name) return nameScreen();
+  if (S.at > TOTAL_ROUNDS) return finalScreen();
+  return homeScreen();
+}
+
+function boot() {
+  load(); loadBoard();
+  window.addEventListener("hashchange", () => { stopAll(); render(); });
+  window.claude?.hot?.snapshot?.(() => ({}));
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot();
+</script>
