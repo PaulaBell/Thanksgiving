@@ -96,6 +96,10 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 #pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
 
+/* Pie catch */
+#arena { width: 100%; border-radius: 14px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); touch-action: none; }
+#cv { display: block; touch-action: none; }
+
 /* Memory pads */
 .mstate { font-family: var(--display); font-size: 1.6rem; text-align: center; color: var(--muted); letter-spacing: .06em; }
 .pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
@@ -201,7 +205,8 @@ const ROUNDS = [
     rules: ["Four pads light up in a sequence", "Tap them back in the same order", "It gets one longer each time you get it right", "One slip and the round is over"] },
   { n: 3,  id: "riddles",  name: "Riddles",             built: true,
     rules: ["Three riddles, one at a time", "Type your answer, or pass", "The last one you solve by cutting, not typing"] },
-  { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: false },
+  { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
+    rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 50", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
   { n: 5,  id: "scramble", name: "Scramble",            built: false },
   { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: false },
   { n: 7,  id: "emoji",    name: "Emoji Feast",         built: false },
@@ -220,7 +225,10 @@ const app = document.getElementById("app");
 let TO = [], IV = [];
 const later = (fn, ms) => { const i = setTimeout(fn, ms); TO.push(i); return i; };
 const every = (fn, ms) => { const i = setInterval(fn, ms); IV.push(i); return i; };
-function stopAll() { TO.forEach(clearTimeout); IV.forEach(clearInterval); TO = []; IV = []; }
+function stopAll() {
+  TO.forEach(clearTimeout); IV.forEach(clearInterval); TO = []; IV = [];
+  if (S.q && S.q.raf) { cancelAnimationFrame(S.q.raf); S.q.raf = 0; S.q.over = true; }
+}
 
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: S.name, results: S.results, at: S.at })); } catch (e) {} }
 function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S.name = o.name || ""; S.results = o.results || {}; S.at = o.at || 1; } } catch (e) {} }
@@ -363,6 +371,7 @@ function startRound(r) {
   if (r.id === "trivia") return triviaStart(r);
   if (r.id === "memory") return memoryStart(r);
   if (r.id === "riddles") return riddleStart(r);
+  if (r.id === "catch") return catchStart(r);
 }
 
 const STOP = ["the", "a", "an", "my", "of", "is", "it", "are", "there"];
@@ -722,6 +731,122 @@ function riddleView() {
   document.getElementById("done").onclick = () => riddleNext(pieSolved());
 }
 
+/* ====================================================  round: 4  ===== */
+const FALL = {
+  pumpkin: { emo: "\u{1F967}", pts: 2,   w: 55 },
+  pecan:   { emo: "\u{1F370}", pts: 5,   w: 25 },
+  sprout:  { emo: "\u{1F966}", pts: -10, w: 20 },
+  golden:  { emo: "\u{1F3C6}", pts: 50,  w: 0 },
+};
+const CATCH_SECS = 30, GOLDENS = 2;
+
+function catchStart(r) {
+  // the two Golden Pot Pies are scheduled up front, one in each half of the
+  // round, so every player gets the same two chances at them
+  const golden = [2500 + Math.random() * 10000, 15500 + Math.random() * 10500];
+  S.q = { r, items: [], pts: 0, caught: { pumpkin: 0, pecan: 0, sprout: 0, golden: 0 },
+    plate: 0.5, t0: 0, last: 0, nextSpawn: 600, golden, gi: 0, floats: [], over: false };
+  S.view = "catch";
+  render();
+}
+function pickKind() {
+  const pool = ["pumpkin", "pecan", "sprout"];
+  const tot = pool.reduce((n, k) => n + FALL[k].w, 0);
+  let x = Math.random() * tot;
+  for (const k of pool) { x -= FALL[k].w; if (x <= 0) return k; }
+  return "pumpkin";
+}
+function catchView() {
+  const q = S.q;
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Pie Catch</span><span class="tag" id="csecs">${CATCH_SECS}</span></div>
+    <div class="meter"><div class="track"><div class="fill" id="cfill" style="width:100%"></div></div></div>
+    <div id="arena"><canvas id="cv"></canvas></div>
+    <p class="muted" style="font-size:.86rem;text-align:center">🥧 2 &nbsp; 🍰 5 &nbsp; 🏆 50 &nbsp; 🥦 −10</p>`;
+  const cv = document.getElementById("cv");
+  const arena = document.getElementById("arena");
+  const ctx = cv.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = arena.clientWidth, H = Math.round(W * 1.28);
+  arena.style.height = H + "px";
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+  ctx.scale(dpr, dpr);
+
+  const PLATE_W = Math.max(74, W * 0.22), PLATE_Y = H - 34, R = Math.max(15, W * 0.045);
+  const movePlate = e => {
+    const rect = cv.getBoundingClientRect();
+    q.plate = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    e.preventDefault();
+  };
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); movePlate(e); });
+  cv.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") movePlate(e); });
+
+  const start = performance.now();
+  q.t0 = start; q.last = start;
+  const frame = now => {
+    if (!S.q || S.q !== q || q.over) return;
+    const dt = Math.min(0.05, (now - q.last) / 1000);
+    q.last = now;
+    const el = now - q.t0, prog = Math.min(1, el / (CATCH_SECS * 1000));
+
+    if (el >= CATCH_SECS * 1000) {
+      q.over = true;
+      return finishRound(q.r.n, Math.max(0, Math.min(100, q.pts)), { caught: q.caught, raw: q.pts });
+    }
+    // spawn
+    if (el > q.nextSpawn) {
+      q.nextSpawn = el + (760 - 380 * prog) * (0.75 + Math.random() * 0.5);
+      q.items.push({ k: pickKind(), x: 0.08 + Math.random() * 0.84, y: -0.05, v: 0.34 + 0.52 * prog });
+    }
+    if (q.gi < GOLDENS && el > q.golden[q.gi]) {
+      q.gi++;
+      q.items.push({ k: "golden", x: 0.1 + Math.random() * 0.8, y: -0.05, v: 0.62 + 0.3 * prog });
+    }
+    // move + catch
+    const px = q.plate * W;
+    for (const it of q.items) {
+      const py0 = it.y * H;
+      it.y += it.v * dt;
+      const py1 = it.y * H;
+      if (py0 < PLATE_Y && py1 >= PLATE_Y && Math.abs(it.x * W - px) < PLATE_W / 2 + R * 0.55) {
+        const f = FALL[it.k];
+        q.pts += f.pts; q.caught[it.k]++;
+        q.floats.push({ x: it.x * W, y: PLATE_Y, t: now, s: (f.pts > 0 ? "+" : "") + f.pts, good: f.pts > 0 });
+        it.y = 9;
+      }
+    }
+    q.items = q.items.filter(it => it.y < 1.2);
+    q.floats = q.floats.filter(f => now - f.t < 850);
+
+    // draw
+    ctx.clearRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = Math.round(R * 2) + "px system-ui, sans-serif";
+    for (const it of q.items) if (it.y < 1.1) ctx.fillText(FALL[it.k].emo, it.x * W, it.y * H);
+    // plate
+    ctx.fillStyle = getComputedStyle(document.body).color;
+    ctx.beginPath();
+    ctx.ellipse(px, PLATE_Y + 8, PLATE_W / 2, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = .35;
+    ctx.fillRect(px - PLATE_W / 2, PLATE_Y + 8, PLATE_W, 5);
+    ctx.globalAlpha = 1;
+    for (const f of q.floats) {
+      const age = (now - f.t) / 850;
+      ctx.globalAlpha = 1 - age;
+      ctx.fillStyle = f.good ? "#4FA86E" : "#D1504A";
+      ctx.font = "700 " + Math.round(R * 1.15) + "px system-ui, sans-serif";
+      ctx.fillText(f.s, f.x, PLATE_Y - 18 - age * 34);
+      ctx.globalAlpha = 1;
+    }
+    const secs = document.getElementById("csecs"), fill = document.getElementById("cfill");
+    if (secs) secs.textContent = Math.max(0, Math.ceil(CATCH_SECS - el / 1000));
+    if (fill) { const left = 1 - prog; fill.style.width = (left * 100) + "%"; fill.style.background = left > .5 ? "var(--green)" : left > .25 ? "var(--gold)" : "var(--cran)"; }
+    q.raf = requestAnimationFrame(frame);
+  };
+  q.raf = requestAnimationFrame(frame);
+}
+
 /* =================================================  host / TV  ======= */
 let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false;
 const ptot = p => Object.values(p.s || {}).reduce((a, b) => a + (b || 0), 0);
@@ -818,6 +943,7 @@ function render() {
   if (v === "trivia" && S.q) return triviaView();
   if (v === "memory" && S.q) return memoryView();
   if (v === "riddles" && S.q) return riddleView();
+  if (v === "catch" && S.q) return catchView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
   if (!S.name) return nameScreen();
