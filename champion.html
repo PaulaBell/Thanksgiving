@@ -80,6 +80,18 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 .dots i.on { background: var(--gold); }
 .dots i.now { background: var(--cran); transform: scale(1.4); }
 
+/* Riddles */
+.riddle { font-size: 1.18rem; line-height: 1.5; font-weight: 600; text-wrap: balance; }
+.ansrow { display: flex; gap: 8px; }
+.ansrow input { flex: 1; min-width: 0; }
+#pie { width: 100%; max-width: 300px; margin: 0 auto; display: block; touch-action: none; }
+#pie .crust { fill: #B9772B; }
+#pie .fill { fill: #D79A3F; }
+#pie .vlab { font-family: var(--display); font-size: 11px; letter-spacing: .12em; fill: var(--muted); text-anchor: middle; }
+#pie .cut { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+#pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
+.pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
+
 /* Memory pads */
 .mstate { font-family: var(--display); font-size: 1.6rem; text-align: center; color: var(--muted); letter-spacing: .06em; }
 .pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
@@ -110,6 +122,49 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 .addrow { display: grid; grid-template-columns: 1fr 96px auto; gap: 8px; }
 @media (max-width: 420px) { .addrow { grid-template-columns: 1fr 84px; } .addrow .btn { grid-column: 1 / -1; } }
 .addrow .btn { width: auto; padding: 14px 18px; }
+.tablewrap { overflow-x: auto; margin: 14px 0 10px; -webkit-overflow-scrolling: touch; }
+table.grid { border-collapse: collapse; width: 100%; min-width: 440px; font-variant-numeric: tabular-nums; }
+table.grid th, table.grid td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--line); }
+table.grid thead th { font-family: var(--display); font-size: 1.05rem; color: var(--muted); font-weight: 400; letter-spacing: .04em; }
+table.grid thead th.played { color: var(--gold); }
+table.grid .who { text-align: left; font-weight: 700; white-space: nowrap; padding-left: 4px; }
+table.grid .pos { width: 2rem; font-size: 1.05rem; }
+table.grid .tot { font-family: var(--display); font-size: 1.5rem; }
+table.grid tr.lead .tot { color: var(--gold); }
+table.grid .dash { color: var(--line); }
+.lede { margin: 6px 0 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; background: var(--panel2); border-radius: 99px; padding: 5px 6px 5px 12px; font-weight: 600; font-size: .9rem; }
+.chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 2px 5px; border-radius: 99px; font-size: .85rem; }
+.rsel { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.rsel button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px;
+  min-width: 38px; padding: 9px 4px; font-family: var(--display); font-size: 1.05rem; }
+.rsel button.full { border-color: var(--gold); color: var(--gold); }
+.rsel button.on { background: var(--cran); border-color: var(--cran); color: var(--onAccent); }
+.entry { display: grid; gap: 8px; }
+.entry label { display: grid; grid-template-columns: 1fr 84px; gap: 10px; align-items: center; font-weight: 600; }
+.entry input { text-align: center; font-weight: 700; padding: 11px; }
+details + details { margin-top: 10px; }
+/* On a TV the board gets the whole screen and much bigger type */
+.wrap.boardmode { max-width: 1180px; }
+@media (min-width: 820px) {
+  .boardmode h1 { font-size: 3.6rem; }
+  .boardmode table.grid { min-width: 0; }
+  .boardmode table.grid th, .boardmode table.grid td { padding: 15px 10px; font-size: 1.4rem; }
+  .boardmode table.grid thead th { font-size: 1.5rem; }
+  .boardmode table.grid .who { font-size: 1.6rem; }
+  .boardmode table.grid .pos { font-size: 1.7rem; width: 3.4rem; }
+  .boardmode table.grid .tot { font-size: 2.3rem; }
+  .boardmode .lede { font-size: 1.4rem; }
+  .boardmode details { max-width: 560px; }
+  .boardmode.compact h1 { font-size: 2.2rem; }
+  .boardmode.compact table.grid th, .boardmode.compact table.grid td { padding: 6px 10px; font-size: 1.15rem; }
+  .boardmode.compact table.grid thead th { font-size: 1.25rem; }
+  .boardmode.compact table.grid .who { font-size: 1.3rem; }
+  .boardmode.compact table.grid .pos { font-size: 1.4rem; }
+  .boardmode.compact table.grid .tot { font-size: 1.8rem; }
+  .boardmode.compact .tablewrap { margin-top: 8px; }
+}
 details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 summary { cursor: pointer; font-weight: 700; }
 .wip { background: var(--panel2); border-radius: 12px; padding: 16px; font-size: .92rem; line-height: 1.5; }
@@ -140,7 +195,8 @@ const ROUNDS = [
     together: true },
   { n: 2,  id: "memory",   name: "Memory",              built: true,
     rules: ["Four pads light up in a sequence", "Tap them back in the same order", "It gets one longer each time you get it right", "One slip and the round is over"] },
-  { n: 3,  id: "riddles",  name: "Riddles",             built: false },
+  { n: 3,  id: "riddles",  name: "Riddles",             built: true,
+    rules: ["Three riddles, one at a time", "Type your answer, or pass", "The last one you solve by cutting, not typing"] },
   { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: false },
   { n: 5,  id: "scramble", name: "Scramble",            built: false },
   { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: false },
@@ -165,7 +221,12 @@ function stopAll() { TO.forEach(clearTimeout); IV.forEach(clearInterval); TO = [
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: S.name, results: S.results, at: S.at })); } catch (e) {} }
 function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S.name = o.name || ""; S.results = o.results || {}; S.at = o.at || 1; } } catch (e) {} }
 function saveBoard() { try { localStorage.setItem(BOARDKEY, JSON.stringify(BOARD)); } catch (e) {} }
-function loadBoard() { try { const o = JSON.parse(localStorage.getItem(BOARDKEY)); if (Array.isArray(o)) BOARD = o; } catch (e) {} }
+function loadBoard() {
+  try {
+    const o = JSON.parse(localStorage.getItem(BOARDKEY));
+    if (Array.isArray(o)) BOARD = o.map(p => ({ nm: p.nm, s: p.s || {} }));
+  } catch (e) {}
+}
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -261,12 +322,14 @@ function countIn(then) {
 
 function betweenScreen() {
   const n = S.at - 1;
+  const res = S.results[n] || {};
   const nxt = ROUNDS.find(x => x.n === S.at);
   app.innerHTML = `
     ${mast()}
     <div class="card done">
-      <div class="tick">&#10003;</div>
-      <h2>Round ${n} done</h2>
+      <div class="tag">Round ${n} &middot; ${esc((ROUNDS.find(x => x.n === n) || {}).name || "")}</div>
+      <div class="total">${res.pts}</div>
+      <p class="muted">out of 100 &mdash; call it out for the board</p>
       ${nxt ? (nxt.built
         ? `<button class="btn" id="next">On to round ${nxt.n}: ${esc(nxt.name)}</button>`
         : `<div class="wip">Round ${nxt.n}, ${esc(nxt.name)}, isn't built yet. You're up to date.</div>`)
@@ -295,6 +358,15 @@ function finalScreen() {
 function startRound(r) {
   if (r.id === "trivia") return triviaStart(r);
   if (r.id === "memory") return memoryStart(r);
+  if (r.id === "riddles") return riddleStart(r);
+}
+
+const STOP = ["the", "a", "an", "my", "of", "is", "it", "are", "there"];
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w && !STOP.includes(w)).join("");
+function matches(given, accepts) {
+  const g = norm(given);
+  if (!g) return false;
+  return accepts.some(a => { const n = norm(a); return g === n || (n.length >= 5 && (g === n + "s" || g + "s" === n)); });
 }
 
 const Q_SECS = 20;
@@ -429,51 +501,320 @@ function memoryView() {
   padPaint();
 }
 
+/* ====================================================  round: 3  ===== */
+const RIDDLES3 = [
+  { kind: "type", secs: 60,
+    q: "I'm in turkey but not in chicken, in gravy but not in sauce, in harvest but not in autumn. What am I?",
+    a: ["r", "letter r"] },
+  { kind: "type", secs: 60,
+    q: "Ten candles are burning at Thanksgiving dinner. A breeze blows out three. Nobody relights them, and the others burn completely away. How many candles are left?",
+    a: ["3", "three", "3 candles", "three candles"] },
+  { kind: "pie", secs: 90,
+    q: "Cut this pumpkin pie into eight equal pieces using only three straight cuts." },
+];
+
+function riddleStart(r) {
+  S.q = { r, items: RIDDLES3.slice(), i: 0, solved: 0, ms: RIDDLES3[0].secs * 1000, cuts: [], drag: null };
+  S.view = "riddles";
+  render();
+  riddleTick();
+}
+function riddleTick() {
+  const q = S.q, tot = q.items[q.i].secs * 1000;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / tot);
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); riddleNext(false); }
+  }, 250);
+}
+function riddleNext(got) {
+  const q = S.q;
+  stopAll();
+  if (got) q.solved++;
+  q.i++;
+  if (q.i >= q.items.length) return finishRound(q.r.n, 100 * q.solved / q.items.length, { solved: q.solved, of: q.items.length });
+  q.ms = q.items[q.i].secs * 1000;
+  q.cuts = []; q.drag = null;
+  render();
+  riddleTick();
+}
+
+/* --- the pie: each cut is a plane; count the pieces by sampling the pie --- */
+const TOP_CX = 100, TOP_CY = 100, TOP_R = 78, SIDE_TOP = 232, SIDE_H = 54;
+const inTop = y => y < 205;
+function toPie(sx, sy) {
+  return inTop(sy)
+    ? { t: "top", u: (sx - TOP_CX) / TOP_R, v: (sy - TOP_CY) / TOP_R }
+    : { t: "side", u: (sx - TOP_CX) / TOP_R, v: ((SIDE_TOP + SIDE_H) - sy) / SIDE_H };
+}
+function cutFrom(p1, p2) {
+  let a = p2.v - p1.v, b = -(p2.u - p1.u);
+  const L = Math.hypot(a, b) || 1;
+  a /= L; b /= L;
+  let c = (a * p1.u + b * p1.v) / 1;
+  // A cut is drawn with a finger, so tidy it up: snap the angle to 15 degrees,
+  // and snap it onto the centre line when it is nearly there.
+  const SNAP = Math.PI / 12;
+  const th = Math.round(Math.atan2(b, a) / SNAP) * SNAP;
+  a = Math.cos(th); b = Math.sin(th);
+  if (p1.t === "top") {
+    if (Math.abs(c) < 0.1) c = 0;                       // through the middle
+  } else {
+    if (Math.abs(a) < 1e-9 && Math.abs(c / b - 0.5) < 0.1) c = b * 0.5;   // level, halfway up
+  }
+  return { t: p1.t, a, b, c };
+}
+function analyse(cuts) {
+  const N = 56, NZ = 48, groups = new Map();
+  for (let ix = 0; ix < N; ix++) {
+    const x = -1 + (ix + 0.5) * 2 / N;
+    for (let iy = 0; iy < N; iy++) {
+      const y = -1 + (iy + 0.5) * 2 / N;
+      if (x * x + y * y > 1) continue;
+      for (let iz = 0; iz < NZ; iz++) {
+        const z = (iz + 0.5) / NZ;
+        let key = 0;
+        for (let k = 0; k < cuts.length; k++) {
+          const c = cuts[k];
+          const val = c.t === "top" ? c.a * x + c.b * y - c.c : c.a * x + c.b * z - c.c;
+          key = key * 2 + (val > 0 ? 1 : 0);
+        }
+        groups.set(key, (groups.get(key) || 0) + 1);
+      }
+    }
+  }
+  const sizes = [...groups.values()];
+  const mean = sizes.reduce((a, b) => a + b, 0) / sizes.length;
+  return { pieces: sizes.length, equal: sizes.every(s => Math.abs(s - mean) / mean <= 0.05) };
+}
+function pieVerdict() {
+  const q = S.q;
+  if (!q.cuts.length) return "Drag across the pie to make a cut. You get three.";
+  const { pieces, equal } = analyse(q.cuts);
+  if (pieces === 8 && equal) return "Eight equal pieces.";
+  return `${pieces} piece${pieces === 1 ? "" : "s"}${pieces === 8 ? ", but not equal" : ""}.`;
+}
+function pieSolved() { if (!S.q.cuts.length) return false; const a = analyse(S.q.cuts); return a.pieces === 8 && a.equal; }
+
+function cutLine(c, region) {
+  // the full chord of the cut across its region, in svg coords
+  const big = 400;
+  const dx = -c.b, dy = c.a;                 // direction along the line
+  const len = Math.hypot(dx, dy) || 1;
+  const px = (c.a * c.c) / (c.a * c.a + c.b * c.b), py = (c.b * c.c) / (c.a * c.a + c.b * c.b);
+  const p = [px - dx / len * big, py - dy / len * big, px + dx / len * big, py + dy / len * big];
+  if (region === "top") return { x1: TOP_CX + p[0] * TOP_R, y1: TOP_CY + p[1] * TOP_R, x2: TOP_CX + p[2] * TOP_R, y2: TOP_CY + p[3] * TOP_R };
+  return { x1: TOP_CX + p[0] * TOP_R, y1: (SIDE_TOP + SIDE_H) - p[1] * SIDE_H, x2: TOP_CX + p[2] * TOP_R, y2: (SIDE_TOP + SIDE_H) - p[3] * SIDE_H };
+}
+function pieSvg() {
+  const q = S.q;
+  const cuts = q.cuts.map(c => {
+    const l = cutLine(c, c.t);
+    return `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" clip-path="url(#clip-${c.t})" class="cut"/>`;
+  }).join("");
+  let prev = "";
+  if (q.drag && q.drag.moved) {
+    const d = q.drag;
+    prev = `<line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" clip-path="url(#clip-${inTop(d.y1) ? "top" : "side"})" class="cut prev"/>`;
+  }
+  return `
+  <svg id="pie" viewBox="0 0 200 300" aria-label="A pumpkin pie seen from above and from the side">
+    <defs>
+      <clipPath id="clip-top"><circle cx="${TOP_CX}" cy="${TOP_CY}" r="${TOP_R}"/></clipPath>
+      <clipPath id="clip-side"><rect x="${TOP_CX - TOP_R}" y="${SIDE_TOP}" width="${TOP_R * 2}" height="${SIDE_H}" rx="4"/></clipPath>
+    </defs>
+    <text x="100" y="14" class="vlab">FROM ABOVE</text>
+    <circle cx="${TOP_CX}" cy="${TOP_CY}" r="${TOP_R}" class="crust"/>
+    <circle cx="${TOP_CX}" cy="${TOP_CY}" r="${TOP_R - 7}" class="fill"/>
+    <text x="100" y="222" class="vlab">FROM THE SIDE</text>
+    <rect x="${TOP_CX - TOP_R}" y="${SIDE_TOP}" width="${TOP_R * 2}" height="${SIDE_H}" rx="4" class="crust"/>
+    <rect x="${TOP_CX - TOP_R + 4}" y="${SIDE_TOP + 4}" width="${TOP_R * 2 - 8}" height="${SIDE_H - 8}" rx="2" class="fill"/>
+    ${cuts}${prev}
+  </svg>`;
+}
+function wirePie() {
+  const svg = document.getElementById("pie");
+  if (!svg) return;
+  const pt = e => {
+    const r = svg.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * 200, y: (e.clientY - r.top) / r.height * 300 };
+  };
+  // Redrawing happens on every pointer move, so it must stay cheap:
+  // the piece count is only recounted when a cut is actually committed.
+  const redraw = () => {
+    document.getElementById("pieholder").innerHTML = pieSvg();
+    wirePie();
+  };
+  const refresh = () => {
+    const v = document.getElementById("pieverdict");
+    if (v) v.textContent = pieVerdict();
+    const l = document.getElementById("cutsleft");
+    if (l) l.textContent = 3 - S.q.cuts.length;
+  };
+  svg.addEventListener("pointerdown", e => {
+    if (S.q.cuts.length >= 3) return;
+    const p = pt(e);
+    S.q.drag = { x1: p.x, y1: p.y, x2: p.x, y2: p.y, moved: false };
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener("pointermove", e => {
+    const d = S.q.drag;
+    if (!d) return;
+    const p = pt(e);
+    if (inTop(p.y) !== inTop(d.y1)) return;        // a cut stays in one view
+    d.x2 = p.x; d.y2 = p.y;
+    d.moved = Math.hypot(d.x2 - d.x1, d.y2 - d.y1) > 10;
+    redraw();
+  });
+  const end = () => {
+    const d = S.q.drag;
+    S.q.drag = null;
+    if (d && d.moved && S.q.cuts.length < 3) {
+      S.q.cuts.push(cutFrom(toPie(d.x1, d.y1), toPie(d.x2, d.y2)));
+    }
+    redraw(); refresh();
+  };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+}
+
+function riddleView() {
+  const q = S.q, it = q.items[q.i];
+  const head = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Riddles</span><span class="tag">${q.i + 1} / ${q.items.length}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (it.secs * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>`;
+
+  if (it.kind === "type") {
+    app.innerHTML = head + `
+      <div class="qbox">
+        <div class="riddle">${esc(it.q)}</div>
+        <div class="ansrow">
+          <input id="ans" placeholder="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <button class="btn" id="send" style="width:auto">Enter</button>
+        </div>
+      </div>
+      <div class="row end"><button class="btn ghost" id="pass">Pass</button></div>`;
+    const inp = document.getElementById("ans");
+    inp.focus();
+    const send = () => { if (inp.value.trim()) riddleNext(matches(inp.value, it.a)); };
+    document.getElementById("send").onclick = send;
+    inp.onkeydown = e => { if (e.key === "Enter") send(); };
+    document.getElementById("pass").onclick = () => riddleNext(false);
+    return;
+  }
+
+  app.innerHTML = head + `
+    <div class="qbox">
+      <div class="riddle">${esc(it.q)}</div>
+      <div id="pieholder">${pieSvg()}</div>
+      <div class="pierow"><span id="pieverdict">${pieVerdict()}</span><span class="tag">Cuts left <b id="cutsleft">${3 - q.cuts.length}</b></span></div>
+    </div>
+    <div class="row"><button class="btn ghost" id="undo">Start again</button><button class="btn" id="done" style="width:auto">Done</button></div>`;
+  wirePie();
+  document.getElementById("undo").onclick = () => { S.q.cuts = []; S.q.drag = null; render(); };
+  document.getElementById("done").onclick = () => riddleNext(pieSolved());
+}
+
 /* =================================================  host / TV  ======= */
+let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false;
+const ptot = p => Object.values(p.s || {}).reduce((a, b) => a + (b || 0), 0);
+const played = n => BOARD.some(p => p.s && p.s[n] != null);
+
 function boardView() {
-  const rows = BOARD.slice().sort((a, b) => b.pts - a.pts);
+  const rows = BOARD.slice().sort((a, b) => ptot(b) - ptot(a));
+  const lead = rows[0], second = rows[1];
+  const marks = ["\u{1F947}", "\u{1F948}", "\u{1F949}"];
   app.innerHTML = `
     <div class="board">
-      <div class="hd">${mast("Standings")}</div>
-      <div class="card" style="margin-top:14px">
-        <div class="addrow">
-          <input id="bn" placeholder="Name" maxlength="16" autocomplete="off">
-          <input id="bp" placeholder="Total" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done">
-          <button class="btn" id="badd">Add</button>
-        </div>
-        ${rows.length ? `<div class="standings">${rows.map((t, i) => `
-          <div class="st${i === 0 ? " lead" : ""}">
-            <span class="pos">${i + 1}</span>
-            <span class="nm">${esc(t.nm)}</span>
-            <span class="pt">${t.pts}</span>
-            <button class="x" data-rm="${esc(t.nm)}" aria-label="Remove ${esc(t.nm)}">&#10005;</button>
-          </div>`).join("")}</div>`
-        : `<p class="muted">Nobody's finished yet.</p>`}
-        ${rows.length > 1 ? `<p><b>${esc(rows[0].nm)}</b> leads on ${rows[0].pts}${rows[0].pts === rows[1].pts ? `, level with ${esc(rows[1].nm)}` : `, ${rows[0].pts - rows[1].pts} clear`}.</p>` : ""}
+      ${mast("Standings")}
+      ${rows.length ? `
+      <div class="tablewrap">
+        <table class="grid">
+          <thead><tr><th class="pos"></th><th class="who">Player</th>
+            ${ROUNDS.map(r => `<th class="${played(r.n) ? "played" : ""}" title="${esc(r.name)}">${r.n}</th>`).join("")}
+            <th class="tot">Total</th></tr></thead>
+          <tbody>${rows.map((p, i) => `
+            <tr${i === 0 && ptot(p) > 0 ? ' class="lead"' : ""}>
+              <td class="pos">${ptot(p) > 0 ? (marks[i] || i + 1) : ""}</td>
+              <td class="who">${esc(p.nm)}</td>
+              ${ROUNDS.map(r => `<td>${p.s && p.s[r.n] != null ? p.s[r.n] : '<span class="dash">&middot;</span>'}</td>`).join("")}
+              <td class="tot">${ptot(p)}</td>
+            </tr>`).join("")}</tbody>
+        </table>
       </div>
+      ${lead && second && ptot(lead) > 0 ? `<p class="lede">${ptot(lead) === ptot(second)
+        ? `<b>${esc(lead.nm)}</b> and <b>${esc(second.nm)}</b> are level on ${ptot(lead)}.`
+        : `<b>${esc(lead.nm)}</b> leads on ${ptot(lead)}, ${ptot(lead) - ptot(second)} clear of ${esc(second.nm)}.`}</p>` : ""}
+      ` : `<p class="muted">Add everyone who's playing, then put their scores in as each round finishes.</p>`}
+
+      <details id="dp" ${OPEN_P ? "open" : ""}>
+        <summary>Players</summary>
+        <div class="addrow" style="margin-top:12px">
+          <input id="bn" placeholder="Name" maxlength="16" autocomplete="off" enterkeyhint="done">
+          <button class="btn" id="badd" style="grid-column:span 2">Add player</button>
+        </div>
+        ${rows.length ? `<div class="chips">${BOARD.map(p => `<span class="chip">${esc(p.nm)}<button data-rm="${esc(p.nm)}" aria-label="Remove ${esc(p.nm)}">&#10005;</button></span>`).join("")}</div>` : ""}
+      </details>
+
+      ${BOARD.length ? `
+      <details id="ds" ${OPEN_S ? "open" : ""}>
+        <summary>Enter scores</summary>
+        <div class="rsel">${ROUNDS.map(r => `<button class="${r.n === ENTRY ? "on" : ""}${played(r.n) ? " full" : ""}" data-r="${r.n}">${r.n}</button>`).join("")}</div>
+        <p class="muted" style="font-size:.86rem;margin:4px 0 10px">Round ${ENTRY}: ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}</p>
+        <div class="entry">${BOARD.map((p, i) => `
+          <label><span>${esc(p.nm)}</span>
+            <input data-e="${i}" inputmode="numeric" maxlength="3" value="${p.s && p.s[ENTRY] != null ? p.s[ENTRY] : ""}" placeholder="&ndash;" autocomplete="off">
+          </label>`).join("")}</div>
+        <button class="btn" id="bsave" style="margin-top:12px">Save round ${ENTRY}</button>
+      </details>` : ""}
+
       <div class="row end" style="margin-top:14px"><button class="btn ghost" id="back">Back to the game</button></div>
-      <p class="muted" style="font-size:.84rem;margin-top:10px">This is the board for the TV. Plug the laptop in, keep this screen up, and type each total in as people finish. The full-screen scrolling version comes once the rounds are built.</p>
     </div>`;
-  const add = () => {
+
+  const dp = document.getElementById("dp"), ds = document.getElementById("ds");
+  if (dp) dp.ontoggle = () => { OPEN_P = dp.open; };
+  if (ds) ds.ontoggle = () => { OPEN_S = ds.open; };
+  const addP = () => {
     const nm = document.getElementById("bn").value.trim().slice(0, 16);
-    const pts = Math.max(0, Math.min(TOTAL_ROUNDS * 100, Math.round(Number(document.getElementById("bp").value) || 0)));
-    if (!nm) return;
-    const ex = BOARD.find(t => t.nm.toLowerCase() === nm.toLowerCase());
-    if (ex) ex.pts = pts; else BOARD.push({ nm, pts });
-    saveBoard(); render();
+    if (!nm || BOARD.some(p => p.nm.toLowerCase() === nm.toLowerCase())) return;
+    BOARD.push({ nm, s: {} }); saveBoard(); FOCUS_P = true; render();
   };
-  document.getElementById("badd").onclick = add;
-  document.getElementById("bp").onkeydown = e => { if (e.key === "Enter") add(); };
-  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { BOARD = BOARD.filter(t => t.nm !== b.dataset.rm); saveBoard(); render(); });
+  document.getElementById("badd").onclick = addP;
+  document.getElementById("bn").onkeydown = e => { if (e.key === "Enter") addP(); };
+  if (FOCUS_P) { FOCUS_P = false; const f = document.getElementById("bn"); if (f) f.focus(); }
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { BOARD = BOARD.filter(p => p.nm !== b.dataset.rm); saveBoard(); render(); });
+  app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { ENTRY = +b.dataset.r; render(); });
+  const sv = document.getElementById("bsave");
+  if (sv) sv.onclick = () => {
+    app.querySelectorAll("[data-e]").forEach(inp => {
+      const p = BOARD[+inp.dataset.e];
+      const raw = inp.value.trim();
+      if (!p) return;
+      p.s = p.s || {};
+      if (raw === "") delete p.s[ENTRY];
+      else p.s[ENTRY] = Math.max(0, Math.min(100, Math.round(Number(raw) || 0)));
+    });
+    saveBoard();
+    if (ENTRY < TOTAL_ROUNDS) ENTRY++;
+    render();
+  };
   document.getElementById("back").onclick = () => { location.hash = ""; go("home"); };
 }
 
 /* ======================================================  render  ===== */
 function render() {
-  if ((location.hash || "").replace("#", "") === "board") return boardView();
+  const onBoard = (location.hash || "").replace("#", "") === "board";
+  app.classList.toggle("boardmode", onBoard);
+  app.classList.toggle("compact", onBoard && BOARD.length > 6);
+  if (onBoard) return boardView();
   const v = S.view;
   if (v === "trivia" && S.q) return triviaView();
   if (v === "memory" && S.q) return memoryView();
+  if (v === "riddles" && S.q) return riddleView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
   if (!S.name) return nameScreen();
