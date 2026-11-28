@@ -135,6 +135,7 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 @media (prefers-reduced-motion: reduce) { .bale.pop .emo { animation: none } }
 
 /* Scramble */
+.theme { font-family: var(--display); font-size: 1.25rem; letter-spacing: .03em; text-align: center; color: var(--gold); }
 .slots { display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; width: 100%; }
 /* slots share the width between them, so a nine-letter word still fits a phone */
 .sgroup { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 5px;
@@ -280,7 +281,7 @@ const ROUNDS = [
   { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
     rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
   { n: 5,  id: "scramble", name: "Scramble",            built: true,
-    rules: ["Five things people give thanks for, jumbled", "A minute each. Drag the letters, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
+    rules: ["Five things we give thanks for, jumbled", "A minute each. Drag the letters, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
   { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: true,
     rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
   { n: 7,  id: "emoji",    name: "Emoji Feast",         built: true,
@@ -1026,6 +1027,7 @@ function scramView() {
     <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Scramble</span><span class="tag">${q.i + 1} / ${q.items.length}</span></div>
     <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (SCRAM_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
     <div class="qbox">
+      <div class="theme">Five things we give thanks for</div>
       <div class="slots${q.wrong ? " wrong" : ""}${q.solvedFlash ? " right" : ""}">${slotHtml}</div>
       <div class="tray">${tray.map(t => `<button class="tile2" data-tile="${t.id}">${esc(t.ch)}</button>`).join("") || '<span class="muted">All placed. Tap a letter above to take it back.</span>'}</div>
       <div class="cluebox">${q.hinted ? `<span class="clue">${esc(it.c)}</span>` : `<button class="btn ghost" id="clue">Give me a clue (half marks)</button>`}</div>
