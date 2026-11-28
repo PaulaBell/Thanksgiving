@@ -2050,8 +2050,12 @@ function boardView() {
                 const m = p.medals && p.medals[r.n];
                 const open = r.n === ENTRY;
                 if (m) return `<td class="${open ? "opencol" : ""}"><span class="med">${marks[m - 1]}</span></td>`;
-                // played, but the host hasn't revealed that round yet
-                if (live && G.revealed.indexOf(r.n) < 0 && BOARDLIVE.some(x => x["r" + r.n]))
+                // played, but the host hasn't revealed that round yet.
+                // This is per player: asking whether ANYONE had played the
+                // round put a grey dot in every cell of the open column and
+                // hid all the ready ticks.
+                const own = live ? (BOARDLIVE.find(x => x.id === p.id) || {})["r" + r.n] : null;
+                if (live && G.revealed.indexOf(r.n) < 0 && own)
                   return `<td class="${open ? "opencol" : ""}"><span class="locked">&#9679;</span></td>`;
                 if (open && live) return `<td class="opencol"><span class="rtick${p.ready ? " on" : ""}">${p.ready ? "✓" : ""}</span></td>`;
                 if (open && !live && MODE === "medals")
