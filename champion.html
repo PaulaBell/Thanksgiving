@@ -8,16 +8,19 @@
 :root {
   --bg: #EBEBE4; --panel: #FAFAF6; --panel2: #E0E0D6; --ink: #1E1D18; --muted: #5C5B50; --line: #C9C8BB;
   --gold: #9C6D12; --cran: #9E2C2A; --green: #37664A; --onAccent: #FFFFFF;
+  --hay: #E4C170; --soilbg: #5A3B25;
   --display: "Bebas Neue", "Haettenschweiler", "Arial Narrow", sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #141510; --panel: #1E201A; --panel2: #2A2C24; --ink: #EDEBE0; --muted: #9D9C8D; --line: #35372D;
   --gold: #E0B04A; --cran: #E5675F; --green: #6FB686; --onAccent: #141510;
+  --hay: #A8863F; --soilbg: #332316;
   color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #141510; --panel: #1E201A; --panel2: #2A2C24; --ink: #EDEBE0; --muted: #9D9C8D; --line: #35372D;
   --gold: #E0B04A; --cran: #E5675F; --green: #6FB686; --onAccent: #141510;
+  --hay: #A8863F; --soilbg: #332316;
   color-scheme: dark }
 
 html, body { height: 100%; }
@@ -95,6 +98,27 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 #pie .cut { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 #pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
+
+/* Turkey hunt */
+:root { --hot: #C8322A; --warm: #C77418; --mild: #9C8A1C; --cold: #4A7FA8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hot: #FF6257; --warm: #F79A3E; --mild: #DCC14B; --cold: #7FB3DC; } }
+:root[data-theme="dark"] { --hot: #FF6257; --warm: #F79A3E; --mild: #DCC14B; --cold: #7FB3DC; }
+.field8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 7px; border-radius: 14px;
+  background: var(--soilbg); aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
+.bale { border: 0; border-radius: 6px; padding: 0; min-width: 0; display: grid; place-items: center;
+  background: var(--hay) repeating-linear-gradient(115deg, rgba(120,80,20,.17) 0 2px, transparent 2px 7px);
+  box-shadow: inset 0 -3px 0 rgba(120,80,20,.17); font-family: var(--display); font-size: clamp(.85rem, 3.6vw, 1.3rem); }
+.bale.dug { background: var(--soilbg); box-shadow: inset 0 2px 5px rgba(0,0,0,.35); }
+.bale.got { background: var(--soilbg); box-shadow: inset 0 2px 5px rgba(0,0,0,.35); }
+.bale .emo { font-size: clamp(1rem, 4.4vw, 1.7rem); font-family: var(--body); line-height: 1; }
+.bale.pop .emo { animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.2) rotate(-20deg) } to { transform: none } }
+.hint { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-height: 2.9em;
+  font-weight: 600; line-height: 1.35; display: flex; align-items: center; gap: 10px; }
+.hint .big { font-family: var(--display); font-size: 1.9rem; line-height: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--muted); font-weight: 700; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+@media (prefers-reduced-motion: reduce) { .bale.pop .emo { animation: none } }
 
 /* Scramble */
 .slots { display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; width: 100%; }
@@ -240,7 +264,8 @@ const ROUNDS = [
     rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
   { n: 5,  id: "scramble", name: "Scramble",            built: true,
     rules: ["Five jumbled words, a minute each", "Drag the letters into the slots, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
-  { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: false },
+  { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: true,
+    rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
   { n: 7,  id: "emoji",    name: "Emoji Feast",         built: false },
   { n: 8,  id: "findword", name: "Find a Word",         built: false },
   { n: 9,  id: "spot",     name: "Spot the Difference", built: false },
@@ -411,6 +436,7 @@ function startRound(r) {
   if (r.id === "riddles") return riddleStart(r);
   if (r.id === "catch") return catchStart(r);
   if (r.id === "scramble") return scramStart(r);
+  if (r.id === "hunt") return huntStart(r);
 }
 
 const STOP = ["the", "a", "an", "my", "of", "is", "it", "are", "there"];
@@ -1068,6 +1094,77 @@ function wireDrag() {
   });
 }
 
+/* ====================================================  round: 6  ===== */
+const HN = 8, BIRDS = 3, HUNT_SECS = 180, PAR = 9;
+
+function huntStart(r) {
+  const spots = shuffle([...Array(HN * HN).keys()]).slice(0, BIRDS);
+  S.q = { r, birds: spots, found: [], dug: [], digs: 0, ms: HUNT_SECS * 1000, last: -1, msg: "Tap any bale to start digging." };
+  S.view = "hunt";
+  render();
+  huntTick();
+}
+const huntLeft = () => S.q.birds.filter(b => !S.q.found.includes(b));
+function huntDist(i) {
+  // distance to the nearest turkey still hidden, so the numbers stay useful
+  const r = Math.floor(i / HN), c = i % HN;
+  let best = Infinity;
+  for (const b of huntLeft()) best = Math.min(best, Math.abs(Math.floor(b / HN) - r) + Math.abs(b % HN - c));
+  return best;
+}
+const heatOf = d => d <= 1 ? ["hot", "Red hot"] : d === 2 ? ["warm", "Warm"] : d <= 4 ? ["mild", "Getting there"] : ["cold", "Cold"];
+function huntTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (HUNT_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); huntEnd(false); }
+  }, 250);
+}
+function huntEnd(all) {
+  const q = S.q;
+  stopAll();
+  const pts = all ? Math.max(20, 100 - Math.max(0, q.digs - PAR) * 4) : q.found.length * 25;
+  finishRound(q.r.n, pts, { digs: q.digs, found: q.found.length, all });
+}
+function huntDig(i) {
+  const q = S.q;
+  if (q.dug.includes(i) || q.found.includes(i)) return;
+  q.digs++; q.last = i;
+  if (q.birds.includes(i)) {
+    q.found.push(i);
+    const n = huntLeft().length;
+    q.msg = n ? `<span class="big">\u{1F983}</span><span>Got one. ${n} still out there.</span>`
+              : `<span class="big">\u{1F983}</span><span>That's all three.</span>`;
+    if (!n) { render(); later(() => huntEnd(true), 800); return; }
+  } else {
+    q.dug.push(i);
+    const d = huntDist(i), [cls, word] = heatOf(d);
+    q.msg = `<span class="big" style="color:var(--${cls})">${d}</span><span>${word}. Nearest turkey is ${d} step${d === 1 ? "" : "s"} away.</span>`;
+  }
+  render();
+}
+function huntView() {
+  const q = S.q;
+  const cells = [...Array(HN * HN).keys()].map(i => {
+    if (q.found.includes(i)) return `<button class="bale got${i === q.last ? " pop" : ""}" disabled aria-label="Turkey found"><span class="emo">\u{1F983}</span></button>`;
+    if (!q.dug.includes(i)) return `<button class="bale" data-i="${i}" aria-label="Bale ${Math.floor(i / HN) + 1}, ${i % HN + 1}"></button>`;
+    const d = huntDist(i);
+    return `<button class="bale dug" disabled aria-label="${d} away" style="color:var(--${heatOf(d)[0]})">${d}</button>`;
+  }).join("");
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Turkey Hunt</span><span class="tag">Digs <b>${q.digs}</b> &middot; par ${PAR}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (HUNT_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="field8">${cells}</div>
+    <div class="hint" aria-live="polite">${q.msg}</div>
+    <div class="legend"><span><i style="background:var(--hot)"></i>1</span><span><i style="background:var(--warm)"></i>2</span><span><i style="background:var(--mild)"></i>3&ndash;4</span><span><i style="background:var(--cold)"></i>5+</span><span>${BIRDS - q.found.length} left</span></div>`;
+  app.querySelectorAll("[data-i]").forEach(b => b.onclick = () => huntDig(+b.dataset.i));
+}
+
 /* =================================================  host / TV  ======= */
 let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false;
 const ptot = p => Object.values(p.s || {}).reduce((a, b) => a + (b || 0), 0);
@@ -1191,6 +1288,7 @@ function render() {
   if (v === "riddles" && S.q) return riddleView();
   if (v === "catch" && S.q) return catchView();
   if (v === "scramble" && S.q) return scramView();
+  if (v === "hunt" && S.q) return huntView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
   if (!S.name) return nameScreen();
