@@ -141,6 +141,8 @@ table.grid .tot { font-family: var(--display); font-size: 1.5rem; }
 table.grid tr.lead .tot { color: var(--gold); }
 table.grid .dash { color: var(--line); }
 .lede { margin: 6px 0 4px; }
+.modesw { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-size: .88rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.modesw input { width: 18px; height: 18px; accent-color: var(--cran); }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; background: var(--panel2); border-radius: 99px; padding: 5px 6px 5px 12px; font-weight: 600; font-size: .9rem; }
 .chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 2px 5px; border-radius: 99px; font-size: .85rem; }
@@ -219,6 +221,12 @@ const TOTAL_ROUNDS = ROUNDS.length;
 /* =======================================================  state  ===== */
 const KEY = "tuc.v1";
 const BOARDKEY = "tuc.board.v1";
+const PRACKEY = "tuc.practice";
+// Game mode is the default: one run, no going back. Practice mode is a
+// per-device switch on the board screen, for trying rounds out beforehand.
+let PRACTICE = false;
+function loadPractice() { try { PRACTICE = localStorage.getItem(PRACKEY) === "1"; } catch (e) {} }
+function setPractice(v) { PRACTICE = v; try { localStorage.setItem(PRACKEY, v ? "1" : "0"); } catch (e) {} }
 let S = { name: "", results: {}, at: 1, view: "home", q: null };
 let BOARD = [];
 const app = document.getElementById("app");
@@ -294,12 +302,11 @@ function readyScreen(r) {
       ${r.together ? `<div class="together"><b>Everyone starts together.</b> Wait on this screen until someone counts you in, then tap at the same time. You'll get three seconds before the first question.</div>` : ""}
       <button class="btn" id="go">I'm ready</button>
     </div>
-    <div class="row end"><button class="btn ghost" id="board">TV board</button><button class="btn ghost" id="reset">Start over</button></div>`;
+    <div class="row end"><button class="btn ghost" id="board">TV board</button>${PRACTICE ? `<button class="btn ghost" id="reset">Start over</button>` : ""}</div>`;
   document.getElementById("go").onclick = () => countIn(() => startRound(r));
   document.getElementById("board").onclick = () => { location.hash = "board"; };
-  document.getElementById("reset").onclick = () => {
-    S.results = {}; S.at = 1; save(); render();
-  };
+  const rs = document.getElementById("reset");
+  if (rs) rs.onclick = () => { S.results = {}; S.at = 1; save(); render(); };
 }
 
 function wipScreen(r) {
@@ -309,7 +316,7 @@ function wipScreen(r) {
       <h2>Round ${r.n}: ${esc(r.name)}</h2>
       <div class="wip">This one isn't built yet. You've played everything that is ready — come back when the next round lands and it'll pick up right here.</div>
       <p class="muted" style="font-size:.9rem">Rounds finished so far: ${Object.keys(S.results).length}. Still no scores, and there won't be until all ten are done.</p>
-      <div class="row"><button class="btn ghost" id="again">Replay round ${r.n - 1}</button><button class="btn ghost" id="board">TV board</button></div>
+      <div class="row">${PRACTICE && r.n > 1 ? `<button class="btn ghost" id="again">Replay round ${r.n - 1}</button>` : ""}<button class="btn ghost" id="board">TV board</button></div>
     </div>`;
   const a = document.getElementById("again");
   if (a) a.onclick = () => { S.at = Math.max(1, r.n - 1); save(); render(); };
@@ -346,11 +353,12 @@ function betweenScreen() {
         ? `<button class="btn" id="next">On to round ${nxt.n}: ${esc(nxt.name)}</button>`
         : `<div class="wip">Round ${nxt.n}, ${esc(nxt.name)}, isn't built yet. You're up to date.</div>`)
         : `<button class="btn gold" id="next">See your total</button>`}
-      <button class="btn ghost" id="again">Play round ${n} again</button>
+      ${PRACTICE ? `<button class="btn ghost" id="again">Play round ${n} again</button>` : ""}
     </div>`;
   const b = document.getElementById("next");
   if (b) b.onclick = () => go("home");
-  document.getElementById("again").onclick = () => { S.at = n; save(); go("home"); };
+  const ag = document.getElementById("again");
+  if (ag) ag.onclick = () => { S.at = n; save(); go("home"); };
 }
 
 function finalScreen() {
@@ -900,7 +908,11 @@ function boardView() {
         <button class="btn" id="bsave" style="margin-top:12px">Save round ${ENTRY}</button>
       </details>` : ""}
 
-      <div class="row end" style="margin-top:14px"><button class="btn ghost" id="back">Back to the game</button></div>
+      <div class="row end" style="margin-top:14px">
+        <label class="modesw"><input type="checkbox" id="prac"${PRACTICE ? " checked" : ""}> Practice mode on this phone</label>
+        <button class="btn ghost" id="back">Back to the game</button>
+      </div>
+      <p class="muted" style="font-size:.82rem;margin-top:8px">Practice mode lets this phone replay rounds. Leave it off on the night: one run each, no second goes.</p>
     </div>`;
 
   const dp = document.getElementById("dp"), ds = document.getElementById("ds");
@@ -930,6 +942,7 @@ function boardView() {
     if (ENTRY < TOTAL_ROUNDS) ENTRY++;
     render();
   };
+  document.getElementById("prac").onchange = e => { setPractice(e.target.checked); render(); };
   document.getElementById("back").onclick = () => { location.hash = ""; go("home"); };
 }
 
@@ -952,7 +965,7 @@ function render() {
 }
 
 function boot() {
-  load(); loadBoard();
+  load(); loadBoard(); loadPractice();
   window.addEventListener("hashchange", () => { stopAll(); render(); });
   window.claude?.hot?.snapshot?.(() => ({}));
   render();
