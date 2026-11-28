@@ -1534,60 +1534,68 @@ function fwView() {
 // Twelve possible changes; each player gets six of them, so shouting
 // "the candle!" across the room only helps half the time.
 const SPOT_DIFFS = [
-  { id: "pie",     x: 70,  y: 138, r: 30 },
-  { id: "flame",   x: 275, y: 104, r: 20 },
-  { id: "berries", x: 250, y: 138, r: 24 },
-  { id: "bread",   x: 104, y: 141, r: 20 },
-  { id: "corn",    x: 196, y: 142, r: 22 },
-  { id: "napkin",  x: 132, y: 172, r: 22 },
-  { id: "glass",   x: 214, y: 126, r: 20 },
-  { id: "salt",    x: 229, y: 140, r: 16 },
-  { id: "turkey",  x: 160, y: 132, r: 34 },
-  { id: "leaf",    x: 30,  y: 146, r: 18 },
-  { id: "candle",  x: 43,  y: 126, r: 18 },
-  { id: "cloth",   x: 160, y: 172, r: 40 },
+  { id: "hat",     x: 180, y: 95,  r: 20 },   // the carver's hat
+  { id: "hatcol",  x: 100, y: 95,  r: 20 },   // the left guest's hat
+  { id: "leg",     x: 212, y: 142, r: 18 },   // the turkey's second drumstick
+  { id: "shoe",    x: 172, y: 194, r: 16 },   // the child's other shoe
+  { id: "flame",   x: 289, y: 104, r: 18 },
+  { id: "salt",    x: 265, y: 140, r: 15 },
+  { id: "leaf",    x: 22,  y: 147, r: 16 },
+  { id: "glass",   x: 134, y: 124, r: 18 },
+  { id: "bread",   x: 112, y: 141, r: 18 },
+  { id: "berries", x: 240, y: 140, r: 20 },
+  { id: "candle",  x: 47,  y: 124, r: 16 },
+  { id: "cloth",   x: 60,  y: 176, r: 34 },
 ];
 const SPOT_SECS = 70, SPOT_N = 6;
 
 // Differences are deliberately small. Swapping whole objects in and out made
-// the round a gift; these are shades, levels and a few millimetres.
+// the round a gift; most of these are shades, levels and a few millimetres.
 function spotScene(mods, found, tag) {
   const on = k => mods.includes(k);
+  const person = (x, hat, hatFill) => `
+    <rect x="${x - 14}" y="113" width="28" height="40" rx="12" fill="#6E7F63"/>
+    <circle cx="${x}" cy="103" r="10" fill="#D8A878"/>
+    ${hat === "pilgrim" ? `<rect x="${x - 13}" y="92" width="26" height="3.4" rx="1.5" fill="${hatFill}"/><rect x="${x - 7}" y="82" width="14" height="11" rx="2" fill="${hatFill}"/><rect x="${x - 7}" y="88" width="14" height="3" fill="#E8DFC8"/>` : ""}
+    ${hat === "cap" ? `<path d="M${x - 10} 94 a10 10 0 0 1 20 0z" fill="${hatFill}"/><rect x="${x - 2}" y="92" width="15" height="3" rx="1.5" fill="${hatFill}"/>` : ""}`;
   const glass = (cx, cy, full) => `<path d="M${cx - 7} ${cy - 18} L${cx + 7} ${cy - 18} L${cx + 4} ${cy - 2} L${cx - 4} ${cy - 2} Z" fill="#CBD8DE" opacity=".9"/>
     <rect x="${cx - 1}" y="${cy - 3}" width="2" height="8" fill="#CBD8DE"/><ellipse cx="${cx}" cy="${cy + 5}" rx="6" ry="2" fill="#CBD8DE"/>
     <path d="M${cx - (full ? 6 : 5.2)} ${cy - (full ? 13 : 9)} L${cx + (full ? 6 : 5.2)} ${cy - (full ? 13 : 9)} L${cx + 4.3} ${cy - 4} L${cx - 4.3} ${cy - 4} Z" fill="#8C2F43"/>`;
   const candle = (x, lit, h) => `<rect x="${x}" y="${144 - h}" width="6" height="${h}" rx="2" fill="#F0E6CE"/>
     ${lit ? `<ellipse cx="${x + 3}" cy="${138 - h}" rx="3.4" ry="6" fill="#F2A52C"/><ellipse cx="${x + 3}" cy="${139 - h}" rx="1.5" ry="3" fill="#FFE9A8"/>` : ""}`;
+  const cloth = on("cloth") ? "#EAE3CE" : "#F2EEE1";
   const rings = found.map(id => { const d = SPOT_DIFFS.find(x => x.id === id);
     return `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="none" stroke="#2E9E64" stroke-width="3"/>`; }).join("");
-  // cropped to the table: empty sky just pushes the two pictures apart
-  return `<svg viewBox="0 86 320 108" class="scene" data-scene="${tag}" aria-label="A Thanksgiving table">
-    <rect x="0" y="86" width="320" height="108" fill="#B8CBA8"/>
+  return `<svg viewBox="0 78 320 126" class="scene" data-scene="${tag}" aria-label="A Thanksgiving table with guests">
+    <rect x="0" y="78" width="320" height="126" fill="#B8CBA8"/>
+    ${person(100, "pilgrim", on("hatcol") ? "#4C4133" : "#2E2A22")}
+    ${person(180, on("hat") ? "none" : "pilgrim", "#2E2A22")}
+    ${person(260, "cap", "#8C4A3C")}
     <rect x="8" y="150" width="304" height="13" rx="4" fill="#8A5A33"/>
-    <rect x="8" y="163" width="304" height="26" fill="${on("cloth") ? "#EAE3CE" : "#F2EEE1"}"/>
+    <rect x="8" y="163" width="304" height="26" fill="${cloth}"/>
     <path d="M8 189 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 20 0"
-      fill="none" stroke="${on("cloth") ? "#EAE3CE" : "#F2EEE1"}" stroke-width="9"/>
-    ${candle(40, true, on("candle") ? 31 : 36)}
-    ${candle(272, !on("flame"), 36)}
-    ${on("leaf") ? "" : `<path d="M22 148 q10 -9 18 -2 q-9 9 -18 2z" fill="#B4762A"/>`}
-    <path d="M44 142 a26 13 0 0 1 52 0z" fill="${on("pie") ? "#C78D35" : "#D79A3F"}"/><ellipse cx="70" cy="142" rx="26" ry="5" fill="#B9772B"/>
-    <ellipse cx="${on("bread") ? 110 : 104}" cy="141" rx="14" ry="9" fill="#D7A463"/>
-    <path d="M${on("bread") ? 100 : 94} 139 q10 -5 20 0" stroke="#B9843F" stroke-width="1.6" fill="none"/>
-    ${glass(108, 126, true)}
-    <ellipse cx="160" cy="150" rx="${on("turkey") ? 43 : 40}" ry="9" fill="#EFEADB"/>
-    <ellipse cx="160" cy="${on("turkey") ? 132 : 133}" rx="${on("turkey") ? 35 : 32}" ry="${on("turkey") ? 17.5 : 16}" fill="#B9772B"/>
-    <ellipse cx="160" cy="${on("turkey") ? 128 : 129}" rx="${on("turkey") ? 22 : 20}" ry="${on("turkey") ? 9 : 8}" fill="#CE8E3D"/>
-    <ellipse cx="${on("turkey") ? 129 : 132}" cy="142" rx="7" ry="4" fill="#A66524"/>
-    <ellipse cx="${on("turkey") ? 191 : 188}" cy="142" rx="7" ry="4" fill="#A66524"/>
-    <ellipse cx="196" cy="142" rx="17" ry="6" fill="${on("corn") ? "#DCC263" : "#E8C14A"}"/>
-    <path d="M181 142 h30" stroke="#C79E2E" stroke-width="1.4"/>
-    ${glass(214, 126, !on("glass"))}
-    ${on("salt") ? "" : `<rect x="226" y="134" width="7" height="14" rx="2" fill="#F4F1E6"/><rect x="226" y="134" width="7" height="4" rx="2" fill="#C9C3B0"/>`}
-    <ellipse cx="250" cy="142" rx="20" ry="8" fill="#EFEADB"/>
-    <ellipse cx="244" cy="139" rx="5" ry="4" fill="${on("berries") ? "#93382F" : "#A8322F"}"/>
-    <ellipse cx="253" cy="138" rx="5" ry="4" fill="${on("berries") ? "#A54438" : "#BC3E35"}"/>
-    <ellipse cx="249" cy="143" rx="5" ry="4" fill="${on("berries") ? "#82302B" : "#93282A"}"/>
-    <path d="M118 163 h28 l-3 17 q-11 4 -22 0z" fill="${on("napkin") ? "#4E7392" : "#5B86A8"}"/>
+      fill="none" stroke="${cloth}" stroke-width="9"/>
+    <rect x="160" y="186" width="7" height="11" rx="3" fill="#D8A878"/>
+    <rect x="176" y="186" width="7" height="11" rx="3" fill="#D8A878"/>
+    <ellipse cx="163" cy="198" rx="7" ry="3.4" fill="#44506B"/>
+    ${on("shoe") ? "" : `<ellipse cx="179" cy="198" rx="7" ry="3.4" fill="#44506B"/>`}
+    ${candle(44, true, on("candle") ? 31 : 36)}
+    ${candle(286, !on("flame"), 36)}
+    ${on("leaf") ? "" : `<path d="M14 149 q10 -9 18 -2 q-9 9 -18 2z" fill="#B4762A"/>`}
+    <path d="M52 142 a22 11 0 0 1 44 0z" fill="#D79A3F"/><ellipse cx="74" cy="142" rx="22" ry="4.5" fill="#B9772B"/>
+    <ellipse cx="${on("bread") ? 118 : 112}" cy="141" rx="13" ry="8" fill="#D7A463"/>
+    <path d="M${on("bread") ? 109 : 103} 139 q9 -4 18 0" stroke="#B9843F" stroke-width="1.5" fill="none"/>
+    ${glass(134, 124, !on("glass"))}
+    <ellipse cx="180" cy="150" rx="40" ry="9" fill="#EFEADB"/>
+    <ellipse cx="180" cy="134" rx="31" ry="15" fill="#B9772B"/>
+    <ellipse cx="180" cy="130" rx="19" ry="7.5" fill="#CE8E3D"/>
+    <ellipse cx="152" cy="142" rx="7" ry="4" fill="#A66524"/>
+    ${on("leg") ? "" : `<ellipse cx="208" cy="142" rx="7" ry="4" fill="#A66524"/>`}
+    <ellipse cx="240" cy="142" rx="18" ry="7" fill="#EFEADB"/>
+    <ellipse cx="235" cy="139" rx="5" ry="4" fill="${on("berries") ? "#93382F" : "#A8322F"}"/>
+    <ellipse cx="244" cy="138" rx="5" ry="4" fill="${on("berries") ? "#A54438" : "#BC3E35"}"/>
+    <ellipse cx="240" cy="143" rx="5" ry="4" fill="${on("berries") ? "#82302B" : "#93282A"}"/>
+    ${on("salt") ? "" : `<rect x="262" y="134" width="7" height="14" rx="2" fill="#F4F1E6"/><rect x="262" y="134" width="7" height="4" rx="2" fill="#C9C3B0"/>`}
     ${rings}
   </svg>`;
 }
@@ -1644,7 +1652,7 @@ function spotView() {
   app.querySelectorAll(".scene").forEach(svg => {
     svg.addEventListener("pointerdown", e => {
       const b = svg.getBoundingClientRect();
-      spotTap((e.clientX - b.left) / b.width * 320, 86 + (e.clientY - b.top) / b.height * 108);
+      spotTap((e.clientX - b.left) / b.width * 320, 78 + (e.clientY - b.top) / b.height * 126);
     });
   });
 }
