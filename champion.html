@@ -100,6 +100,44 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 #pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
 
+/* Whodunnit */
+.mgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; background: var(--line);
+  border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+.mcell { aspect-ratio: 1; border: 0; padding: 0; min-width: 0; display: grid; place-items: center; font-size: 1.1rem; }
+.mcell.r0 { background: #E7DCC4; } .mcell.r1 { background: #DCD7C0; }
+.mcell.r2 { background: #D9DEC8; } .mcell.r3 { background: #CBDCC6; }
+:root[data-theme="dark"] .mcell.r0, :root:not([data-theme="light"]) .mcell.r0 { background: #3A3526; }
+:root[data-theme="dark"] .mcell.r1, :root:not([data-theme="light"]) .mcell.r1 { background: #32301F; }
+:root[data-theme="dark"] .mcell.r2, :root:not([data-theme="light"]) .mcell.r2 { background: #2C3522; }
+:root[data-theme="dark"] .mcell.r3, :root:not([data-theme="light"]) .mcell.r3 { background: #26331F; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .mcell.r0 { background: #E7DCC4; }
+  :root:not([data-theme="dark"]) .mcell.r1 { background: #DCD7C0; }
+  :root:not([data-theme="dark"]) .mcell.r2 { background: #D9DEC8; }
+  :root:not([data-theme="dark"]) .mcell.r3 { background: #CBDCC6; }
+}
+.mcell.redge { border-right: 3px solid var(--ink); }
+.mcell.bedge { border-bottom: 3px solid var(--ink); }
+.mcell .tok { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--cran); color: var(--onAccent);
+  display: grid; place-items: center; font-family: var(--display); font-size: 1rem; }
+.mcell .tok.vict { background: transparent; font-size: 1.3rem; }
+.mcell .fu { opacity: .75; font-size: .95rem; }
+.mtray { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+.mchip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--panel2);
+  color: var(--ink); border-radius: 99px; padding: 6px 14px 6px 6px; font-weight: 700; font-size: .95rem; }
+.mchip .tok { width: 24px; height: 24px; border-radius: 50%; background: var(--muted); color: var(--onAccent);
+  display: grid; place-items: center; font-family: var(--display); font-size: .85rem; }
+.mchip.on { border-color: var(--cran); }
+.mchip.on .tok { background: var(--cran); }
+.mchip.done { opacity: .45; }
+.clues { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 7px; font-size: .94rem; line-height: 1.4; }
+.accuse { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.arow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.abtn { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 99px;
+  padding: 10px 15px; font-weight: 700; font-size: .92rem; }
+.abtn.on { background: var(--cran); border-color: var(--cran); color: var(--onAccent); }
+
 /* Spot the difference */
 .scenes { display: flex; flex-direction: column; gap: 8px; }
 .scene { width: 100%; display: block; border-radius: 10px; border: 1px solid var(--line); touch-action: manipulation; }
@@ -129,6 +167,10 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 .pslot { border: 1px dashed var(--line); background: transparent; color: var(--muted); border-radius: 9px;
   padding: 12px 10px; font-weight: 700; text-align: left; min-width: 0; width: 100%; }
 .pslot.full { border-style: solid; border-color: var(--gold); background: var(--panel2); color: var(--ink); }
+.pslot.over { border-color: var(--cran); border-style: solid; background: var(--panel2); }
+.wchip { touch-action: none; }
+.dragtile.wide { width: auto; height: auto; padding: 11px 16px; border-radius: 99px;
+  font-family: var(--body); font-size: .95rem; font-weight: 700; white-space: nowrap; }
 .wordpool { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; min-height: 44px; align-items: center; }
 .wchip { border: 1px solid var(--line); background: var(--panel2); color: var(--ink); border-radius: 99px;
   padding: 11px 15px; font-weight: 600; font-size: .95rem; }
@@ -311,7 +353,8 @@ const ROUNDS = [
     rules: ["Eight words hidden in the letters", "Any direction, including backwards and diagonal", "Drag across a word, or tap the first and last letter", "Three minutes"] },
   { n: 9,  id: "spot",     name: "Spot the Difference", built: true,
     rules: ["Two Thanksgiving tables, six differences", "Tap one and it rings on both pictures", "A wrong tap costs you five seconds", "Ninety seconds"] },
-  { n: 10, id: "murdoku",  name: "Who Killed the Turkey", built: false },
+  { n: 10, id: "murdoku",  name: "Who Killed the Turkey", built: true,
+    rules: ["Work out where everyone was standing", "Nobody shares a row or a column with anyone else", "Every statement is true. River is a dog and says nothing", "Whoever ends up alone with the turkey did it"] },
 ];
 const TOTAL_ROUNDS = ROUNDS.length;
 
@@ -353,7 +396,8 @@ const builtCount = () => ROUNDS.filter(r => r.built).length;
 const go = v => { stopAll(); S.view = v; render(); };
 
 function finishRound(n, pts, extra) {
-  S.results[n] = Object.assign({ pts: Math.max(0, Math.min(100, Math.round(pts))) }, extra || {});
+  const took = S.roundStart ? Date.now() - S.roundStart : 0;
+  S.results[n] = Object.assign({ pts: Math.max(0, Math.min(100, Math.round(pts))), ms: took }, extra || {});
   S.at = n + 1;
   save();
   go("between");
@@ -445,7 +489,7 @@ function betweenScreen() {
     <div class="card done">
       <div class="tag">Round ${n} &middot; ${esc((ROUNDS.find(x => x.n === n) || {}).name || "")}</div>
       <div class="total">${res.pts}</div>
-      <p class="muted">out of 100 &mdash; call it out for the board</p>
+      <p class="muted">out of 100 in <b>${clock(res.ms || 0)}</b> &mdash; call out both</p>
       ${nxt ? (nxt.built
         ? `<button class="btn" id="next">On to round ${nxt.n}: ${esc(nxt.name)}</button>`
         : `<div class="wip">Round ${nxt.n}, ${esc(nxt.name)}, isn't built yet. You're up to date.</div>`)
@@ -473,6 +517,7 @@ function finalScreen() {
 
 /* ====================================================  round: 1  ===== */
 function startRound(r) {
+  S.roundStart = Date.now();          // every round is timed, to split ties
   if (r.id === "trivia") return triviaStart(r);
   if (r.id === "memory") return memoryStart(r);
   if (r.id === "riddles") return riddleStart(r);
@@ -482,6 +527,7 @@ function startRound(r) {
   if (r.id === "emoji") return emojiStart(r);
   if (r.id === "findword") return fwStart(r);
   if (r.id === "spot") return spotStart(r);
+  if (r.id === "murdoku") return murStart(r);
 }
 
 const STOP = ["the", "a", "an", "my", "of", "is", "it", "are", "there"];
@@ -1245,6 +1291,59 @@ function emojiEnd() {
   const right = q.rows.filter(x => x.word === x.a).length;
   finishRound(q.r.n, 100 * right / q.rows.length, { right, of: q.rows.length });
 }
+// drag a word onto a row, with the taps above still working for anyone who prefers them
+function wireWordDrag() {
+  const q = S.q;
+  const ghost = ghostEl();
+  ghost.className = "dragtile wide";
+  ghost.hidden = true;
+  const rows = [...app.querySelectorAll(".pslot")];
+  app.querySelectorAll("[data-w], .pslot.full").forEach(el => {
+    el.addEventListener("pointerdown", e => {
+      const word = el.dataset.w != null ? el.dataset.w : q.rows[+el.dataset.row].word;
+      if (!word) return;
+      const from = el.dataset.w != null ? null : +el.dataset.row;
+      let moved = false;
+      el.setPointerCapture(e.pointerId);
+      const move = ev => {
+        if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 8) return;
+        moved = true;
+        ghost.hidden = false;
+        ghost.textContent = word;
+        ghost.style.left = ev.clientX + "px";
+        ghost.style.top = ev.clientY + "px";
+        rows.forEach(s => {
+          const r = s.getBoundingClientRect();
+          s.classList.toggle("over", ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom);
+        });
+      };
+      const up = ev => {
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointercancel", up);
+        ghost.hidden = true;
+        rows.forEach(s => s.classList.remove("over"));
+        if (!moved) return;                       // a tap: the click handlers deal with it
+        const hit = rows.find(s => {
+          const r = s.getBoundingClientRect();
+          return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom;
+        });
+        if (from != null) q.rows[from].word = null;
+        if (hit) {
+          const i = +hit.dataset.row;
+          q.rows[i].word = word;
+          const nxt = q.rows.findIndex(x => !x.word);
+          q.sel = nxt < 0 ? -1 : nxt;
+        }
+        render();
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+    });
+  });
+}
+
 function emojiView() {
   const q = S.q;
   const taken = q.rows.map(x => x.word).filter(Boolean);
@@ -1276,6 +1375,7 @@ function emojiView() {
     render();
   });
   document.getElementById("submit").onclick = () => emojiEnd();
+  wireWordDrag();
 }
 
 /* ====================================================  round: 8  ===== */
@@ -1534,6 +1634,210 @@ function spotView() {
   });
 }
 
+/* ===================================================  round: 10  ===== */
+const MN = 6;
+const SUSPECTS = ["Mary", "Lucas", "Jackson", "Harrison", "River"];
+const ROOM_NAME = ["the kitchen", "the dining room", "the pantry", "the garden"];
+const FURN = [
+  { i: 0 * MN + 1, n: "the oven",       e: "\u{1F525}" },
+  { i: 1 * MN + 4, n: "the table",      e: "\u{1F37D}️" },
+  { i: 2 * MN + 2, n: "the sink",       e: "\u{1F6B0}" },
+  { i: 4 * MN + 1, n: "the armchair",   e: "\u{1FA91}" },
+  { i: 5 * MN + 4, n: "the apple tree", e: "\u{1F333}" },
+];
+const FURNSET = new Set(FURN.map(f => f.i));
+const MUR_SECS = 240;
+const roomOf = i => (Math.floor(i / MN) < 3 ? 0 : 2) + (i % MN < 3 ? 0 : 1);
+const dist = (a, b) => Math.abs(Math.floor(a / MN) - Math.floor(b / MN)) + Math.abs(a % MN - b % MN);
+const adjc = (a, b) => dist(a, b) === 1;
+const WORDNUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const label = n => n === "TURKEY" ? "the turkey" : n === "River" ? "River the dog" : n;
+
+// Every legal arrangement, worked out once per puzzle. Clue sets are then just
+// a filter over this list, which is far cheaper than re-walking the tree.
+function murAll(tcell) {
+  const tr = Math.floor(tcell / MN), tc = tcell % MN;
+  const pos = { TURKEY: tcell };
+  const usedR = new Set([tr]), usedC = new Set([tc]);
+  const out = [];
+  (function rec(k) {
+    if (k === SUSPECTS.length) { out.push(Object.assign({}, pos)); return; }
+    for (let r = 0; r < MN; r++) {
+      if (usedR.has(r)) continue;
+      for (let c = 0; c < MN; c++) {
+        if (usedC.has(c)) continue;
+        const cell = r * MN + c;
+        if (FURNSET.has(cell)) continue;
+        pos[SUSPECTS[k]] = cell; usedR.add(r); usedC.add(c);
+        rec(k + 1);
+        usedR.delete(r); usedC.delete(c);
+      }
+    }
+    delete pos[SUSPECTS[k]];
+  })(0);
+  return out;
+}
+const murCount = (clues, tcell) => murAll(tcell).filter(a => clues.every(cl => cl.test(a))).length;
+
+function murClues(pos) {
+  const all = Object.keys(pos);
+  const inRoom = (p, rm) => all.filter(n => roomOf(p[n]) === rm).length;
+  const out = [];
+  for (const h of ["Mary", "Lucas", "Jackson", "Harrison"]) {
+    const rm = roomOf(pos[h]);
+    out.push({ text: `${h}: "I was in ${ROOM_NAME[rm]}."`, test: p => roomOf(p[h]) === rm });
+    for (const f of FURN) if (adjc(pos[h], f.i))
+      out.push({ text: `${h}: "I was right beside ${f.n}."`, test: p => adjc(p[h], f.i) });
+    for (const o of all) if (o !== h && adjc(pos[h], pos[o]))
+      out.push({ text: `${h}: "I was next to ${label(o)}."`, test: p => adjc(p[h], p[o]) });
+    if (inRoom(pos, rm) === 1)
+      out.push({ text: `${h}: "I had ${ROOM_NAME[rm]} to myself."`, test: p => inRoom(p, roomOf(p[h])) === 1 && roomOf(p[h]) === rm });
+    for (const o of all) if (o !== h && roomOf(pos[o]) === rm)
+      out.push({ text: `${h}: "${label(o)} was in there with me."`, test: p => roomOf(p[h]) === roomOf(p[o]) });
+    // Adjacency alone is rare on a grid this size, so distances carry most of
+    // the information. Steps are counted along the floor, never diagonally.
+    for (const f of FURN) {
+      const d = dist(pos[h], f.i);
+      out.push({ text: `${h}: "I was ${WORDNUM[d]} step${d === 1 ? "" : "s"} from ${f.n}."`, test: p => dist(p[h], f.i) === d });
+    }
+    for (const o of all) if (o !== h) {
+      const d = dist(pos[h], pos[o]);
+      out.push({ text: `${h}: "I was ${WORDNUM[d]} step${d === 1 ? "" : "s"} from ${label(o)}."`, test: p => dist(p[h], p[o]) === d });
+    }
+    if (!all.some(o => o !== h && adjc(pos[h], pos[o])))
+      out.push({ text: `${h}: "Nobody was standing right beside me."`, test: p => !all.some(o => o !== h && adjc(p[h], p[o])) });
+  }
+  for (let rm = 0; rm < 4; rm++) if (inRoom(pos, rm) === 0)
+    out.push({ text: `Nobody set foot in ${ROOM_NAME[rm]}.`, test: p => inRoom(p, rm) === 0 });
+  out.push({ text: `River was asleep in ${ROOM_NAME[roomOf(pos.River)]} the whole time.`, test: p => roomOf(p.River) === roomOf(pos.River) });
+  return out;
+}
+
+// one occupant per row and per column, none of them standing on the furniture
+function murLayout() {
+  const rows = shuffle([0, 1, 2, 3, 4, 5]);
+  const used = new Set(), out = [];
+  const rec = k => {
+    if (k === MN) return true;
+    for (const c of shuffle([0, 1, 2, 3, 4, 5])) {
+      if (used.has(c)) continue;
+      const cell = rows[k] * MN + c;
+      if (FURNSET.has(cell)) continue;
+      used.add(c); out.push(cell);
+      if (rec(k + 1)) return true;
+      used.delete(c); out.pop();
+    }
+    return false;
+  };
+  return rec(0) ? out : null;
+}
+function murGenerate() {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const cells = murLayout();
+    if (!cells) continue;
+    const who = shuffle(["TURKEY", ...SUSPECTS]);
+    const pos = {};
+    who.forEach((n, k) => pos[n] = cells[k]);
+    // the killer is whoever is alone in the room with the turkey, so there must be exactly one
+    const tRoom = roomOf(pos.TURKEY);
+    const withTurkey = SUSPECTS.filter(s => roomOf(pos[s]) === tRoom);
+    if (withTurkey.length !== 1) continue;
+
+    // Take the statement that rules out the most each time. Picking at random
+    // almost never got down to a single answer inside a usable number of clues.
+    const pool = shuffle(murClues(pos));
+    const picked = [];
+    let live = murAll(pos.TURKEY);
+    while (live.length > 1 && picked.length < 8) {
+      let best = null, bestLive = null;
+      for (const cl of pool) {
+        if (picked.includes(cl)) continue;
+        const nxt = live.filter(a => cl.test(a));
+        if (nxt.length < (bestLive ? bestLive.length : live.length)) { best = cl; bestLive = nxt; }
+      }
+      if (!best) break;
+      picked.push(best);
+      live = bestLive;
+    }
+    if (live.length === 1) return { pos, killer: withTurkey[0], clues: picked.map(c => c.text) };
+  }
+  return null;
+}
+
+function murStart(r) {
+  const g = murGenerate();
+  S.q = { r, g, place: {}, sel: null, accuse: null, ms: MUR_SECS * 1000 };
+  S.view = "murdoku";
+  render();
+  murTick();
+}
+function murTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (MUR_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); murEnd(); }
+  }, 250);
+}
+function murEnd() {
+  const q = S.q;
+  stopAll();
+  const right = SUSPECTS.filter(s => q.place[s] === q.g.pos[s]).length;
+  const got = q.accuse === q.g.killer;
+  finishRound(q.r.n, right * 12 + (got ? 40 : 0), { placed: right, culprit: got });
+}
+function murTap(cell) {
+  const q = S.q;
+  if (FURNSET.has(cell) || cell === q.g.pos.TURKEY) return;
+  const sitting = SUSPECTS.find(s => q.place[s] === cell);
+  if (sitting) { delete q.place[sitting]; q.sel = sitting; render(); return; }
+  if (!q.sel) return;
+  q.place[q.sel] = cell;
+  const next = SUSPECTS.find(s => q.place[s] == null);
+  q.sel = next || null;
+  render();
+}
+function murView() {
+  const q = S.q, g = q.g;
+  if (!g) {
+    app.innerHTML = `<div class="card"><h2>Round ${q.r.n}</h2><p>Couldn't build a case this time. Tap to try again.</p><button class="btn" id="again">Try again</button></div>`;
+    document.getElementById("again").onclick = () => murStart(q.r);
+    return;
+  }
+  const cells = [];
+  for (let i = 0; i < MN * MN; i++) {
+    const f = FURN.find(x => x.i === i);
+    const who = SUSPECTS.find(s => q.place[s] === i);
+    const isT = g.pos.TURKEY === i;
+    const rm = roomOf(i);
+    const edges = (i % MN === 2 ? " redge" : "") + (Math.floor(i / MN) === 2 ? " bedge" : "");
+    cells.push(`<button class="mcell r${rm}${edges}${f ? " furn" : ""}${isT ? " vic" : ""}" data-m="${i}" ${f || isT ? "disabled" : ""}>
+      ${isT ? `<span class="tok vict">\u{1F983}</span>` : f ? `<span class="fu">${f.e}</span>` : who ? `<span class="tok">${esc(who === "River" ? "\u{1F415}" : who[0])}</span>` : ""}</button>`);
+  }
+  const placedAll = SUSPECTS.every(s => q.place[s] != null);
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Whodunnit</span><span class="tag">${Object.keys(q.place).length} / 5 placed</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (MUR_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="mgrid">${cells.join("")}</div>
+    <div class="mtray">${SUSPECTS.map(s => `<button class="mchip${q.sel === s ? " on" : ""}${q.place[s] != null ? " done" : ""}" data-s="${s}">
+      <span class="tok">${s === "River" ? "\u{1F415}" : s[0]}</span>${s}</button>`).join("")}</div>
+    <div class="clues">${g.clues.map(c => `<div>${esc(c)}</div>`).join("")}</div>
+    <div class="accuse">
+      <div class="tag">Who did it?</div>
+      <div class="arow">${SUSPECTS.map(s => `<button class="abtn${q.accuse === s ? " on" : ""}" data-a="${s}">${s}</button>`).join("")}</div>
+    </div>
+    <button class="btn" id="msubmit"${q.accuse ? "" : " disabled"}>${q.accuse ? "Accuse " + esc(q.accuse) : "Name someone to finish"}</button>
+    ${placedAll ? "" : `<p class="muted" style="font-size:.84rem;text-align:center">Placing everyone is worth 12 points each, so it pays to work it out.</p>`}`;
+  app.querySelectorAll("[data-m]").forEach(b => b.onclick = () => murTap(+b.dataset.m));
+  app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { q.sel = q.sel === b.dataset.s ? null : b.dataset.s; render(); });
+  app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { q.accuse = b.dataset.a; render(); });
+  document.getElementById("msubmit").onclick = () => { if (q.accuse) murEnd(); };
+}
+
 /* =================================================  host / TV  ======= */
 let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false;
 const ptot = p => Object.values(p.s || {}).reduce((a, b) => a + (b || 0), 0);
@@ -1588,14 +1892,9 @@ function boardView() {
 
       ${BOARD.length ? `
       <details id="ds" ${OPEN_S ? "open" : ""}>
-        <summary>Enter scores</summary>
+        <summary>Which round is open</summary>
         <div class="rsel">${ROUNDS.map(r => `<button class="${r.n === ENTRY ? "on" : ""}${played(r.n) ? " full" : ""}" data-r="${r.n}">${r.n}</button>`).join("")}</div>
-        <p class="muted" style="font-size:.86rem;margin:4px 0 10px">Round ${ENTRY}: ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}</p>
-        <div class="entry">${BOARD.map((p, i) => `
-          <label><span>${esc(p.nm)}</span>
-            <input data-e="${i}" inputmode="numeric" maxlength="3" value="${p.s && p.s[ENTRY] != null ? p.s[ENTRY] : ""}" placeholder="&ndash;" autocomplete="off">
-          </label>`).join("")}</div>
-        <button class="btn" id="bsave" style="margin-top:12px">Save round ${ENTRY}</button>
+        <p class="muted" style="font-size:.86rem;margin:8px 0 0">Round ${ENTRY}: ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}. Ready ticks show in this column.</p>
       </details>` : ""}
 
       <div class="row end" style="margin-top:14px">
@@ -1618,20 +1917,6 @@ function boardView() {
   if (FOCUS_P) { FOCUS_P = false; const f = document.getElementById("bn"); if (f) f.focus(); }
   app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { BOARD = BOARD.filter(p => p.nm !== b.dataset.rm); saveBoard(); render(); });
   app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { ENTRY = +b.dataset.r; render(); });
-  const sv = document.getElementById("bsave");
-  if (sv) sv.onclick = () => {
-    app.querySelectorAll("[data-e]").forEach(inp => {
-      const p = BOARD[+inp.dataset.e];
-      const raw = inp.value.trim();
-      if (!p) return;
-      p.s = p.s || {};
-      if (raw === "") delete p.s[ENTRY];
-      else p.s[ENTRY] = Math.max(0, Math.min(100, Math.round(Number(raw) || 0)));
-    });
-    saveBoard();
-    if (ENTRY < TOTAL_ROUNDS) ENTRY++;
-    render();
-  };
   app.querySelectorAll("[data-rdy]").forEach(b => b.onclick = () => {
     const p = BOARD[+b.dataset.rdy];
     p.ready = !p.ready; saveBoard(); render();
@@ -1663,6 +1948,7 @@ function render() {
   if (v === "emoji" && S.q) return emojiView();
   if (v === "findword" && S.q) return fwView();
   if (v === "spot" && S.q) return spotView();
+  if (v === "murdoku" && S.q) return murView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
   if (!S.name) return nameScreen();
