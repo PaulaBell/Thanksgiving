@@ -913,31 +913,19 @@ function catchView() {
 }
 
 /* ====================================================  round: 5  ===== */
-// Five things people give thanks for
+// The five things people give thanks for. Everyone gets all five, in a
+// different order each time so no two players are on the same one at once.
 const WORDS = [
-  { w: "MUSIC",       c: "Fills a room and takes up no space" },
-  { w: "PEACE",       c: "Quiet, but not the same as silence" },
-  { w: "HEALTH",      c: "You only notice it once it's gone" },
-  { w: "FAMILY",      c: "You don't get to pick them" },
-  { w: "FRIENDS",     c: "The ones you do get to pick" },
-  { w: "FREEDOM",     c: "Worth more than anything it buys" },
-  { w: "LAUGHTER",    c: "Catching, and nobody minds" },
-  { w: "KINDNESS",    c: "Costs nothing and buys a lot" },
-  { w: "SUNSHINE",    c: "Free, and better after a week of rain" },
-  { w: "CHILDREN",    c: "Noisy, expensive, and the whole point" },
-  { w: "MEMORIES",    c: "The one thing a fire can't take" },
-  { w: "HAPPINESS",   c: "Easier to spot looking back" },
-  { w: "NEIGHBOURS",  c: "They take your bins in" },
-  { w: "GENEROSITY",  c: "Giving more than you had to" },
-  { w: "FORGIVENESS", c: "Easier to ask for than to give" },
+  { w: "FRIENDS",  c: "The ones you do get to pick" },
+  { w: "FAMILY",   c: "You don't get to pick them" },
+  { w: "HEALTH",   c: "You only notice it once it's gone" },
+  { w: "TRAVEL",   c: "The only thing you buy that leaves you richer" },
+  { w: "LAUGHTER", c: "Catching, and nobody minds" },
 ];
-const SCRAM_SECS = 60, SCRAM_N = 5;
+const SCRAM_SECS = 60;
 
 function scramStart(r) {
-  // one short, two middling, two long, so nobody's five are harder than anyone else's
-  const bare = s => s.w.replace(/\s/g, "").length;
-  const short = WORDS.filter(x => bare(x) <= 6), mid = WORDS.filter(x => bare(x) === 7 || bare(x) === 8), long = WORDS.filter(x => bare(x) >= 9);
-  const items = shuffle([...shuffle(short.slice()).slice(0, 1), ...shuffle(mid.slice()).slice(0, 2), ...shuffle(long.slice()).slice(0, 2)]);
+  const items = shuffle(WORDS.slice());
   S.q = { r, items, i: 0, earned: 0, ms: SCRAM_SECS * 1000, hinted: false, tiles: [], wrong: false, drag: null };
   layTiles();
   S.view = "scramble";
