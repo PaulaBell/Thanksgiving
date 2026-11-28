@@ -385,25 +385,25 @@ const TRIVIA = [
 ];
 
 const ROUNDS = [
-  { n: 1,  id: "trivia",   name: "Trivia",              built: true,
+  { n: 1,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
+    rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
+  { n: 2,  id: "emoji",    name: "Emoji Feast",         built: true,
+    rules: ["Six dishes written in emoji", "Eight words to choose from, so two are duds", "Tap a word to place it, tap it again to take it back", "Ninety seconds, then submit. It won't tell you how you did"] },
+  { n: 3,  id: "trivia",   name: "Trivia",              built: true,
     rules: ["10 questions, four answers each", "20 seconds a question", "Most right wins, your time splits a tie"],
     together: true },
-  { n: 2,  id: "memory",   name: "Memory",              built: true,
+  { n: 4,  id: "memory",   name: "Memory",              built: true,
     rules: ["Four pads light up in a sequence", "Tap them back in the same order", "It gets one longer each time you get it right", "One slip and the round is over"] },
-  { n: 3,  id: "riddles",  name: "Riddles",             built: true,
-    rules: ["Three riddles, one at a time", "Type your answer, or pass", "The last one you solve by cutting, not typing"] },
-  { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
-    rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
   { n: 5,  id: "scramble", name: "Scramble",            built: true,
     rules: ["Five things we give thanks for, jumbled", "A minute each. Drag the letters, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
-  { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: true,
-    rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
-  { n: 7,  id: "emoji",    name: "Emoji Feast",         built: true,
-    rules: ["Six dishes written in emoji", "Eight words to choose from, so two are duds", "Tap a word to place it, tap it again to take it back", "Ninety seconds, then submit. It won't tell you how you did"] },
-  { n: 8,  id: "findword", name: "Find a Word",         built: true,
+  { n: 6,  id: "findword", name: "Find a Word",         built: true,
     rules: ["Eight words hidden in the letters", "Any direction, including backwards and diagonal", "Drag across a word, or tap the first and last letter", "Three minutes"] },
-  { n: 9,  id: "spot",     name: "Spot the Difference", built: true,
-    rules: ["Two Thanksgiving tables, six differences", "Tap one and it rings on both pictures", "A wrong tap costs you five seconds", "Ninety seconds"] },
+  { n: 7,  id: "spot",     name: "Spot the Difference", built: true,
+    rules: ["Two Thanksgiving tables, six differences", "Tap one and it rings on both pictures", "A wrong tap costs you five seconds", "Seventy seconds"] },
+  { n: 8,  id: "hunt",     name: "Turkey Hunt",         built: true,
+    rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
+  { n: 9,  id: "riddles",  name: "Riddles",             built: true,
+    rules: ["Three riddles, one at a time", "Tap your answer from everything on offer", "The last one you solve by cutting, not answering"] },
   { n: 10, id: "murdoku",  name: "Who Stole the Turkey", built: true,
     rules: ["One person in every row and every column", "Every statement you are given is true", "Whoever shares a room with the turkey took it", "No clock on this one. Take your time"] },
 ];
@@ -2249,16 +2249,17 @@ function medalTable(players, revealed) {
 /* Answers the host reads out. Some rounds deal a different puzzle to every
    player, so there is nothing universal to show; those say so. */
 function answersFor(n) {
-  if (n === 1) return `<ol class="ans">${TRIVIA.map(q => `<li>${esc(q.q)}<b>${esc(q.a)}</b></li>`).join("")}</ol>`;
-  if (n === 3) return `<ol class="ans">
+  const id = (ROUNDS.find(r => r.n === n) || {}).id;
+  if (id === "trivia") return `<ol class="ans">${TRIVIA.map(q => `<li>${esc(q.q)}<b>${esc(q.a)}</b></li>`).join("")}</ol>`;
+  if (id === "riddles") return `<ol class="ans">
     <li>In turkey not chicken, gravy not sauce, harvest not autumn<b>The letter R</b></li>
     <li>Ten candles, a breeze blows out three<b>Three &mdash; the rest burned away</b></li>
     <li>Eight equal pieces, three straight cuts<b>Two cuts in a cross, then one sideways through the middle</b></li>
   </ol>`;
-  if (n === 5) return `<ol class="ans">${WORDS.map(w => `<li>${esc(w.c)}<b>${esc(w.w)}</b></li>`).join("")}</ol>`;
-  if (n === 7) return `<ol class="ans">${EMOJI.map(e => `<li><span style="font-size:1.4rem">${e.e}</span><b>${esc(e.a)}</b></li>`).join("")}</ol>`;
-  if (n === 8) return `<p class="ansnote">The eight words were:</p><div class="fwlist">${FW_WORDS.map(w => `<span class="fww">${w}</span>`).join("")}</div>`;
-  if (n === 9) return `<p class="ansnote">Everyone got six of these twelve, so no two people were hunting the same set:</p>
+  if (id === "scramble") return `<ol class="ans">${WORDS.map(w => `<li>${esc(w.c)}<b>${esc(w.w)}</b></li>`).join("")}</ol>`;
+  if (id === "emoji") return `<ol class="ans">${EMOJI.map(e => `<li><span style="font-size:1.4rem">${e.e}</span><b>${esc(e.a)}</b></li>`).join("")}</ol>`;
+  if (id === "findword") return `<p class="ansnote">The eight words were:</p><div class="fwlist">${FW_WORDS.map(w => `<span class="fww">${w}</span>`).join("")}</div>`;
+  if (id === "spot") return `<p class="ansnote">Everyone got six of these twelve, so no two people were hunting the same set:</p>
     <ol class="ans">
       <li>The pie filling<b>a shade darker</b></li><li>The right candle<b>blown out</b></li>
       <li>The cranberries<b>duller red</b></li><li>The bread roll<b>shifted right</b></li>
@@ -2269,11 +2270,11 @@ function answersFor(n) {
       <li>The middle guest's hat<b>gone</b></li><li>The left guest's hat<b>a different black</b></li>
       <li>The turkey<b>down to one drumstick</b></li><li>The child<b>wearing one shoe</b></li>
     </ol>`;
-  const why = { 2: "Memory has no answers &mdash; it is just how far you got.",
-    4: "Pie Catch has no answers &mdash; it is what landed on your plate.",
-    6: "Turkey Hunt hid the birds somewhere different for every player.",
-    10: "Everyone got a different case, with its own suspects, positions and thief." };
-  return `<p class="ansnote">${why[n] || "Nothing to read out for this one."}</p>`;
+  const why = { memory: "Memory has no answers &mdash; it is just how far you got.",
+    catch: "Pie Catch has no answers &mdash; it is what landed on your plate.",
+    hunt: "Turkey Hunt hid the birds somewhere different for every player.",
+    murdoku: "Everyone got a different case, with its own suspects, positions and thief." };
+  return `<p class="ansnote">${why[id] || "Nothing to read out for this one."}</p>`;
 }
 
 /* ======================================================  render  ===== */
