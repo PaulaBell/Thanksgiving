@@ -99,6 +99,20 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 #pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
 
+/* Emoji feast */
+.pairs { display: flex; flex-direction: column; gap: 8px; }
+.pair { display: grid; grid-template-columns: 6.1rem 1fr; gap: 10px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.pair.sel { border-color: var(--cran); }
+.pemo { font-size: 1.45rem; line-height: 1.2; letter-spacing: .03em; text-align: center; white-space: nowrap; }
+.pslot { border: 1px dashed var(--line); background: transparent; color: var(--muted); border-radius: 9px;
+  padding: 12px 10px; font-weight: 700; text-align: left; min-width: 0; width: 100%; }
+.pslot.full { border-style: solid; border-color: var(--gold); background: var(--panel2); color: var(--ink); }
+.wordpool { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; min-height: 44px; align-items: center; }
+.wchip { border: 1px solid var(--line); background: var(--panel2); color: var(--ink); border-radius: 99px;
+  padding: 11px 15px; font-weight: 600; font-size: .95rem; }
+.wchip:hover { border-color: var(--cran); }
+
 /* Turkey hunt */
 :root { --hot: #C8322A; --warm: #C77418; --mild: #9C8A1C; --cold: #4A7FA8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hot: #FF6257; --warm: #F79A3E; --mild: #DCC14B; --cold: #7FB3DC; } }
@@ -269,7 +283,8 @@ const ROUNDS = [
     rules: ["Five things people give thanks for, jumbled", "A minute each. Drag the letters, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
   { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: true,
     rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
-  { n: 7,  id: "emoji",    name: "Emoji Feast",         built: false },
+  { n: 7,  id: "emoji",    name: "Emoji Feast",         built: true,
+    rules: ["Six dishes written in emoji", "Eight words to choose from, so two are duds", "Tap a word to place it, tap it again to take it back", "Ninety seconds, then submit. It won't tell you how you did"] },
   { n: 8,  id: "findword", name: "Find a Word",         built: false },
   { n: 9,  id: "spot",     name: "Spot the Difference", built: false },
   { n: 10, id: "murdoku",  name: "Who Killed the Turkey", built: false },
@@ -440,6 +455,7 @@ function startRound(r) {
   if (r.id === "catch") return catchStart(r);
   if (r.id === "scramble") return scramStart(r);
   if (r.id === "hunt") return huntStart(r);
+  if (r.id === "emoji") return emojiStart(r);
 }
 
 const STOP = ["the", "a", "an", "my", "of", "is", "it", "are", "there"];
@@ -1160,6 +1176,77 @@ function huntView() {
   app.querySelectorAll("[data-i]").forEach(b => b.onclick = () => huntDig(+b.dataset.i));
 }
 
+/* ====================================================  round: 7  ===== */
+const EMOJI = [
+  { e: "\u{1F33D}\u{1F35E}", a: "Cornbread" },
+  { e: "\u{1F983}\u{1F37D}️", a: "Turkey dinner" },
+  { e: "\u{1F383}\u{1F967}", a: "Pumpkin pie" },
+  { e: "\u{1F534}\u{1F963}", a: "Cranberry sauce" },
+  { e: "\u{1F954}\u{1F9C8}\u{1F95B}", a: "Mashed potato" },
+  { e: "\u{1F9C5}\u{1F35E}\u{1F33F}", a: "Stuffing" },
+];
+const DECOYS = ["Candied sweet potato", "Leftover sandwich", "Pecan pie", "Green bean casserole", "Carving the turkey", "Roast parsnips"];
+const EMOJI_SECS = 90;
+
+function emojiStart(r) {
+  const rows = shuffle(EMOJI.slice()).map(x => ({ ...x, word: null }));
+  const words = shuffle([...rows.map(x => x.a), ...shuffle(DECOYS.slice()).slice(0, 2)]);
+  S.q = { r, rows, words, ms: EMOJI_SECS * 1000, sel: 0 };
+  S.view = "emoji";
+  render();
+  emojiTick();
+}
+function emojiTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (EMOJI_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); emojiEnd(); }
+  }, 250);
+}
+function emojiEnd() {
+  const q = S.q;
+  stopAll();
+  const right = q.rows.filter(x => x.word === x.a).length;
+  finishRound(q.r.n, 100 * right / q.rows.length, { right, of: q.rows.length });
+}
+function emojiView() {
+  const q = S.q;
+  const taken = q.rows.map(x => x.word).filter(Boolean);
+  const pool = q.words.filter(w => !taken.includes(w));
+  const full = q.rows.every(x => x.word);
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Emoji Feast</span><span class="tag">${taken.length} / ${q.rows.length} placed</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (EMOJI_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="pairs">${q.rows.map((x, i) => `
+      <div class="pair${i === q.sel && !x.word ? " sel" : ""}">
+        <span class="pemo">${x.e}</span>
+        <button class="pslot${x.word ? " full" : ""}" data-row="${i}">${x.word ? esc(x.word) : (i === q.sel ? "Pick a word&hellip;" : "&mdash;")}</button>
+      </div>`).join("")}</div>
+    <div class="wordpool">${pool.map(w => `<button class="wchip" data-w="${esc(w)}">${esc(w)}</button>`).join("") || `<span class="muted">All six placed.</span>`}</div>
+    <button class="btn" id="submit"${full ? "" : " disabled"}>${full ? "Submit" : "Place all six to submit"}</button>`;
+  app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
+    // into the row you picked, or the next empty one
+    let i = q.rows[q.sel] && !q.rows[q.sel].word ? q.sel : q.rows.findIndex(x => !x.word);
+    if (i < 0) return;
+    q.rows[i].word = b.dataset.w;
+    const nxt = q.rows.findIndex(x => !x.word);
+    q.sel = nxt < 0 ? -1 : nxt;
+    render();
+  });
+  app.querySelectorAll("[data-row]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.row;
+    if (q.rows[i].word) { q.rows[i].word = null; q.sel = i; }
+    else q.sel = i;
+    render();
+  });
+  document.getElementById("submit").onclick = () => emojiEnd();
+}
+
 /* =================================================  host / TV  ======= */
 let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false;
 const ptot = p => Object.values(p.s || {}).reduce((a, b) => a + (b || 0), 0);
@@ -1286,6 +1373,7 @@ function render() {
   if (v === "catch" && S.q) return catchView();
   if (v === "scramble" && S.q) return scramView();
   if (v === "hunt" && S.q) return huntView();
+  if (v === "emoji" && S.q) return emojiView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
   if (!S.name) return nameScreen();
