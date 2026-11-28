@@ -586,7 +586,8 @@ function readyScreen(r) {
     <div class="row end"><button class="btn ghost" id="board">TV board</button>${PRACTICE ? `<button class="btn ghost" id="reset">Start over</button>` : ""}</div>`;
   document.getElementById("go").onclick = () => {
     if (hosted()) { S.readyFor = G.round; fbPush({ name: S.name, ready: true }); render(); }  // the host starts it, not you
-    else { fbPush({ name: S.name, ready: true }); countIn(() => startRound(r)); }
+    else if (PRACTICE) { countIn(() => startRound(r)); }   // practice only: the host starts the real thing
+    else { render(); }
   };
   document.getElementById("board").onclick = () => { location.hash = "board"; };
   const rs = document.getElementById("reset");
@@ -2385,6 +2386,10 @@ function render() {
     }
     return waitScreen("Waiting for the host", G.phase === "open" ? "This round isn't built yet." : "The host hasn't opened this round yet.");
   }
+  // Nobody plays until the host releases a round. A phone that cannot reach
+  // the board used to fall through to solo play and march through the rounds
+  // on its own; it now waits here instead. Practice mode is the way in.
+  if (S.name && !PRACTICE) return waitScreen("Not connected", "This phone can't reach the board, so it can't join the game. Check wifi, then pull down to reload. Nothing starts until the host releases round " + G.round + ".");
   if (S.at > TOTAL_ROUNDS) return finalScreen();
   return homeScreen();
 }
