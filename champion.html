@@ -82,8 +82,12 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 
 /* Riddles */
 .riddle { font-size: 1.18rem; line-height: 1.5; font-weight: 600; text-wrap: balance; }
-.ansrow { display: flex; gap: 8px; }
-.ansrow input { flex: 1; min-width: 0; }
+.picklabel { font-family: var(--display); font-size: 1.1rem; letter-spacing: .08em; color: var(--muted); }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); gap: 7px; }
+.picks button { border: 1px solid var(--line); background: var(--panel2); color: var(--ink); border-radius: 9px;
+  padding: 13px 2px; font-family: var(--display); font-size: 1.3rem; min-width: 0; }
+.picks button:hover { border-color: var(--cran); }
+.picks button.on { background: var(--cran); border-color: var(--cran); color: var(--onAccent); }
 #pie { width: 100%; max-width: 300px; margin: 0 auto; display: block; touch-action: none; }
 #pie .crust { fill: #B9772B; }
 #pie .fill { fill: #D79A3F; }
@@ -503,18 +507,18 @@ function memoryView() {
 
 /* ====================================================  round: 3  ===== */
 const RIDDLES3 = [
-  { kind: "type", secs: 60,
+  { kind: "pick", secs: 60, label: "Tap the letter",
     q: "I'm in turkey but not in chicken, in gravy but not in sauce, in harvest but not in autumn. What am I?",
-    a: ["r", "letter r"] },
-  { kind: "type", secs: 60,
+    correct: "R", pool: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("") },
+  { kind: "pick", secs: 40, label: "Tap the number",
     q: "Ten candles are burning at Thanksgiving dinner. A breeze blows out three. Nobody relights them, and the others burn completely away. How many candles are left?",
-    a: ["3", "three", "3 candles", "three candles"] },
+    correct: "3", pool: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] },
   { kind: "pie", secs: 90,
     q: "Cut this pumpkin pie into eight equal pieces using only three straight cuts." },
 ];
 
 function riddleStart(r) {
-  S.q = { r, items: RIDDLES3.slice(), i: 0, solved: 0, ms: RIDDLES3[0].secs * 1000, cuts: [], drag: null };
+  S.q = { r, items: RIDDLES3.slice(), i: 0, solved: 0, ms: RIDDLES3[0].secs * 1000, cuts: [], drag: null, pick: null };
   S.view = "riddles";
   render();
   riddleTick();
@@ -538,7 +542,7 @@ function riddleNext(got) {
   q.i++;
   if (q.i >= q.items.length) return finishRound(q.r.n, 100 * q.solved / q.items.length, { solved: q.solved, of: q.items.length });
   q.ms = q.items[q.i].secs * 1000;
-  q.cuts = []; q.drag = null;
+  q.cuts = []; q.drag = null; q.pick = null;
   render();
   riddleTick();
 }
@@ -688,22 +692,21 @@ function riddleView() {
     <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Riddles</span><span class="tag">${q.i + 1} / ${q.items.length}</span></div>
     <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (it.secs * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>`;
 
-  if (it.kind === "type") {
+  if (it.kind === "pick") {
     app.innerHTML = head + `
       <div class="qbox">
         <div class="riddle">${esc(it.q)}</div>
-        <div class="ansrow">
-          <input id="ans" placeholder="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-          <button class="btn" id="send" style="width:auto">Enter</button>
-        </div>
+        <div class="picklabel">${esc(it.label)}</div>
+        <div class="picks">${it.pool.map(o => `<button data-o="${esc(o)}"${q.pick === o ? ' class="on"' : ""}>${esc(o)}</button>`).join("")}</div>
       </div>
-      <div class="row end"><button class="btn ghost" id="pass">Pass</button></div>`;
-    const inp = document.getElementById("ans");
-    inp.focus();
-    const send = () => { if (inp.value.trim()) riddleNext(matches(inp.value, it.a)); };
-    document.getElementById("send").onclick = send;
-    inp.onkeydown = e => { if (e.key === "Enter") send(); };
-    document.getElementById("pass").onclick = () => riddleNext(false);
+      <button class="btn" id="lock"${q.pick ? "" : " disabled"}>${q.pick ? "Lock in " + esc(q.pick) : "Pick one"}</button>`;
+    app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+      q.pick = b.dataset.o;
+      app.querySelectorAll("[data-o]").forEach(x => x.classList.toggle("on", x === b));
+      const lk = document.getElementById("lock");
+      lk.disabled = false; lk.textContent = "Lock in " + q.pick;
+    });
+    document.getElementById("lock").onclick = () => { if (q.pick) riddleNext(q.pick === it.correct); };
     return;
   }
 
