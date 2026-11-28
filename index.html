@@ -422,6 +422,14 @@ const KEY = "tuc.v1";
 const BOARDKEY = "tuc.board.v1";
 const PRACKEY = "tuc.practice";
 const HOSTKEY = "tuc.host";
+
+// ?reset wipes this phone's saved name, photo and round results so it can
+// rejoin from scratch. The player id is kept, so they reuse their board row
+// instead of leaving an orphan behind.
+if (/[?&]reset\b/.test(location.search)) {
+  try { ["tuc.v1", "tuc.practice", "tuc.host"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+}
 // A word that unlocks the host controls on a device, remembered after that.
 // It is in the page source, so it stops the curious, not the determined.
 const HOST_CODE = "gravy";
@@ -573,7 +581,7 @@ function readyScreen(r) {
       <div class="rules">${r.rules.map((x, i) => `<div><span class="b">${i + 1}</span><span>${esc(x)}</span></div>`).join("")}</div>
       ${r.together ? `<div class="together"><b>Everyone starts together.</b> Wait on this screen until someone counts you in, then tap at the same time. You'll get three seconds before the first question.</div>` : ""}
       <button class="btn" id="go">I'm ready</button>
-      ${FB.on ? `<div class="synced">${BOARDLIVE.filter(p => p.ready).length} of ${BOARDLIVE.length} ready &middot; your tick is on the board</div>` : `<div class="synced off">Not connected &mdash; this phone only</div>`}
+      ${FB.on ? `<div class="synced">${BOARDLIVE.filter(p => p.ready).length} of ${BOARDLIVE.length} ready &middot; your tick is on the board</div>` : `<div class="synced off"><b>NOT CONNECTED.</b> This phone is playing on its own and your scores will not reach the board. Check wifi, then reload.</div>`}
     </div>
     <div class="row end"><button class="btn ghost" id="board">TV board</button>${PRACTICE ? `<button class="btn ghost" id="reset">Start over</button>` : ""}</div>`;
   document.getElementById("go").onclick = () => {
