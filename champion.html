@@ -138,7 +138,7 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 .slots { display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; width: 100%; }
 /* slots share the width between them, so a nine-letter word still fits a phone */
 .sgroup { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 5px;
-  flex: var(--cols) 1 0; min-width: 0; max-width: calc(var(--cols) * 46px); }
+  flex: var(--cols) 1 0; min-width: calc(var(--cols) * 36px); max-width: calc(var(--cols) * 46px); }
 .slot { width: auto; aspect-ratio: 38 / 46; border-radius: 8px; border: 2px dashed var(--line); display: grid; place-items: center;
   font-family: var(--display); font-size: clamp(1.1rem, 6vw, 1.6rem); color: var(--ink); min-width: 0; }
 .slot.full { border-style: solid; background: var(--panel2); cursor: pointer; }
@@ -939,7 +939,7 @@ const WORDS = [
   { w: "FAMILY",   c: "You don't get to pick them" },
   { w: "HEALTH",   c: "You only notice it once it's gone" },
   { w: "TRAVEL",   c: "The only thing you buy that leaves you richer" },
-  { w: "LAUGHTER", c: "Catching, and nobody minds" },
+  { w: "LUCAS AND MARY", c: "The two who did all the work today" },
 ];
 const SCRAM_SECS = 60;
 
