@@ -430,7 +430,7 @@ function setHost(v) { IS_HOST = v; try { localStorage.setItem(HOSTKEY, v ? "1" :
 let PRACTICE = false;
 function loadPractice() { try { PRACTICE = localStorage.getItem(PRACKEY) === "1"; } catch (e) {} }
 function setPractice(v) { PRACTICE = v; try { localStorage.setItem(PRACKEY, v ? "1" : "0"); } catch (e) {} }
-let S = { name: "", results: {}, at: 1, view: "home", q: null, photo: null, solo: false };
+let S = { name: "", results: {}, at: 1, view: "home", q: null, photo: null, solo: false, readyFor: 0 };
 let BOARD = [];
 const app = document.getElementById("app");
 let TO = [], IV = [];
@@ -473,6 +473,18 @@ function mast(sub) {
   return `<div class="mast"><h1>Thanksgiving<br>Ultimate Champion</h1>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
 }
 
+
+function joinScreen(r) {
+  app.innerHTML = `
+    ${mast()}
+    <div class="card done">
+      <div class="tag">Round ${r.n} has started</div>
+      <h2>${esc(r.name)}</h2>
+      <p class="muted">You weren't marked ready, so nothing has begun on this phone.</p>
+      <button class="btn" id="join">Join in now</button>
+    </div>`;
+  document.getElementById("join").onclick = () => { S.readyFor = r.n; countIn(() => startRound(r)); };
+}
 
 function waitScreen(title, note) {
   app.innerHTML = `
@@ -562,7 +574,7 @@ function readyScreen(r) {
     </div>
     <div class="row end"><button class="btn ghost" id="board">TV board</button>${PRACTICE ? `<button class="btn ghost" id="reset">Start over</button>` : ""}</div>`;
   document.getElementById("go").onclick = () => {
-    if (hosted()) { fbPush({ name: S.name, ready: true }); render(); }     // the host starts it, not you
+    if (hosted()) { S.readyFor = G.round; fbPush({ name: S.name, ready: true }); render(); }  // the host starts it, not you
     else { fbPush({ name: S.name, ready: true }); countIn(() => startRound(r)); }
   };
   document.getElementById("board").onclick = () => { location.hash = "board"; };
@@ -2346,7 +2358,10 @@ function render() {
     const r = ROUNDS.find(x => x.n === G.round);
     if (didRound(G.round)) return waitScreen("Round " + G.round + " done", "Sit tight. " + (ROUNDS.find(x => x.n === G.round + 1) ? "The host will release round " + (G.round + 1) + " shortly." : "That's the last one."));
     if (G.phase === "open" && r && r.built) return readyScreen(r);
-    if (G.phase === "running" && r && r.built) return waitScreen("Starting", "Here we go.");
+    if (G.phase === "running" && r && r.built) {
+      if (S.readyFor === G.round) return waitScreen("Starting", "Here we go.");
+      return joinScreen(r);      // never started without being asked
+    }
     return waitScreen("Waiting for the host", G.phase === "open" ? "This round isn't built yet." : "The host hasn't opened this round yet.");
   }
   if (S.at > TOTAL_ROUNDS) return finalScreen();
@@ -2376,7 +2391,7 @@ function startWatching() {
         if (G.phase === "open" && !didRound(G.round)) fbPush({ ready: false });
         // the host has started it: count in and go, unless I am already playing
         // never drag someone into a round before they have registered
-        if (G.phase === "running" && S.name && !didRound(G.round) && S.view !== "running") {
+        if (G.phase === "running" && S.name && S.readyFor === G.round && !didRound(G.round) && S.view !== "running") {
           const r = ROUNDS.find(x => x.n === G.round);
           if (r && r.built) { S.at = G.round; S.view = "running"; countIn(() => startRound(r)); return; }
         }
