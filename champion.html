@@ -123,8 +123,8 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 /* Scramble */
 .slots { display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; width: 100%; }
 /* slots share the width between them, so a nine-letter word still fits a phone */
-.sgroup { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px;
-  flex: var(--n) 1 0; min-width: 0; max-width: calc(var(--n) * 46px); }
+.sgroup { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 5px;
+  flex: var(--cols) 1 0; min-width: 0; max-width: calc(var(--cols) * 46px); }
 .slot { width: auto; aspect-ratio: 38 / 46; border-radius: 8px; border: 2px dashed var(--line); display: grid; place-items: center;
   font-family: var(--display); font-size: clamp(1.1rem, 6vw, 1.6rem); color: var(--ink); min-width: 0; }
 .slot.full { border-style: solid; background: var(--panel2); cursor: pointer; }
@@ -263,7 +263,7 @@ const ROUNDS = [
   { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
     rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
   { n: 5,  id: "scramble", name: "Scramble",            built: true,
-    rules: ["Five jumbled words, a minute each", "Drag the letters into the slots, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
+    rules: ["Five things people give thanks for, jumbled", "A minute each. Drag the letters, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
   { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: true,
     rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
   { n: 7,  id: "emoji",    name: "Emoji Feast",         built: false },
@@ -913,21 +913,23 @@ function catchView() {
 }
 
 /* ====================================================  round: 5  ===== */
+// Five things people give thanks for
 const WORDS = [
-  { w: "GRAVY",      c: "The last thing made and the first thing gone" },
-  { w: "PECAN",      c: "Nobody agrees how to say it" },
-  { w: "SQUASH",     c: "A vegetable, a sport and a cordial" },
-  { w: "HARVEST",    c: "The whole reason for the day" },
-  { w: "PILGRIM",    c: "Separatist first, settler second" },
-  { w: "GIBLETS",    c: "The parts nobody asks for" },
-  { w: "WISHBONE",   c: "The loser keeps the short end" },
-  { w: "PLYMOUTH",   c: "A rock takes all the credit" },
-  { w: "STUFFING",   c: "An inside job" },
-  { w: "CRANBERRY",  c: "The ripe ones bounce" },
-  { w: "LEFTOVERS",  c: "Even better the next day!" },
-  { w: "TURKEY LEG", c: "Popular at theme parks all over America" },
-  { w: "CASSEROLE",  c: "Both the dish and what's in it" },
-  { w: "MAYFLOWER",  c: "Three months and a bloom" },
+  { w: "MUSIC",       c: "Fills a room and takes up no space" },
+  { w: "PEACE",       c: "Quiet, but not the same as silence" },
+  { w: "HEALTH",      c: "You only notice it once it's gone" },
+  { w: "FAMILY",      c: "You don't get to pick them" },
+  { w: "FRIENDS",     c: "The ones you do get to pick" },
+  { w: "FREEDOM",     c: "Worth more than anything it buys" },
+  { w: "LAUGHTER",    c: "Catching, and nobody minds" },
+  { w: "KINDNESS",    c: "Costs nothing and buys a lot" },
+  { w: "SUNSHINE",    c: "Free, and better after a week of rain" },
+  { w: "CHILDREN",    c: "Noisy, expensive, and the whole point" },
+  { w: "MEMORIES",    c: "The one thing a fire can't take" },
+  { w: "HAPPINESS",   c: "Easier to spot looking back" },
+  { w: "NEIGHBOURS",  c: "They take your bins in" },
+  { w: "GENEROSITY",  c: "Giving more than you had to" },
+  { w: "FORGIVENESS", c: "Easier to ask for than to give" },
 ];
 const SCRAM_SECS = 60, SCRAM_N = 5;
 
@@ -1008,7 +1010,9 @@ function scramView() {
       const t = tileAt(i);
       cells.push(`<div class="slot${t ? " full" : ""}" data-slot="${i}">${t ? esc(t.ch) : ""}</div>`);
     }
-    return `<div class="sgroup" style="--n:${len}">${cells.join("")}</div>`;
+    // anything past seven letters wraps onto two rows, so the slots stay tappable
+    const cols = len > 7 ? Math.ceil(len / 2) : len;
+    return `<div class="sgroup" style="--cols:${cols}">${cells.join("")}</div>`;
   }).join("");
   const tray = q.tiles.filter(t => t.at === null);
   app.innerHTML = `
