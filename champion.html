@@ -101,27 +101,35 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
 
 /* Whodunnit */
-.mgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; background: var(--line);
-  border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
-.mcell { aspect-ratio: 1; border: 0; padding: 0; min-width: 0; display: grid; place-items: center; font-size: 1.1rem; }
-.mcell.r0 { background: #E7DCC4; } .mcell.r1 { background: #DCD7C0; }
-.mcell.r2 { background: #D9DEC8; } .mcell.r3 { background: #CBDCC6; }
-:root[data-theme="dark"] .mcell.r0, :root:not([data-theme="light"]) .mcell.r0 { background: #3A3526; }
-:root[data-theme="dark"] .mcell.r1, :root:not([data-theme="light"]) .mcell.r1 { background: #32301F; }
-:root[data-theme="dark"] .mcell.r2, :root:not([data-theme="light"]) .mcell.r2 { background: #2C3522; }
-:root[data-theme="dark"] .mcell.r3, :root:not([data-theme="light"]) .mcell.r3 { background: #26331F; }
+.mrules { background: var(--panel2); border-radius: 10px; padding: 11px 13px; font-size: .88rem; line-height: 1.5; }
+.mrules b { color: var(--ink); }
+table.mgrid { border-collapse: collapse; width: 100%; table-layout: fixed; }
+table.mgrid th { font-family: var(--display); font-size: 1rem; color: var(--muted); width: 1.6rem; padding: 2px; }
+table.mgrid td.mc { padding: 0; border: 1px solid var(--line); }
+table.mgrid td.r0 { background: #E7DCC4; } table.mgrid td.r1 { background: #DCD7C0; }
+table.mgrid td.r2 { background: #D9DEC8; } table.mgrid td.r3 { background: #CBDCC6; }
+:root[data-theme="dark"] table.mgrid td.r0, :root:not([data-theme="light"]) table.mgrid td.r0 { background: #3A3526; }
+:root[data-theme="dark"] table.mgrid td.r1, :root:not([data-theme="light"]) table.mgrid td.r1 { background: #32301F; }
+:root[data-theme="dark"] table.mgrid td.r2, :root:not([data-theme="light"]) table.mgrid td.r2 { background: #2C3522; }
+:root[data-theme="dark"] table.mgrid td.r3, :root:not([data-theme="light"]) table.mgrid td.r3 { background: #26331F; }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .mcell.r0 { background: #E7DCC4; }
-  :root:not([data-theme="dark"]) .mcell.r1 { background: #DCD7C0; }
-  :root:not([data-theme="dark"]) .mcell.r2 { background: #D9DEC8; }
-  :root:not([data-theme="dark"]) .mcell.r3 { background: #CBDCC6; }
+  :root:not([data-theme="dark"]) table.mgrid td.r0 { background: #E7DCC4; }
+  :root:not([data-theme="dark"]) table.mgrid td.r1 { background: #DCD7C0; }
+  :root:not([data-theme="dark"]) table.mgrid td.r2 { background: #D9DEC8; }
+  :root:not([data-theme="dark"]) table.mgrid td.r3 { background: #CBDCC6; }
 }
-.mcell.redge { border-right: 3px solid var(--ink); }
-.mcell.bedge { border-bottom: 3px solid var(--ink); }
-.mcell .tok { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--cran); color: var(--onAccent);
-  display: grid; place-items: center; font-family: var(--display); font-size: 1rem; }
-.mcell .tok.vict { background: transparent; font-size: 1.3rem; }
-.mcell .fu { opacity: .75; font-size: .95rem; }
+table.mgrid td.redge { border-right: 3px solid var(--ink); }
+table.mgrid td.bedge { border-bottom: 3px solid var(--ink); }
+.mcell { width: 100%; aspect-ratio: 1; border: 0; background: transparent; padding: 0; display: grid; place-items: center; }
+.mcell .tok { width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--cran); color: var(--onAccent);
+  display: grid; place-items: center; font-family: var(--display); font-size: 1.05rem; }
+.mcell .tok.vict { background: transparent; font-size: 1.4rem; }
+.mcell .fu { font-size: 1.1rem; }
+.mcell .dot { color: var(--line); }
+.mkey { display: flex; flex-wrap: wrap; gap: 5px 12px; justify-content: center; font-size: .8rem; color: var(--muted); font-weight: 600; }
+.mkey i.k { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--line); }
+.mkey i.k.r0 { background: #E7DCC4 } .mkey i.k.r1 { background: #DCD7C0 }
+.mkey i.k.r2 { background: #D9DEC8 } .mkey i.k.r3 { background: #CBDCC6 }
 .mtray { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
 .mchip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--panel2);
   color: var(--ink); border-radius: 99px; padding: 6px 14px 6px 6px; font-weight: 700; font-size: .95rem; }
@@ -353,8 +361,8 @@ const ROUNDS = [
     rules: ["Eight words hidden in the letters", "Any direction, including backwards and diagonal", "Drag across a word, or tap the first and last letter", "Three minutes"] },
   { n: 9,  id: "spot",     name: "Spot the Difference", built: true,
     rules: ["Two Thanksgiving tables, six differences", "Tap one and it rings on both pictures", "A wrong tap costs you five seconds", "Ninety seconds"] },
-  { n: 10, id: "murdoku",  name: "Who Killed the Turkey", built: true,
-    rules: ["Work out where everyone was standing", "Nobody shares a row or a column with anyone else", "Every statement is true. River is a dog and says nothing", "Whoever ends up alone with the turkey did it"] },
+  { n: 10, id: "murdoku",  name: "Who Stole the Turkey", built: true,
+    rules: ["One person in every row and every column", "Every statement you are given is true", "Whoever shares a room with the turkey took it", "No clock on this one. Take your time"] },
 ];
 const TOTAL_ROUNDS = ROUNDS.length;
 
@@ -1634,31 +1642,36 @@ function spotView() {
   });
 }
 
-/* ===================================================  round: 10  ===== */
-const MN = 6;
-const SUSPECTS = ["Mary", "Lucas", "Jackson", "Harrison", "River"];
-const ROOM_NAME = ["the kitchen", "the dining room", "the pantry", "the garden"];
-const FURN = [
-  { i: 0 * MN + 1, n: "the oven",       e: "\u{1F525}" },
-  { i: 1 * MN + 4, n: "the table",      e: "\u{1F37D}️" },
-  { i: 2 * MN + 2, n: "the sink",       e: "\u{1F6B0}" },
-  { i: 4 * MN + 1, n: "the armchair",   e: "\u{1FA91}" },
-  { i: 5 * MN + 4, n: "the apple tree", e: "\u{1F333}" },
+/* ===================================================  round: 10  =====
+   Murdoku. Four rules, and the generator proves each puzzle before it is
+   shown: exactly one legal arrangement, exactly one culprit, and every
+   suspect named in at least one clue.                                    */
+const MN = 5;
+const COLS = ["A", "B", "C", "D", "E"];
+const SUSPECTS = ["Mary", "Lucas", "Jackson", "Harrison"];
+const MROOMS = [
+  { id: 0, name: "the kitchen",     cells: [] },
+  { id: 1, name: "the dining room", cells: [] },
+  { id: 2, name: "the pantry",      cells: [] },
+  { id: 3, name: "the garden",      cells: [] },
 ];
-const FURNSET = new Set(FURN.map(f => f.i));
-const MUR_SECS = 240;
-const roomOf = i => (Math.floor(i / MN) < 3 ? 0 : 2) + (i % MN < 3 ? 0 : 1);
-const dist = (a, b) => Math.abs(Math.floor(a / MN) - Math.floor(b / MN)) + Math.abs(a % MN - b % MN);
-const adjc = (a, b) => dist(a, b) === 1;
-const WORDNUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-const label = n => n === "TURKEY" ? "the turkey" : n === "River" ? "River the dog" : n;
+const roomOf = i => { const r = Math.floor(i / MN), c = i % MN; return (r < 2 ? 0 : 2) + (c < 2 ? 0 : 1); };
+const OBJECTS = [
+  { i: 0 * MN + 0, n: "the oven",         e: "\u{1F525}" },
+  { i: 1 * MN + 3, n: "the dining table", e: "\u{1F37D}️" },
+  { i: 3 * MN + 1, n: "the armchair",     e: "\u{1FA91}" },
+  { i: 4 * MN + 4, n: "River the dog",    e: "\u{1F415}" },
+];
+const OBJSET = new Set(OBJECTS.map(o => o.i));
+const cellName = i => COLS[i % MN] + (Math.floor(i / MN) + 1);
+const rowOf = i => Math.floor(i / MN), colOf = i => i % MN;
+const nextTo = (a, b) => Math.abs(rowOf(a) - rowOf(b)) + Math.abs(colOf(a) - colOf(b)) === 1;
+const mlabel = n => n === "TURKEY" ? "the turkey" : n;
 
-// Every legal arrangement, worked out once per puzzle. Clue sets are then just
-// a filter over this list, which is far cheaper than re-walking the tree.
+// every legal arrangement, given where the turkey was found
 function murAll(tcell) {
-  const tr = Math.floor(tcell / MN), tc = tcell % MN;
   const pos = { TURKEY: tcell };
-  const usedR = new Set([tr]), usedC = new Set([tc]);
+  const usedR = new Set([rowOf(tcell)]), usedC = new Set([colOf(tcell)]);
   const out = [];
   (function rec(k) {
     if (k === SUSPECTS.length) { out.push(Object.assign({}, pos)); return; }
@@ -1667,7 +1680,7 @@ function murAll(tcell) {
       for (let c = 0; c < MN; c++) {
         if (usedC.has(c)) continue;
         const cell = r * MN + c;
-        if (FURNSET.has(cell)) continue;
+        if (OBJSET.has(cell)) continue;
         pos[SUSPECTS[k]] = cell; usedR.add(r); usedC.add(c);
         rec(k + 1);
         usedR.delete(r); usedC.delete(c);
@@ -1677,52 +1690,53 @@ function murAll(tcell) {
   })(0);
   return out;
 }
-const murCount = (clues, tcell) => murAll(tcell).filter(a => clues.every(cl => cl.test(a))).length;
 
+// Only plain positional statements: a room, a row, a column, or being
+// directly beside or above/below something you can see on the board.
 function murClues(pos) {
   const all = Object.keys(pos);
   const inRoom = (p, rm) => all.filter(n => roomOf(p[n]) === rm).length;
   const out = [];
-  for (const h of ["Mary", "Lucas", "Jackson", "Harrison"]) {
-    const rm = roomOf(pos[h]);
-    out.push({ text: `${h}: "I was in ${ROOM_NAME[rm]}."`, test: p => roomOf(p[h]) === rm });
-    for (const f of FURN) if (adjc(pos[h], f.i))
-      out.push({ text: `${h}: "I was right beside ${f.n}."`, test: p => adjc(p[h], f.i) });
-    for (const o of all) if (o !== h && adjc(pos[h], pos[o]))
-      out.push({ text: `${h}: "I was next to ${label(o)}."`, test: p => adjc(p[h], p[o]) });
-    if (inRoom(pos, rm) === 1)
-      out.push({ text: `${h}: "I had ${ROOM_NAME[rm]} to myself."`, test: p => inRoom(p, roomOf(p[h])) === 1 && roomOf(p[h]) === rm });
-    for (const o of all) if (o !== h && roomOf(pos[o]) === rm)
-      out.push({ text: `${h}: "${label(o)} was in there with me."`, test: p => roomOf(p[h]) === roomOf(p[o]) });
-    // Adjacency alone is rare on a grid this size, so distances carry most of
-    // the information. Steps are counted along the floor, never diagonally.
-    for (const f of FURN) {
-      const d = dist(pos[h], f.i);
-      out.push({ text: `${h}: "I was ${WORDNUM[d]} step${d === 1 ? "" : "s"} from ${f.n}."`, test: p => dist(p[h], f.i) === d });
+  const add = (who, text, test) => out.push({ who, text: `${who}: "${text}"`, test });
+  for (const h of SUSPECTS) {
+    const me = pos[h];
+    add(h, `I was in ${MROOMS[roomOf(me)].name}.`, p => roomOf(p[h]) === roomOf(me));
+    add(h, `I was in row ${rowOf(me) + 1}.`, p => rowOf(p[h]) === rowOf(me));
+    add(h, `I was in column ${COLS[colOf(me)]}.`, p => colOf(p[h]) === colOf(me));
+    if (inRoom(pos, roomOf(me)) === 1)
+      add(h, `I was the only one in ${MROOMS[roomOf(me)].name}.`, p => inRoom(p, roomOf(p[h])) === 1 && roomOf(p[h]) === roomOf(me));
+    const things = [...OBJECTS.map(o => ({ n: o.n, i: o.i })), ...all.filter(o => o !== h).map(o => ({ n: mlabel(o), key: o }))];
+    for (const t of things) {
+      const at = t.key ? pos[t.key] : t.i;
+      const cellOf = p => t.key ? p[t.key] : t.i;
+      if (rowOf(me) === rowOf(at) + 1 && colOf(me) === colOf(at))
+        add(h, `I was directly below ${t.n}.`, p => rowOf(p[h]) === rowOf(cellOf(p)) + 1 && colOf(p[h]) === colOf(cellOf(p)));
+      if (rowOf(me) === rowOf(at) - 1 && colOf(me) === colOf(at))
+        add(h, `I was directly above ${t.n}.`, p => rowOf(p[h]) === rowOf(cellOf(p)) - 1 && colOf(p[h]) === colOf(cellOf(p)));
+      if (colOf(me) === colOf(at) + 1 && rowOf(me) === rowOf(at))
+        add(h, `I was directly to the right of ${t.n}.`, p => colOf(p[h]) === colOf(cellOf(p)) + 1 && rowOf(p[h]) === rowOf(cellOf(p)));
+      if (colOf(me) === colOf(at) - 1 && rowOf(me) === rowOf(at))
+        add(h, `I was directly to the left of ${t.n}.`, p => colOf(p[h]) === colOf(cellOf(p)) - 1 && rowOf(p[h]) === rowOf(cellOf(p)));
+      if (nextTo(me, at))
+        add(h, `I was right next to ${t.n}.`, p => nextTo(p[h], cellOf(p)));
+      if (!t.key && roomOf(me) === roomOf(t.i))
+        add(h, `${t.n[0].toUpperCase() + t.n.slice(1)} was in the room with me.`, p => roomOf(p[h]) === roomOf(t.i));
     }
-    for (const o of all) if (o !== h) {
-      const d = dist(pos[h], pos[o]);
-      out.push({ text: `${h}: "I was ${WORDNUM[d]} step${d === 1 ? "" : "s"} from ${label(o)}."`, test: p => dist(p[h], p[o]) === d });
-    }
-    if (!all.some(o => o !== h && adjc(pos[h], pos[o])))
-      out.push({ text: `${h}: "Nobody was standing right beside me."`, test: p => !all.some(o => o !== h && adjc(p[h], p[o])) });
+    for (const o of all) if (o !== h && roomOf(pos[o]) === roomOf(me))
+      add(h, `I was in the same room as ${mlabel(o)}.`, p => roomOf(p[h]) === roomOf(p[o]));
   }
-  for (let rm = 0; rm < 4; rm++) if (inRoom(pos, rm) === 0)
-    out.push({ text: `Nobody set foot in ${ROOM_NAME[rm]}.`, test: p => inRoom(p, rm) === 0 });
-  out.push({ text: `River was asleep in ${ROOM_NAME[roomOf(pos.River)]} the whole time.`, test: p => roomOf(p.River) === roomOf(pos.River) });
   return out;
 }
 
-// one occupant per row and per column, none of them standing on the furniture
 function murLayout() {
-  const rows = shuffle([0, 1, 2, 3, 4, 5]);
+  const rows = shuffle([...Array(MN).keys()]);
   const used = new Set(), out = [];
   const rec = k => {
     if (k === MN) return true;
-    for (const c of shuffle([0, 1, 2, 3, 4, 5])) {
+    for (const c of shuffle([...Array(MN).keys()])) {
       if (used.has(c)) continue;
       const cell = rows[k] * MN + c;
-      if (FURNSET.has(cell)) continue;
+      if (OBJSET.has(cell)) continue;
       used.add(c); out.push(cell);
       if (rec(k + 1)) return true;
       used.delete(c); out.pop();
@@ -1731,24 +1745,22 @@ function murLayout() {
   };
   return rec(0) ? out : null;
 }
+
 function murGenerate() {
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 200; attempt++) {
     const cells = murLayout();
     if (!cells) continue;
     const who = shuffle(["TURKEY", ...SUSPECTS]);
     const pos = {};
     who.forEach((n, k) => pos[n] = cells[k]);
-    // the killer is whoever is alone in the room with the turkey, so there must be exactly one
-    const tRoom = roomOf(pos.TURKEY);
-    const withTurkey = SUSPECTS.filter(s => roomOf(pos[s]) === tRoom);
+    // rule four: exactly one suspect shares the victim's room
+    const withTurkey = SUSPECTS.filter(s => roomOf(pos[s]) === roomOf(pos.TURKEY));
     if (withTurkey.length !== 1) continue;
 
-    // Take the statement that rules out the most each time. Picking at random
-    // almost never got down to a single answer inside a usable number of clues.
     const pool = shuffle(murClues(pos));
     const picked = [];
     let live = murAll(pos.TURKEY);
-    while (live.length > 1 && picked.length < 8) {
+    while (live.length > 1 && picked.length < 7) {
       let best = null, bestLive = null;
       for (const cl of pool) {
         if (picked.includes(cl)) continue;
@@ -1756,85 +1768,93 @@ function murGenerate() {
         if (nxt.length < (bestLive ? bestLive.length : live.length)) { best = cl; bestLive = nxt; }
       }
       if (!best) break;
-      picked.push(best);
-      live = bestLive;
+      picked.push(best); live = bestLive;
     }
-    if (live.length === 1) return { pos, killer: withTurkey[0], clues: picked.map(c => c.text) };
+    if (live.length !== 1) continue;
+    // nobody should be left without a clue of their own
+    for (const s of SUSPECTS) {
+      if (picked.some(c => c.who === s)) continue;
+      const mine = pool.find(c => c.who === s && !picked.includes(c));
+      if (mine) picked.push(mine);
+    }
+    if (!SUSPECTS.every(s => picked.some(c => c.who === s))) continue;
+    // prove it one last time, with the clues exactly as the player will see them
+    if (murAll(pos.TURKEY).filter(a => picked.every(c => c.test(a))).length !== 1) continue;
+    return { pos, killer: withTurkey[0], clues: shuffle(picked.map(c => c.text)) };
   }
   return null;
 }
 
 function murStart(r) {
-  const g = murGenerate();
-  S.q = { r, g, place: {}, sel: null, accuse: null, ms: MUR_SECS * 1000 };
+  S.q = { r, g: murGenerate(), place: {}, sel: SUSPECTS[0], accuse: null, started: Date.now(), reveal: false };
   S.view = "murdoku";
   render();
-  murTick();
-}
-function murTick() {
-  const q = S.q;
-  const iv = every(() => {
-    if (!S.q || S.q !== q) return;
-    q.ms -= 250;
-    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
-    const f = Math.max(0, q.ms / (MUR_SECS * 1000));
-    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
-    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
-    if (q.ms <= 0) { clearInterval(iv); murEnd(); }
-  }, 250);
 }
 function murEnd() {
   const q = S.q;
   stopAll();
   const right = SUSPECTS.filter(s => q.place[s] === q.g.pos[s]).length;
   const got = q.accuse === q.g.killer;
-  finishRound(q.r.n, right * 12 + (got ? 40 : 0), { placed: right, culprit: got });
+  finishRound(q.r.n, right * 15 + (got ? 40 : 0), { placed: right, culprit: got });
 }
 function murTap(cell) {
   const q = S.q;
-  if (FURNSET.has(cell) || cell === q.g.pos.TURKEY) return;
+  if (OBJSET.has(cell) || cell === q.g.pos.TURKEY) return;
   const sitting = SUSPECTS.find(s => q.place[s] === cell);
   if (sitting) { delete q.place[sitting]; q.sel = sitting; render(); return; }
   if (!q.sel) return;
   q.place[q.sel] = cell;
-  const next = SUSPECTS.find(s => q.place[s] == null);
-  q.sel = next || null;
+  q.sel = SUSPECTS.find(s => q.place[s] == null) || q.sel;
   render();
 }
 function murView() {
   const q = S.q, g = q.g;
   if (!g) {
-    app.innerHTML = `<div class="card"><h2>Round ${q.r.n}</h2><p>Couldn't build a case this time. Tap to try again.</p><button class="btn" id="again">Try again</button></div>`;
+    app.innerHTML = `<div class="card"><h2>Round ${q.r.n}</h2><p>Couldn't build a case. Tap to try again.</p><button class="btn" id="again">Try again</button></div>`;
     document.getElementById("again").onclick = () => murStart(q.r);
     return;
   }
-  const cells = [];
-  for (let i = 0; i < MN * MN; i++) {
-    const f = FURN.find(x => x.i === i);
-    const who = SUSPECTS.find(s => q.place[s] === i);
-    const isT = g.pos.TURKEY === i;
-    const rm = roomOf(i);
-    const edges = (i % MN === 2 ? " redge" : "") + (Math.floor(i / MN) === 2 ? " bedge" : "");
-    cells.push(`<button class="mcell r${rm}${edges}${f ? " furn" : ""}${isT ? " vic" : ""}" data-m="${i}" ${f || isT ? "disabled" : ""}>
-      ${isT ? `<span class="tok vict">\u{1F983}</span>` : f ? `<span class="fu">${f.e}</span>` : who ? `<span class="tok">${esc(who === "River" ? "\u{1F415}" : who[0])}</span>` : ""}</button>`);
+  const head = `<tr><th></th>${COLS.map(c => `<th>${c}</th>`).join("")}</tr>`;
+  let body = "";
+  for (let r = 0; r < MN; r++) {
+    body += `<tr><th>${r + 1}</th>`;
+    for (let c = 0; c < MN; c++) {
+      const i = r * MN + c;
+      const o = OBJECTS.find(x => x.i === i);
+      const who = SUSPECTS.find(s => q.place[s] === i);
+      const isT = g.pos.TURKEY === i;
+      const edges = (c === 1 ? " redge" : "") + (r === 1 ? " bedge" : "");
+      body += `<td class="mc r${roomOf(i)}${edges}"><button class="mcell" data-m="${i}" ${o || isT ? "disabled" : ""} aria-label="${cellName(i)}">
+        ${isT ? `<span class="tok vict">\u{1F983}</span>` : o ? `<span class="fu">${o.e}</span>` : who ? `<span class="tok">${esc(who[0])}</span>` : `<span class="dot">&middot;</span>`}
+      </button></td>`;
+    }
+    body += `</tr>`;
   }
-  const placedAll = SUSPECTS.every(s => q.place[s] != null);
+  const placed = SUSPECTS.filter(s => q.place[s] != null).length;
   app.innerHTML = `
-    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Whodunnit</span><span class="tag">${Object.keys(q.place).length} / 5 placed</span></div>
-    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (MUR_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
-    <div class="mgrid">${cells.join("")}</div>
-    <div class="mtray">${SUSPECTS.map(s => `<button class="mchip${q.sel === s ? " on" : ""}${q.place[s] != null ? " done" : ""}" data-s="${s}">
-      <span class="tok">${s === "River" ? "\u{1F415}" : s[0]}</span>${s}</button>`).join("")}</div>
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Who Stole the Turkey</span><span class="tag">${placed} / 4 placed</span></div>
+    <div class="mrules">
+      <b>One person in every row and every column.</b> Every statement is true.
+      <b>Whoever ends up sharing a room with the turkey took it.</b>
+      Next to, above and below mean straight up, down, left or right &mdash; never diagonally.
+    </div>
     <div class="clues">${g.clues.map(c => `<div>${esc(c)}</div>`).join("")}</div>
+    <div class="mtray">${SUSPECTS.map(s => `<button class="mchip${q.sel === s ? " on" : ""}${q.place[s] != null ? " done" : ""}" data-s="${s}">
+      <span class="tok">${esc(s[0])}</span>${s}</button>`).join("")}</div>
+    <table class="mgrid">${head}${body}</table>
+    <div class="mkey">${MROOMS.map(r2 => `<span><i class="k r${r2.id}"></i>${r2.name.replace("the ", "")}</span>`).join("")}
+      ${OBJECTS.map(o => `<span>${o.e} ${o.n.replace("the ", "")}</span>`).join("")}</div>
     <div class="accuse">
-      <div class="tag">Who did it?</div>
+      <div class="tag">Who stole it?</div>
       <div class="arow">${SUSPECTS.map(s => `<button class="abtn${q.accuse === s ? " on" : ""}" data-a="${s}">${s}</button>`).join("")}</div>
     </div>
-    <button class="btn" id="msubmit"${q.accuse ? "" : " disabled"}>${q.accuse ? "Accuse " + esc(q.accuse) : "Name someone to finish"}</button>
-    ${placedAll ? "" : `<p class="muted" style="font-size:.84rem;text-align:center">Placing everyone is worth 12 points each, so it pays to work it out.</p>`}`;
+    <div class="row"><button class="btn" id="msubmit"${q.accuse ? "" : " disabled"} style="flex:1">${q.accuse ? "Accuse " + esc(q.accuse) : "Name someone to finish"}</button>
+      <button class="btn ghost" id="mreset">Reset</button></div>
+    <p class="muted" style="font-size:.84rem;text-align:center">No clock on this one. Each correct position is 15, naming the thief is 40.</p>`;
   app.querySelectorAll("[data-m]").forEach(b => b.onclick = () => murTap(+b.dataset.m));
-  app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { q.sel = q.sel === b.dataset.s ? null : b.dataset.s; render(); });
+  app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { q.sel = b.dataset.s; render(); });
   app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { q.accuse = b.dataset.a; render(); });
+  document.getElementById("mreset").onclick = () => { q.place = {}; q.sel = SUSPECTS[0]; render(); };
   document.getElementById("msubmit").onclick = () => { if (q.accuse) murEnd(); };
 }
 
