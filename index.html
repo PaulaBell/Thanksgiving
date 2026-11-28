@@ -2029,6 +2029,8 @@ function boardView() {
                 if (live && G.revealed.indexOf(r.n) < 0 && BOARDLIVE.some(x => x["r" + r.n]))
                   return `<td class="${open ? "opencol" : ""}"><span class="locked">&#9679;</span></td>`;
                 if (open && live) return `<td class="opencol"><span class="rtick${p.ready ? " on" : ""}">${p.ready ? "✓" : ""}</span></td>`;
+                if (open && !live && MODE === "medals")
+                  return `<td class="opencol"><button class="rtick medal" data-med="${BOARD.indexOf(p.local)}" aria-label="${esc(p.nm)} medal"></button></td>`;
                 if (open && !live) return `<td class="opencol"><button class="rtick${p.ready ? " on" : ""}" data-rdy="${BOARD.indexOf(p.local)}" aria-label="${esc(p.nm)} ready">${p.ready ? "✓" : ""}</button></td>`;
                 return `<td class="${open ? "opencol" : ""}"><span class="dash">&middot;</span></td>`;
               }).join("")}
@@ -2078,7 +2080,8 @@ function boardView() {
         ${BOARD.length ? `<div class="chips">${BOARD.map(p => `<span class="chip">${esc(p.nm)}<button data-rm="${esc(p.nm)}" aria-label="Remove ${esc(p.nm)}">&#10005;</button></span>`).join("")}</div>` : ""}
       </details>
       ${BOARD.length ? `<div class="row"><button class="btn ghost${MODE === "ready" ? " sel" : ""}" data-mode="ready">Ready check</button>
-        <button class="btn ghost${MODE === "medals" ? " sel" : ""}" data-mode="medals">Medals</button></div>` : ""}`}
+        <button class="btn ghost${MODE === "medals" ? " sel" : ""}" data-mode="medals">Medals</button>
+        <button class="btn ghost" id="hAns">${SHOWANS ? "Hide answers" : "Show answers"}</button></div>` : ""}`}
 
       <div class="row end" style="margin-top:14px">
         <label class="modesw"><input type="checkbox" id="prac"${PRACTICE ? " checked" : ""}> Practice mode on this phone</label>

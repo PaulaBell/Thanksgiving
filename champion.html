@@ -100,6 +100,47 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 #pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
 
+
+
+.hostbar { background: var(--panel); border: 2px solid var(--cran); border-radius: 12px; padding: 13px; margin-top: 10px;
+  display: flex; flex-direction: column; gap: 9px; }
+.hostbar .phase { font-size: .95rem; }
+.pulse { width: 46px; height: 46px; border-radius: 50%; background: var(--gold); opacity: .25; margin: 4px auto;
+  animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.35); opacity: .5 } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none } }
+
+
+.anspanel { background: var(--panel); border: 2px solid var(--gold); border-radius: 12px; padding: 14px; margin-top: 10px; }
+.anshd { font-family: var(--display); font-size: 1.25rem; color: var(--gold); margin-bottom: 8px; }
+ol.ans { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 7px; }
+ol.ans li { line-height: 1.4; font-size: .92rem; color: var(--muted); }
+ol.ans li b { display: block; color: var(--ink); font-size: 1rem; }
+.ansnote { margin: 0 0 6px; color: var(--muted); font-size: .92rem; }
+.locked { color: var(--line); font-size: .7rem; }
+@media (min-width: 820px) {
+  .boardmode ol.ans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; }
+  .boardmode ol.ans li { font-size: 1.05rem; }
+  .boardmode ol.ans li b { font-size: 1.25rem; }
+  .boardmode .anshd { font-size: 1.9rem; }
+}
+
+
+.claim { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.claim input { flex: 1 1 140px; min-width: 0; box-sizing: border-box; font: inherit; font-weight: 600; padding: 10px 12px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+
+/* live sync + selfies */
+.synced { font-size: .84rem; font-weight: 700; color: var(--green); text-align: center; padding: 6px 0; }
+.synced.off { color: var(--muted); }
+.selfiebox { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; }
+.selfie { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
+.selfie.empty { display: grid; place-items: center; background: var(--panel2); font-size: 1.4rem; border-style: dashed; }
+.av { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; vertical-align: -8px; margin-right: 8px; }
+.av.blank { display: inline-grid; place-items: center; background: var(--panel2); color: var(--muted);
+  font-family: var(--display); font-size: .9rem; }
+@media (min-width: 820px) { .boardmode .av { width: 40px; height: 40px; vertical-align: -13px; } }
+
 /* Whodunnit */
 .mrules { background: var(--panel2); border-radius: 10px; padding: 11px 13px; font-size: .88rem; line-height: 1.5; }
 .mrules b { color: var(--ink); }
@@ -328,6 +369,9 @@ summary { cursor: pointer; font-weight: 700; }
 
 <div class="wrap" id="app"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 "use strict";
 
@@ -346,25 +390,25 @@ const TRIVIA = [
 ];
 
 const ROUNDS = [
-  { n: 1,  id: "trivia",   name: "Trivia",              built: true,
+  { n: 1,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
+    rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
+  { n: 2,  id: "emoji",    name: "Emoji Feast",         built: true,
+    rules: ["Six dishes written in emoji", "Eight words to choose from, so two are duds", "Tap a word to place it, tap it again to take it back", "Ninety seconds, then submit. It won't tell you how you did"] },
+  { n: 3,  id: "trivia",   name: "Trivia",              built: true,
     rules: ["10 questions, four answers each", "20 seconds a question", "Most right wins, your time splits a tie"],
     together: true },
-  { n: 2,  id: "memory",   name: "Memory",              built: true,
+  { n: 4,  id: "memory",   name: "Memory",              built: true,
     rules: ["Four pads light up in a sequence", "Tap them back in the same order", "It gets one longer each time you get it right", "One slip and the round is over"] },
-  { n: 3,  id: "riddles",  name: "Riddles",             built: true,
-    rules: ["Three riddles, one at a time", "Type your answer, or pass", "The last one you solve by cutting, not typing"] },
-  { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
-    rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
   { n: 5,  id: "scramble", name: "Scramble",            built: true,
     rules: ["Five things we give thanks for, jumbled", "A minute each. Drag the letters, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
-  { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: true,
-    rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
-  { n: 7,  id: "emoji",    name: "Emoji Feast",         built: true,
-    rules: ["Six dishes written in emoji", "Eight words to choose from, so two are duds", "Tap a word to place it, tap it again to take it back", "Ninety seconds, then submit. It won't tell you how you did"] },
-  { n: 8,  id: "findword", name: "Find a Word",         built: true,
+  { n: 6,  id: "findword", name: "Find a Word",         built: true,
     rules: ["Eight words hidden in the letters", "Any direction, including backwards and diagonal", "Drag across a word, or tap the first and last letter", "Three minutes"] },
-  { n: 9,  id: "spot",     name: "Spot the Difference", built: true,
-    rules: ["Two Thanksgiving tables, six differences", "Tap one and it rings on both pictures", "A wrong tap costs you five seconds", "Ninety seconds"] },
+  { n: 7,  id: "spot",     name: "Spot the Difference", built: true,
+    rules: ["Two Thanksgiving tables, six differences", "Tap one and it rings on both pictures", "A wrong tap costs you five seconds", "Seventy seconds"] },
+  { n: 8,  id: "hunt",     name: "Turkey Hunt",         built: true,
+    rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
+  { n: 9,  id: "riddles",  name: "Riddles",             built: true,
+    rules: ["Three riddles, one at a time", "Tap your answer from everything on offer", "The last one you solve by cutting, not answering"] },
   { n: 10, id: "murdoku",  name: "Who Stole the Turkey", built: true,
     rules: ["One person in every row and every column", "Every statement you are given is true", "Whoever shares a room with the turkey took it", "No clock on this one. Take your time"] },
 ];
@@ -374,12 +418,19 @@ const TOTAL_ROUNDS = ROUNDS.length;
 const KEY = "tuc.v1";
 const BOARDKEY = "tuc.board.v1";
 const PRACKEY = "tuc.practice";
+const HOSTKEY = "tuc.host";
+// A word that unlocks the host controls on a device, remembered after that.
+// It is in the page source, so it stops the curious, not the determined.
+const HOST_CODE = "gravy";
+let IS_HOST = false;
+function loadHost() { try { IS_HOST = localStorage.getItem(HOSTKEY) === "1"; } catch (e) {} }
+function setHost(v) { IS_HOST = v; try { localStorage.setItem(HOSTKEY, v ? "1" : "0"); } catch (e) {} }
 // Game mode is the default: one run, no going back. Practice mode is a
 // per-device switch on the board screen, for trying rounds out beforehand.
 let PRACTICE = false;
 function loadPractice() { try { PRACTICE = localStorage.getItem(PRACKEY) === "1"; } catch (e) {} }
 function setPractice(v) { PRACTICE = v; try { localStorage.setItem(PRACKEY, v ? "1" : "0"); } catch (e) {} }
-let S = { name: "", results: {}, at: 1, view: "home", q: null };
+let S = { name: "", results: {}, at: 1, view: "home", q: null, photo: null, solo: false };
 let BOARD = [];
 const app = document.getElementById("app");
 let TO = [], IV = [];
@@ -390,8 +441,8 @@ function stopAll() {
   if (S.q && S.q.raf) { cancelAnimationFrame(S.q.raf); S.q.raf = 0; S.q.over = true; }
 }
 
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: S.name, results: S.results, at: S.at })); } catch (e) {} }
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S.name = o.name || ""; S.results = o.results || {}; S.at = o.at || 1; } } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: S.name, results: S.results, at: S.at, photo: S.photo, solo: S.solo })); } catch (e) {} }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S.name = o.name || ""; S.results = o.results || {}; S.at = o.at || 1; S.photo = o.photo || null; S.solo = !!o.solo; } } catch (e) {} }
 function saveBoard() { try { localStorage.setItem(BOARDKEY, JSON.stringify(BOARD)); } catch (e) {} }
 function loadBoard() {
   try {
@@ -412,6 +463,8 @@ function finishRound(n, pts, extra) {
   S.results[n] = Object.assign({ pts: Math.max(0, Math.min(100, Math.round(pts))), ms: took }, extra || {});
   S.at = n + 1;
   save();
+  fbPush({ ["r" + n]: { pts: S.results[n].pts, ms: took }, ready: false });
+  if (hosted()) S.view = "waiting";
   go("between");
 }
 
@@ -420,24 +473,75 @@ function mast(sub) {
   return `<div class="mast"><h1>Thanksgiving<br>Ultimate Champion</h1>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
 }
 
+
+function waitScreen(title, note) {
+  app.innerHTML = `
+    ${mast()}
+    <div class="card done">
+      <div class="tag">${esc(title)}</div>
+      <h2>Round ${G.round}: ${esc((ROUNDS.find(r => r.n === G.round) || {}).name || "")}</h2>
+      <p class="muted">${esc(note)}</p>
+      <div class="pulse"></div>
+      ${BOARDLIVE.length ? `<p class="muted" style="font-size:.86rem">${BOARDLIVE.filter(p => p.ready).length} of ${BOARDLIVE.length} ready</p>` : ""}
+    </div>`;
+}
+
+function signInScreen() {
+  app.innerHTML = `
+    ${mast()}
+    <div class="card">
+      <h2>Sign in to play</h2>
+      <p class="muted">One tap with Google. It puts you on the leaderboard and keeps your scores as you go.</p>
+      <button class="btn" id="gsi">Sign in with Google</button>
+      ${FB.signInErr ? `<p class="muted" style="font-size:.85rem">That didn't work: ${esc(FB.signInErr)}. Try again, or play on this phone.</p>` : ""}
+      <button class="btn ghost" id="solo">Play on this phone only</button>
+    </div>`;
+  document.getElementById("gsi").onclick = async () => {
+    const b = document.getElementById("gsi");
+    b.disabled = true; b.textContent = "Opening Google…";
+    if (await fbSignIn()) { startWatching(); if (S.name) fbPush({ name: S.name, photo: S.photo || null }); }
+    render();
+  };
+  document.getElementById("solo").onclick = () => { S.solo = true; save(); render(); };
+}
+
 function nameScreen() {
   app.innerHTML = `
     ${mast()}
     <div class="card">
       <h2>Who are you?</h2>
-      <p class="muted">First name is plenty. It stays on this phone — nothing is sent anywhere.</p>
-      <input id="nm" value="${esc(S.name)}" maxlength="16" placeholder="Your name" autocomplete="given-name" enterkeyhint="go">
+      <p class="muted">First name is plenty${FB.uid ? "" : ". It stays on this phone"}.</p>
+      <input id="nm" value="${esc(S.name || NAMEDRAFT || FB.who.split(" ")[0] || "")}" maxlength="16" placeholder="Your name" autocomplete="given-name" enterkeyhint="go">
+      <label class="selfiebox">
+        <input type="file" accept="image/*" capture="user" id="pic" hidden>
+        ${S.photo ? `<img src="${S.photo}" alt="Your selfie" class="selfie">` : `<span class="selfie empty">\u{1F4F7}</span>`}
+        <span>${S.photo ? "Retake selfie" : "Take a selfie for the board"}</span>
+      </label>
       <button class="btn" id="ok">Start</button>
     </div>
-    <p class="muted" style="font-size:.85rem">Ten rounds. You won't be told how you're doing until the very end, so there's nothing to compare and no point looking over anyone's shoulder.</p>`;
+    <p class="muted" style="font-size:.85rem">Ten rounds. You won't be told how you're doing until the very end.</p>`;
   const i = document.getElementById("nm");
   i.focus();
-  const ok = () => { const v = i.value.trim().slice(0, 16); if (!v) return; S.name = v; save(); go("home"); };
+  document.getElementById("pic").onchange = async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    NAMEDRAFT = i.value;                     // redrawing would otherwise lose what they typed
+    const d = await shrink(f, 128);
+    if (d) { S.photo = d; save(); fbPush({ photo: d }); render(); }
+  };
+  const ok = () => {
+    const v = i.value.trim().slice(0, 16);
+    if (!v) return;
+    S.name = v; NAMEDRAFT = ""; save();
+    fbPush({ name: v, photo: S.photo || null });
+    go("home");
+  };
   document.getElementById("ok").onclick = ok;
   i.onkeydown = e => { if (e.key === "Enter") ok(); };
 }
 
 function homeScreen() {
+  if (FB.on && !FB.uid && !S.solo) return signInScreen();
   if (!S.name) return nameScreen();
   const r = ROUNDS.find(x => x.n === S.at);
   if (!r) return finalScreen();
@@ -454,9 +558,13 @@ function readyScreen(r) {
       <div class="rules">${r.rules.map((x, i) => `<div><span class="b">${i + 1}</span><span>${esc(x)}</span></div>`).join("")}</div>
       ${r.together ? `<div class="together"><b>Everyone starts together.</b> Wait on this screen until someone counts you in, then tap at the same time. You'll get three seconds before the first question.</div>` : ""}
       <button class="btn" id="go">I'm ready</button>
+      ${FB.on ? `<div class="synced">${BOARDLIVE.filter(p => p.ready).length} of ${BOARDLIVE.length} ready &middot; your tick is on the board</div>` : `<div class="synced off">Not connected &mdash; this phone only</div>`}
     </div>
     <div class="row end"><button class="btn ghost" id="board">TV board</button>${PRACTICE ? `<button class="btn ghost" id="reset">Start over</button>` : ""}</div>`;
-  document.getElementById("go").onclick = () => countIn(() => startRound(r));
+  document.getElementById("go").onclick = () => {
+    if (hosted()) { fbPush({ name: S.name, ready: true }); render(); }     // the host starts it, not you
+    else { fbPush({ name: S.name, ready: true }); countIn(() => startRound(r)); }
+  };
   document.getElementById("board").onclick = () => { location.hash = "board"; };
   const rs = document.getElementById("reset");
   if (rs) rs.onclick = () => { S.results = {}; S.at = 1; save(); render(); };
@@ -1874,6 +1982,7 @@ function murView() {
 }
 
 /* =================================================  host / TV  ======= */
+let CLAIMBAD = false;
 let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false, MODE = "ready";
 // Medals, not scores: gold 10, silver 5, bronze 3, awarded each round.
 const MEDAL = { 1: 10, 2: 5, 3: 3 };
@@ -1882,13 +1991,25 @@ const ptot = p => Object.values(p.s || {}).reduce((a, m) => a + (MEDAL[m] || 0),
 const played = n => BOARD.some(p => p.s && p.s[n] != null);
 
 function boardView() {
-  const rows = BOARD.slice().sort((a, b) => ptot(b) - ptot(a));
+  const live = FB.on && BOARDLIVE.length;
+  let rows;
+  if (live) {
+    const t = medalTable(BOARDLIVE, G.revealed);
+    rows = Object.keys(t).map(id => Object.assign({ id }, t[id], { photo: (BOARDLIVE.find(p => p.id === id) || {}).photo }))
+      .sort((a, b) => b.total - a.total || a.nm.localeCompare(b.nm));
+  } else {
+    rows = BOARD.slice().map(p => ({ nm: p.nm, medals: p.s || {}, total: ptot(p), ready: p.ready, local: p }))
+      .sort((a, b) => b.total - a.total);
+  }
   const lead = rows[0], second = rows[1];
   const marks = ["\u{1F947}", "\u{1F948}", "\u{1F949}"];
   app.innerHTML = `
     <div class="board">
       ${mast("Standings")}
       <p class="hosts">Hosted by <b>Lucas</b> and <b>Mary</b></p>
+      <div class="synced ${live ? "" : "off"}">${live
+        ? `Live &middot; ${rows.length} playing &middot; ${rows.filter(r => r.ready).length} ready for round ${ENTRY}`
+        : FB.on ? `Connected, nobody has registered yet` : `Not connected &mdash; this phone only`}</div>
       ${rows.length ? `
       <div class="tablewrap">
         <table class="grid">
@@ -1897,63 +2018,98 @@ function boardView() {
             ${ROUNDS.map(r => `<th class="${r.n === ENTRY ? "open" : played(r.n) ? "played" : ""}" title="${esc(r.name)}">${r.n}</th>`).join("")}
             <th class="tot">Total</th></tr></thead>
           <tbody>${rows.map((p, i) => `
-            <tr${i === 0 && ptot(p) > 0 ? ' class="lead"' : ""}>
-              <td class="pos">${ptot(p) > 0 ? (marks[i] || i + 1) : ""}</td>
-              <td class="who">${esc(p.nm)}</td>
+            <tr${i === 0 && p.total > 0 ? ' class="lead"' : ""}>
+              <td class="pos">${p.total > 0 ? (marks[i] || i + 1) : ""}</td>
+              <td class="who">${p.photo ? `<img class="av" src="${p.photo}" alt="">` : `<span class="av blank">${esc((p.nm || "?")[0])}</span>`}${esc(p.nm)}</td>
               ${ROUNDS.map(r => {
-                const m = p.s && p.s[r.n];
+                const m = p.medals && p.medals[r.n];
                 const open = r.n === ENTRY;
-                if (open && MODE === "medals")
-                  return `<td class="opencol"><button class="rtick medal${m ? " won" : ""}" data-med="${BOARD.indexOf(p)}" aria-label="${esc(p.nm)} medal">${m ? MEDAL_ICON[m] : ""}</button></td>`;
-                if (open && !m)
-                  return `<td class="opencol"><button class="rtick${p.ready ? " on" : ""}" data-rdy="${BOARD.indexOf(p)}" aria-pressed="${!!p.ready}" aria-label="${esc(p.nm)} ready">${p.ready ? "✓" : ""}</button></td>`;
-                if (m) return `<td class="${open ? "opencol" : ""}"><span class="med">${MEDAL_ICON[m]}</span></td>`;
+                if (m) return `<td class="${open ? "opencol" : ""}"><span class="med">${marks[m - 1]}</span></td>`;
+                // played, but the host hasn't revealed that round yet
+                if (live && G.revealed.indexOf(r.n) < 0 && BOARDLIVE.some(x => x["r" + r.n]))
+                  return `<td class="${open ? "opencol" : ""}"><span class="locked">&#9679;</span></td>`;
+                if (open && live) return `<td class="opencol"><span class="rtick${p.ready ? " on" : ""}">${p.ready ? "✓" : ""}</span></td>`;
+                if (open && !live && MODE === "medals")
+                  return `<td class="opencol"><button class="rtick medal" data-med="${BOARD.indexOf(p.local)}" aria-label="${esc(p.nm)} medal"></button></td>`;
+                if (open && !live) return `<td class="opencol"><button class="rtick${p.ready ? " on" : ""}" data-rdy="${BOARD.indexOf(p.local)}" aria-label="${esc(p.nm)} ready">${p.ready ? "✓" : ""}</button></td>`;
                 return `<td class="${open ? "opencol" : ""}"><span class="dash">&middot;</span></td>`;
               }).join("")}
-              <td class="tot">${ptot(p)}</td>
+              <td class="tot">${p.total}</td>
             </tr>`).join("")}</tbody>
         </table>
       </div>
+      ${lead && second && lead.total > 0 ? `<p class="lede">${lead.total === second.total
+        ? `<b>${esc(lead.nm)}</b> and <b>${esc(second.nm)}</b> are level on ${lead.total}.`
+        : `<b>${esc(lead.nm)}</b> leads on ${lead.total}, ${lead.total - second.total} clear of ${esc(second.nm)}.`}</p>` : ""}
+      ` : `<p class="muted">Nobody has registered yet. Send everyone the link.</p>`}
+
       <div class="row" style="margin-top:6px">
         <span class="tag">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}</span>
-        <button class="btn ghost${MODE === "ready" ? " sel" : ""}" data-mode="ready">Ready check</button>
-        <button class="btn ghost${MODE === "medals" ? " sel" : ""}" data-mode="medals">Medals</button>
+        ${IS_HOST ? `<button class="btn ghost" id="prev">&larr;</button><button class="btn ghost" id="next">&rarr;</button>` : ""}
       </div>
-      <div class="row">
-        ${MODE === "ready" ? `<span class="tag">${BOARD.filter(p => p.ready).length} of ${BOARD.length} ready</span>
-          ${BOARD.length && BOARD.every(p => p.ready) ? `<button class="btn gold" id="countin" style="width:auto">Count everyone in</button>` : ""}
-          ${BOARD.some(p => p.ready) ? `<button class="btn ghost" id="clearready">Clear ticks</button>` : ""}`
-        : `<span class="tag">Tap first, second, then third &mdash; 10, 5 and 3</span>
-          ${BOARD.some(p => p.s && p.s[ENTRY]) ? `<button class="btn ghost" id="clearmed">Clear round</button>` : ""}`}
-      </div>
-      ${lead && second && ptot(lead) > 0 ? `<p class="lede">${ptot(lead) === ptot(second)
-        ? `<b>${esc(lead.nm)}</b> and <b>${esc(second.nm)}</b> are level on ${ptot(lead)}.`
-        : `<b>${esc(lead.nm)}</b> leads on ${ptot(lead)}, ${ptot(lead) - ptot(second)} clear of ${esc(second.nm)}.`}</p>` : ""}
-      ` : `<p class="muted">Add everyone who's playing, then put their scores in as each round finishes.</p>`}
+      ${IS_HOST ? "" : `<div class="claim">
+        <input id="hcode" placeholder="Host code" autocomplete="off" maxlength="20">
+        <button class="btn ghost" id="hclaim">Claim host</button>
+        ${CLAIMBAD ? `<span class="muted" style="font-size:.85rem">Not that one.</span>` : ""}
+      </div>`}
+      ${IS_HOST && SHOWANS ? `<div class="anspanel"><div class="anshd">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")} &mdash; the answers</div>${answersFor(ENTRY)}</div>` : ""}
+      ${IS_HOST && FB.on ? `<div class="hostbar">
+        <div class="phase">Round ${ENTRY} is <b>${G.phase === "running" ? "running" : G.phase === "open" ? "open — waiting on ready" : "not open yet"}</b></div>
+        <div class="row">
+          <button class="btn${G.phase === "waiting" ? "" : " ghost"}" id="hRelease" style="flex:1">Release round ${ENTRY}</button>
+          <button class="btn gold" id="hStart" style="flex:1"${G.phase === "open" ? "" : " disabled"}>Start round ${ENTRY}</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="hAns">${SHOWANS ? "Hide answers" : "Show answers"}</button>
+          <button class="btn${G.revealed.indexOf(ENTRY) < 0 ? " alt" : " ghost"}" id="hReveal" style="flex:1">${G.revealed.indexOf(ENTRY) < 0 ? "Reveal scores, round " + ENTRY : "Scores revealed"}</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="hNext">Next round &rarr;</button>
+          <button class="btn ghost" id="hHold">Hold</button>
+        </div>
+        <p class="muted" style="font-size:.82rem;margin:0">Release it, they tap ready, then you start it and every phone begins together.</p>
+      </div>` : ""}
 
+      ${live ? `<p class="muted" style="font-size:.84rem">Medals work themselves out: best score each round takes gold, and the clock splits anyone level. Nothing to type.</p>` : `
       <details id="dp" ${OPEN_P ? "open" : ""}>
         <summary>Players</summary>
         <div class="addrow" style="margin-top:12px">
           <input id="bn" placeholder="Name" maxlength="16" autocomplete="off" enterkeyhint="done">
           <button class="btn" id="badd" style="grid-column:span 2">Add player</button>
         </div>
-        ${rows.length ? `<div class="chips">${BOARD.map(p => `<span class="chip">${esc(p.nm)}<button data-rm="${esc(p.nm)}" aria-label="Remove ${esc(p.nm)}">&#10005;</button></span>`).join("")}</div>` : ""}
+        ${BOARD.length ? `<div class="chips">${BOARD.map(p => `<span class="chip">${esc(p.nm)}<button data-rm="${esc(p.nm)}" aria-label="Remove ${esc(p.nm)}">&#10005;</button></span>`).join("")}</div>` : ""}
       </details>
-
-      ${BOARD.length ? `
-      <details id="ds" ${OPEN_S ? "open" : ""}>
-        <summary>Which round is open</summary>
-        <div class="rsel">${ROUNDS.map(r => `<button class="${r.n === ENTRY ? "on" : ""}${played(r.n) ? " full" : ""}" data-r="${r.n}">${r.n}</button>`).join("")}</div>
-        <p class="muted" style="font-size:.86rem;margin:8px 0 0">Round ${ENTRY}: ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}. Ready ticks show in this column.</p>
-      </details>` : ""}
+      ${BOARD.length ? `<div class="row"><button class="btn ghost${MODE === "ready" ? " sel" : ""}" data-mode="ready">Ready check</button>
+        <button class="btn ghost${MODE === "medals" ? " sel" : ""}" data-mode="medals">Medals</button>
+        <button class="btn ghost" id="hAns">${SHOWANS ? "Hide answers" : "Show answers"}</button></div>` : ""}`}
 
       <div class="row end" style="margin-top:14px">
         <label class="modesw"><input type="checkbox" id="prac"${PRACTICE ? " checked" : ""}> Practice mode on this phone</label>
+        ${IS_HOST ? `<button class="btn ghost" id="unhost">Stop being host</button>` : ""}
         <button class="btn ghost" id="back">Back to the game</button>
       </div>
-      <p class="muted" style="font-size:.82rem;margin-top:8px">Practice mode lets this phone replay rounds. Leave it off on the night: one run each, no second goes.</p>
     </div>`;
 
+  const nav = id => document.getElementById(id);
+  if (nav("prev")) nav("prev").onclick = () => { ENTRY = Math.max(1, ENTRY - 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
+  if (nav("next")) nav("next").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
+  if (nav("hclaim")) nav("hclaim").onclick = () => {
+    const v = (document.getElementById("hcode").value || "").trim().toLowerCase();
+    if (v === HOST_CODE) { setHost(true); CLAIMBAD = false; } else CLAIMBAD = true;
+    render();
+  };
+  if (nav("hcode")) nav("hcode").onkeydown = e => { if (e.key === "Enter") nav("hclaim").click(); };
+  const hb = id => document.getElementById(id);
+  if (hb("hRelease")) hb("hRelease").onclick = () => fbSetGame({ round: ENTRY, phase: "open" });
+  if (hb("hStart")) hb("hStart").onclick = () => fbSetGame({ round: ENTRY, phase: "running", startAt: Date.now() });
+  if (hb("hNext")) hb("hNext").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetGame({ round: ENTRY, phase: "open" }); render(); };
+  if (hb("hHold")) hb("hHold").onclick = () => fbSetGame({ phase: "waiting" });
+  if (hb("hAns")) hb("hAns").onclick = () => { SHOWANS = !SHOWANS; render(); };
+  if (hb("hReveal")) hb("hReveal").onclick = () => {
+    const r = G.revealed.slice();
+    if (r.indexOf(ENTRY) < 0) r.push(ENTRY); else r.splice(r.indexOf(ENTRY), 1);
+    fbSetGame({ revealed: r });
+  };
   const dp = document.getElementById("dp"), ds = document.getElementById("ds");
   if (dp) dp.ontoggle = () => { OPEN_P = dp.open; };
   if (ds) ds.ontoggle = () => { OPEN_S = ds.open; };
@@ -1962,8 +2118,8 @@ function boardView() {
     if (!nm || BOARD.some(p => p.nm.toLowerCase() === nm.toLowerCase())) return;
     BOARD.push({ nm, s: {}, ready: false }); saveBoard(); FOCUS_P = true; render();
   };
-  document.getElementById("badd").onclick = addP;
-  document.getElementById("bn").onkeydown = e => { if (e.key === "Enter") addP(); };
+  const bad = document.getElementById("badd"); if (bad) bad.onclick = addP;
+  const bn0 = document.getElementById("bn"); if (bn0) bn0.onkeydown = e => { if (e.key === "Enter") addP(); };
   if (FOCUS_P) { FOCUS_P = false; const f = document.getElementById("bn"); if (f) f.focus(); }
   app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { BOARD = BOARD.filter(p => p.nm !== b.dataset.rm); saveBoard(); render(); });
   app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { ENTRY = +b.dataset.r; render(); });
@@ -1992,11 +2148,180 @@ function boardView() {
     BOARD.forEach(p => p.ready = false); saveBoard();
     countIn(() => render());
   };
-  document.getElementById("prac").onchange = e => { setPractice(e.target.checked); render(); };
+  const uh = document.getElementById("unhost"); if (uh) uh.onclick = () => { setHost(false); render(); };
+  const pr = document.getElementById("prac"); if (pr) pr.onchange = e => { setPractice(e.target.checked); render(); };
   document.getElementById("back").onclick = () => { location.hash = ""; go("home"); };
 }
 
+
+/* ===================================================  live sync  =====
+   Everything the game shares lives in two collections, both prefixed
+   tuc_ so they cannot collide with anything else in the project.
+     tuc_players/<id>   one doc per player: name, ready, r1..r10
+     tuc_game/state     which round the host has open
+   The page works with no network at all: if Firebase is missing or
+   refuses, it falls back to this phone only and says so.          */
+const FB = {
+  cfg: {
+    apiKey: "AIzaSyAAN_Hj4aZ4uvnPWrKIpxwYByrvpaHlSnk",
+    authDomain: "farmtrack-ng.firebaseapp.com",
+    projectId: "farmtrack-ng",
+    storageBucket: "farmtrack-ng.firebasestorage.app",
+    messagingSenderId: "788091836904",
+    appId: "1:788091836904:web:6d88ad2326b39d53a16c5d",
+  },
+  on: false, db: null, uid: null, who: "", err: "", signInErr: "", watching: false, anonOff: false,
+};
+const IDKEY = "tuc.id";
+function myId() {
+  try {
+    let v = localStorage.getItem(IDKEY);
+    if (!v) { v = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem(IDKEY, v); }
+    return v;
+  } catch (e) { return "p" + Math.random().toString(36).slice(2, 10); }
+}
+let BOARDLIVE = [];
+let NAMEDRAFT = "";
+// The host owns the flow. Every phone follows this doc.
+//   phase "waiting" nothing open yet
+//   phase "open"    round released, players tap ready
+//   phase "running" host has started it, phones begin
+let G = { round: 1, phase: "waiting", startAt: 0, revealed: [] };
+let SHOWANS = false;
+async function fbInit() {
+  if (typeof firebase === "undefined") { FB.err = "offline"; return false; }
+  try {
+    firebase.initializeApp(FB.cfg);
+    FB.db = firebase.firestore();
+    FB.on = true;
+    await new Promise(res => {
+      let done = false;
+      firebase.auth().onAuthStateChanged(u => {
+        FB.uid = u ? u.uid : null;
+        FB.who = u ? (u.displayName || u.email || "") : "";
+        if (!done) { done = true; res(); } else { startWatching(); render(); }
+      });
+      setTimeout(() => { if (!done) { done = true; res(); } }, 5000);
+    });
+    // Nobody wants a sign-in screen at a dinner table. If the project allows
+    // anonymous sign-in, everyone gets an identity without noticing; the rules
+    // still see a real signed-in user. Google stays as the fallback.
+    if (!FB.uid) {
+      try {
+        const cred = await firebase.auth().signInAnonymously();
+        FB.uid = cred.user.uid; FB.who = "";
+      } catch (e) { FB.anonOff = true; }
+    }
+    return true;
+  } catch (e) { FB.err = (e && e.code) || "failed"; return false; }
+}
+async function fbSignIn() {
+  try {
+    const cred = await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    FB.uid = cred.user.uid;
+    FB.who = cred.user.displayName || cred.user.email || "";
+    return true;
+  } catch (e) {
+    // a blocked popup is the usual culprit on a phone, so fall back to redirect
+    if (e && /popup/.test(e.code || "")) { try { await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()); return true; } catch (e2) {} }
+    FB.signInErr = (e && e.code) || "sign-in failed";
+    return false;
+  }
+}
+// shrink a camera photo to a small square thumbnail, so it sits in the row itself
+function shrink(file, px) {
+  return new Promise(res => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = c.height = px;
+      const g = c.getContext("2d");
+      const side = Math.min(img.width, img.height);
+      g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, px, px);
+      URL.revokeObjectURL(url);
+      try { res(c.toDataURL("image/jpeg", 0.68)); } catch (e) { res(null); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+const pdoc = () => FB.db.collection("tuc_players").doc(FB.uid || myId());
+async function fbPush(patch) {
+  if (!FB.on || !FB.uid) return;
+  try { await pdoc().set(Object.assign({ at: Date.now() }, patch), { merge: true }); }
+  catch (e) { FB.err = (e && e.code) || "write failed"; }
+}
+function fbWatchPlayers(cb) {
+  if (!FB.on) return () => {};
+  return FB.db.collection("tuc_players").onSnapshot(
+    s => cb(s.docs.map(d => Object.assign({ id: d.id }, d.data()))),
+    e => { FB.err = (e && e.code) || "read failed"; cb(null); });
+}
+function fbWatchGame(cb) {
+  if (!FB.on) return () => {};
+  return FB.db.collection("tuc_game").doc("state").onSnapshot(
+    d => cb(d.exists ? d.data() : null), () => cb(null));
+}
+async function fbSetGame(patch) {
+  if (!FB.on) return;
+  try { await FB.db.collection("tuc_game").doc("state").set(Object.assign({ at: Date.now() }, patch), { merge: true }); }
+  catch (e) { FB.err = (e && e.code) || "host write failed"; render(); }
+}
+
+/* Medals work themselves out: per round, rank by score then by time, and
+   award 10, 5 and 3. Nobody types anything. */
+function medalTable(players, revealed) {
+  const out = {};
+  players.forEach(p => out[p.id] = { nm: p.name || "?", ready: !!p.ready, rounds: {}, medals: {}, total: 0 });
+  for (const r of ROUNDS) {
+    if (revealed && revealed.indexOf(r.n) < 0) continue;
+    const runners = players
+      .map(p => ({ id: p.id, res: p["r" + r.n] }))
+      .filter(x => x.res && typeof x.res.pts === "number")
+      .sort((a, b) => b.res.pts - a.res.pts || (a.res.ms || 0) - (b.res.ms || 0));
+    runners.forEach((x, i) => {
+      out[x.id].rounds[r.n] = x.res;
+      if (i < 3) { out[x.id].medals[r.n] = i + 1; out[x.id].total += MEDAL[i + 1]; }
+    });
+  }
+  return out;
+}
+
+
+/* Answers the host reads out. Some rounds deal a different puzzle to every
+   player, so there is nothing universal to show; those say so. */
+function answersFor(n) {
+  const id = (ROUNDS.find(r => r.n === n) || {}).id;
+  if (id === "trivia") return `<ol class="ans">${TRIVIA.map(q => `<li>${esc(q.q)}<b>${esc(q.a)}</b></li>`).join("")}</ol>`;
+  if (id === "riddles") return `<ol class="ans">
+    <li>In turkey not chicken, gravy not sauce, harvest not autumn<b>The letter R</b></li>
+    <li>Ten candles, a breeze blows out three<b>Three &mdash; the rest burned away</b></li>
+    <li>Eight equal pieces, three straight cuts<b>Two cuts in a cross, then one sideways through the middle</b></li>
+  </ol>`;
+  if (id === "scramble") return `<ol class="ans">${WORDS.map(w => `<li>${esc(w.c)}<b>${esc(w.w)}</b></li>`).join("")}</ol>`;
+  if (id === "emoji") return `<ol class="ans">${EMOJI.map(e => `<li><span style="font-size:1.4rem">${e.e}</span><b>${esc(e.a)}</b></li>`).join("")}</ol>`;
+  if (id === "findword") return `<p class="ansnote">The eight words were:</p><div class="fwlist">${FW_WORDS.map(w => `<span class="fww">${w}</span>`).join("")}</div>`;
+  if (id === "spot") return `<p class="ansnote">Everyone got six of these twelve, so no two people were hunting the same set:</p>
+    <ol class="ans">
+      <li>The pie filling<b>a shade darker</b></li><li>The right candle<b>blown out</b></li>
+      <li>The cranberries<b>duller red</b></li><li>The bread roll<b>shifted right</b></li>
+      <li>The corn<b>paler</b></li><li>The napkin<b>darker blue</b></li>
+      <li>The right wine glass<b>less in it</b></li><li>The salt<b>gone</b></li>
+      <li>The turkey<b>slightly bigger</b></li><li>The leaf<b>gone</b></li>
+      <li>The left candle<b>shorter</b></li><li>The tablecloth<b>a shade darker</b></li>
+      <li>The middle guest's hat<b>gone</b></li><li>The left guest's hat<b>a different black</b></li>
+      <li>The turkey<b>down to one drumstick</b></li><li>The child<b>wearing one shoe</b></li>
+    </ol>`;
+  const why = { memory: "Memory has no answers &mdash; it is just how far you got.",
+    catch: "Pie Catch has no answers &mdash; it is what landed on your plate.",
+    hunt: "Turkey Hunt hid the birds somewhere different for every player.",
+    murdoku: "Everyone got a different case, with its own suspects, positions and thief." };
+  return `<p class="ansnote">${why[id] || "Nothing to read out for this one."}</p>`;
+}
+
 /* ======================================================  render  ===== */
+const hosted = () => FB.on && FB.uid && !S.solo;
+const didRound = n => S.results[n] != null;
+
 function render() {
   const onBoard = (location.hash || "").replace("#", "") === "board";
   app.classList.toggle("boardmode", onBoard);
@@ -2015,16 +2340,50 @@ function render() {
   if (v === "murdoku" && S.q) return murView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
+  if (FB.on && !FB.uid && !S.solo) return signInScreen();
   if (!S.name) return nameScreen();
+  if (hosted()) {
+    const r = ROUNDS.find(x => x.n === G.round);
+    if (didRound(G.round)) return waitScreen("Round " + G.round + " done", "Sit tight. " + (ROUNDS.find(x => x.n === G.round + 1) ? "The host will release round " + (G.round + 1) + " shortly." : "That's the last one."));
+    if (G.phase === "open" && r && r.built) return readyScreen(r);
+    if (G.phase === "running" && r && r.built) return waitScreen("Starting", "Here we go.");
+    return waitScreen("Waiting for the host", G.phase === "open" ? "This round isn't built yet." : "The host hasn't opened this round yet.");
+  }
   if (S.at > TOTAL_ROUNDS) return finalScreen();
   return homeScreen();
 }
 
-function boot() {
-  load(); loadBoard(); loadPractice();
+async function boot() {
+  load(); loadBoard(); loadPractice(); loadHost();
   window.addEventListener("hashchange", () => { stopAll(); render(); });
-  window.claude?.hot?.snapshot?.(() => ({}));
   render();
+  if (await fbInit()) { startWatching(); render(); }
 }
-window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot();
+
+// Listening before sign-in just collects permission errors, so wait.
+function startWatching() {
+  if (!FB.on || !FB.uid || FB.watching) return;
+  FB.watching = true;
+  fbWatchPlayers(list => { if (list) { BOARDLIVE = list; render(); } });
+  {
+    const onGame = g => {
+      if (!g) return;
+      const was = G.round + "/" + G.phase;
+      G = { round: g.round || 1, phase: g.phase || "waiting", startAt: g.startAt || 0, revealed: g.revealed || [] };
+      ENTRY = G.round;
+      if (was !== G.round + "/" + G.phase) {
+        // a new round opening clears my own tick; only I may write my row
+        if (G.phase === "open" && !didRound(G.round)) fbPush({ ready: false });
+        // the host has started it: count in and go, unless I am already playing
+        if (G.phase === "running" && !didRound(G.round) && S.view !== "running") {
+          const r = ROUNDS.find(x => x.n === G.round);
+          if (r && r.built) { S.at = G.round; S.view = "running"; countIn(() => startRound(r)); return; }
+        }
+      }
+      render();
+    };
+    fbWatchGame(onGame);
+  }
+}
+boot();
 </script>
