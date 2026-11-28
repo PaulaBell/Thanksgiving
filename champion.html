@@ -282,6 +282,10 @@ table.grid td.opencol { background: color-mix(in srgb, var(--cran) 12%, transpar
 .rtick { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--bg); box-shadow: inset 0 0 0 2px var(--line);
   color: var(--onAccent); font-size: .85rem; line-height: 1; display: grid; place-items: center; padding: 0; }
 .rtick.on { background: var(--green); box-shadow: none; }
+.rtick.medal { background: transparent; box-shadow: inset 0 0 0 2px var(--gold); font-size: 1rem; }
+.rtick.medal.won { box-shadow: none; }
+.med { font-size: 1.15rem; }
+.btn.ghost.sel { background: var(--cran); color: var(--onAccent); box-shadow: none; }
 @media (min-width: 820px) { .boardmode .rtick { width: 32px; height: 32px; font-size: 1.05rem; } }
 .modesw { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-size: .88rem; font-weight: 600; color: var(--muted); cursor: pointer; }
 .modesw input { width: 18px; height: 18px; accent-color: var(--cran); }
@@ -1543,44 +1547,47 @@ const SPOT_DIFFS = [
   { id: "candle",  x: 43,  y: 126, r: 18 },
   { id: "cloth",   x: 160, y: 172, r: 40 },
 ];
-const SPOT_SECS = 90, SPOT_N = 6;
+const SPOT_SECS = 70, SPOT_N = 6;
 
+// Differences are deliberately small. Swapping whole objects in and out made
+// the round a gift; these are shades, levels and a few millimetres.
 function spotScene(mods, found, tag) {
   const on = k => mods.includes(k);
-  const glass = (cx, cy) => `<path d="M${cx - 7} ${cy - 18} L${cx + 7} ${cy - 18} L${cx + 4} ${cy - 2} L${cx - 4} ${cy - 2} Z" fill="#CBD8DE" opacity=".9"/>
+  const glass = (cx, cy, full) => `<path d="M${cx - 7} ${cy - 18} L${cx + 7} ${cy - 18} L${cx + 4} ${cy - 2} L${cx - 4} ${cy - 2} Z" fill="#CBD8DE" opacity=".9"/>
     <rect x="${cx - 1}" y="${cy - 3}" width="2" height="8" fill="#CBD8DE"/><ellipse cx="${cx}" cy="${cy + 5}" rx="6" ry="2" fill="#CBD8DE"/>
-    <path d="M${cx - 6} ${cy - 13} L${cx + 6} ${cy - 13} L${cx + 4.3} ${cy - 4} L${cx - 4.3} ${cy - 4} Z" fill="#8C2F43"/>`;
-  const candle = (x, lit, tall) => `<rect x="${x}" y="${tall ? 108 : 120}" width="6" height="${tall ? 36 : 24}" rx="2" fill="#F0E6CE"/>
-    ${lit ? `<ellipse cx="${x + 3}" cy="${tall ? 102 : 114}" rx="3.4" ry="6" fill="#F2A52C"/><ellipse cx="${x + 3}" cy="${tall ? 103 : 115}" rx="1.5" ry="3" fill="#FFE9A8"/>` : ""}`;
+    <path d="M${cx - (full ? 6 : 5.2)} ${cy - (full ? 13 : 9)} L${cx + (full ? 6 : 5.2)} ${cy - (full ? 13 : 9)} L${cx + 4.3} ${cy - 4} L${cx - 4.3} ${cy - 4} Z" fill="#8C2F43"/>`;
+  const candle = (x, lit, h) => `<rect x="${x}" y="${144 - h}" width="6" height="${h}" rx="2" fill="#F0E6CE"/>
+    ${lit ? `<ellipse cx="${x + 3}" cy="${138 - h}" rx="3.4" ry="6" fill="#F2A52C"/><ellipse cx="${x + 3}" cy="${139 - h}" rx="1.5" ry="3" fill="#FFE9A8"/>` : ""}`;
   const rings = found.map(id => { const d = SPOT_DIFFS.find(x => x.id === id);
     return `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="none" stroke="#2E9E64" stroke-width="3"/>`; }).join("");
   // cropped to the table: empty sky just pushes the two pictures apart
   return `<svg viewBox="0 86 320 108" class="scene" data-scene="${tag}" aria-label="A Thanksgiving table">
-    <rect x="0" y="86" width="320" height="108" fill="${on("cloth") ? "#8EA9B8" : "#B8CBA8"}"/>
+    <rect x="0" y="86" width="320" height="108" fill="#B8CBA8"/>
     <rect x="8" y="150" width="304" height="13" rx="4" fill="#8A5A33"/>
-    <rect x="8" y="163" width="304" height="26" fill="${on("cloth") ? "#E9E3D2" : "#F2EEE1"}"/>
+    <rect x="8" y="163" width="304" height="26" fill="${on("cloth") ? "#EAE3CE" : "#F2EEE1"}"/>
     <path d="M8 189 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 20 0"
-      fill="none" stroke="${on("cloth") ? "#E9E3D2" : "#F2EEE1"}" stroke-width="9"/>
-    ${candle(40, true, !on("candle"))}
-    ${candle(272, !on("flame"), true)}
+      fill="none" stroke="${on("cloth") ? "#EAE3CE" : "#F2EEE1"}" stroke-width="9"/>
+    ${candle(40, true, on("candle") ? 31 : 36)}
+    ${candle(272, !on("flame"), 36)}
     ${on("leaf") ? "" : `<path d="M22 148 q10 -9 18 -2 q-9 9 -18 2z" fill="#B4762A"/>`}
-    ${on("pie") ? "" : `<path d="M44 142 a26 13 0 0 1 52 0z" fill="#D79A3F"/><ellipse cx="70" cy="142" rx="26" ry="5" fill="#B9772B"/>`}
-    ${on("bread") ? "" : `<ellipse cx="104" cy="141" rx="14" ry="9" fill="#D7A463"/><path d="M94 139 q10 -5 20 0" stroke="#B9843F" stroke-width="1.6" fill="none"/>`}
-    ${glass(108, 126)}
-    <ellipse cx="160" cy="150" rx="${on("turkey") ? 46 : 40}" ry="9" fill="#EFEADB"/>
-    <ellipse cx="160" cy="${on("turkey") ? 130 : 133}" rx="${on("turkey") ? 38 : 32}" ry="${on("turkey") ? 19 : 16}" fill="#B9772B"/>
-    <ellipse cx="160" cy="${on("turkey") ? 125 : 129}" rx="${on("turkey") ? 24 : 20}" ry="${on("turkey") ? 10 : 8}" fill="#CE8E3D"/>
-    <ellipse cx="${on("turkey") ? 126 : 132}" cy="142" rx="7" ry="4" fill="#A66524"/>
-    <ellipse cx="${on("turkey") ? 194 : 188}" cy="142" rx="7" ry="4" fill="#A66524"/>
-    <ellipse cx="196" cy="142" rx="17" ry="6" fill="${on("corn") ? "#8FB04A" : "#E8C14A"}"/>
-    <path d="M181 142 h30" stroke="${on("corn") ? "#6F8C36" : "#C79E2E"}" stroke-width="1.4"/>
-    ${on("glass") ? "" : glass(214, 126)}
+    <path d="M44 142 a26 13 0 0 1 52 0z" fill="${on("pie") ? "#C78D35" : "#D79A3F"}"/><ellipse cx="70" cy="142" rx="26" ry="5" fill="#B9772B"/>
+    <ellipse cx="${on("bread") ? 110 : 104}" cy="141" rx="14" ry="9" fill="#D7A463"/>
+    <path d="M${on("bread") ? 100 : 94} 139 q10 -5 20 0" stroke="#B9843F" stroke-width="1.6" fill="none"/>
+    ${glass(108, 126, true)}
+    <ellipse cx="160" cy="150" rx="${on("turkey") ? 43 : 40}" ry="9" fill="#EFEADB"/>
+    <ellipse cx="160" cy="${on("turkey") ? 132 : 133}" rx="${on("turkey") ? 35 : 32}" ry="${on("turkey") ? 17.5 : 16}" fill="#B9772B"/>
+    <ellipse cx="160" cy="${on("turkey") ? 128 : 129}" rx="${on("turkey") ? 22 : 20}" ry="${on("turkey") ? 9 : 8}" fill="#CE8E3D"/>
+    <ellipse cx="${on("turkey") ? 129 : 132}" cy="142" rx="7" ry="4" fill="#A66524"/>
+    <ellipse cx="${on("turkey") ? 191 : 188}" cy="142" rx="7" ry="4" fill="#A66524"/>
+    <ellipse cx="196" cy="142" rx="17" ry="6" fill="${on("corn") ? "#DCC263" : "#E8C14A"}"/>
+    <path d="M181 142 h30" stroke="#C79E2E" stroke-width="1.4"/>
+    ${glass(214, 126, !on("glass"))}
     ${on("salt") ? "" : `<rect x="226" y="134" width="7" height="14" rx="2" fill="#F4F1E6"/><rect x="226" y="134" width="7" height="4" rx="2" fill="#C9C3B0"/>`}
     <ellipse cx="250" cy="142" rx="20" ry="8" fill="#EFEADB"/>
-    <ellipse cx="244" cy="139" rx="5" ry="4" fill="${on("berries") ? "#7A3C8C" : "#A8322F"}"/>
-    <ellipse cx="253" cy="138" rx="5" ry="4" fill="${on("berries") ? "#8E4AA0" : "#BC3E35"}"/>
-    <ellipse cx="249" cy="143" rx="5" ry="4" fill="${on("berries") ? "#6E3480" : "#93282A"}"/>
-    <path d="M118 163 h28 l-3 17 q-11 4 -22 0z" fill="${on("napkin") ? "#C86B8A" : "#5B86A8"}"/>
+    <ellipse cx="244" cy="139" rx="5" ry="4" fill="${on("berries") ? "#93382F" : "#A8322F"}"/>
+    <ellipse cx="253" cy="138" rx="5" ry="4" fill="${on("berries") ? "#A54438" : "#BC3E35"}"/>
+    <ellipse cx="249" cy="143" rx="5" ry="4" fill="${on("berries") ? "#82302B" : "#93282A"}"/>
+    <path d="M118 163 h28 l-3 17 q-11 4 -22 0z" fill="${on("napkin") ? "#4E7392" : "#5B86A8"}"/>
     ${rings}
   </svg>`;
 }
@@ -1859,8 +1866,11 @@ function murView() {
 }
 
 /* =================================================  host / TV  ======= */
-let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false;
-const ptot = p => Object.values(p.s || {}).reduce((a, b) => a + (b || 0), 0);
+let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false, MODE = "ready";
+// Medals, not scores: gold 10, silver 5, bronze 3, awarded each round.
+const MEDAL = { 1: 10, 2: 5, 3: 3 };
+const MEDAL_ICON = { 1: "\u{1F947}", 2: "\u{1F948}", 3: "\u{1F949}" };
+const ptot = p => Object.values(p.s || {}).reduce((a, m) => a + (MEDAL[m] || 0), 0);
 const played = n => BOARD.some(p => p.s && p.s[n] != null);
 
 function boardView() {
@@ -1883,18 +1893,30 @@ function boardView() {
               <td class="pos">${ptot(p) > 0 ? (marks[i] || i + 1) : ""}</td>
               <td class="who">${esc(p.nm)}</td>
               ${ROUNDS.map(r => {
-                if (p.s && p.s[r.n] != null) return `<td class="${r.n === ENTRY ? "opencol" : ""}">${p.s[r.n]}</td>`;
-                if (r.n === ENTRY) return `<td class="opencol"><button class="rtick${p.ready ? " on" : ""}" data-rdy="${BOARD.indexOf(p)}" aria-pressed="${!!p.ready}" aria-label="${esc(p.nm)} ready">${p.ready ? "✓" : ""}</button></td>`;
-                return `<td><span class="dash">&middot;</span></td>`;
+                const m = p.s && p.s[r.n];
+                const open = r.n === ENTRY;
+                if (open && MODE === "medals")
+                  return `<td class="opencol"><button class="rtick medal${m ? " won" : ""}" data-med="${BOARD.indexOf(p)}" aria-label="${esc(p.nm)} medal">${m ? MEDAL_ICON[m] : ""}</button></td>`;
+                if (open && !m)
+                  return `<td class="opencol"><button class="rtick${p.ready ? " on" : ""}" data-rdy="${BOARD.indexOf(p)}" aria-pressed="${!!p.ready}" aria-label="${esc(p.nm)} ready">${p.ready ? "✓" : ""}</button></td>`;
+                if (m) return `<td class="${open ? "opencol" : ""}"><span class="med">${MEDAL_ICON[m]}</span></td>`;
+                return `<td class="${open ? "opencol" : ""}"><span class="dash">&middot;</span></td>`;
               }).join("")}
               <td class="tot">${ptot(p)}</td>
             </tr>`).join("")}</tbody>
         </table>
       </div>
-      <div class="row" style="margin-top:4px">
-        <span class="tag">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")} &mdash; ${BOARD.filter(p => p.ready).length} of ${BOARD.length} ready</span>
-        ${BOARD.length && BOARD.every(p => p.ready) ? `<button class="btn gold" id="countin" style="width:auto">Count everyone in</button>` : ""}
-        ${BOARD.some(p => p.ready) ? `<button class="btn ghost" id="clearready">Clear ticks</button>` : ""}
+      <div class="row" style="margin-top:6px">
+        <span class="tag">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}</span>
+        <button class="btn ghost${MODE === "ready" ? " sel" : ""}" data-mode="ready">Ready check</button>
+        <button class="btn ghost${MODE === "medals" ? " sel" : ""}" data-mode="medals">Medals</button>
+      </div>
+      <div class="row">
+        ${MODE === "ready" ? `<span class="tag">${BOARD.filter(p => p.ready).length} of ${BOARD.length} ready</span>
+          ${BOARD.length && BOARD.every(p => p.ready) ? `<button class="btn gold" id="countin" style="width:auto">Count everyone in</button>` : ""}
+          ${BOARD.some(p => p.ready) ? `<button class="btn ghost" id="clearready">Clear ticks</button>` : ""}`
+        : `<span class="tag">Tap first, second, then third &mdash; 10, 5 and 3</span>
+          ${BOARD.some(p => p.s && p.s[ENTRY]) ? `<button class="btn ghost" id="clearmed">Clear round</button>` : ""}`}
       </div>
       ${lead && second && ptot(lead) > 0 ? `<p class="lede">${ptot(lead) === ptot(second)
         ? `<b>${esc(lead.nm)}</b> and <b>${esc(second.nm)}</b> are level on ${ptot(lead)}.`
@@ -1941,6 +1963,20 @@ function boardView() {
     const p = BOARD[+b.dataset.rdy];
     p.ready = !p.ready; saveBoard(); render();
   });
+  app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { MODE = b.dataset.mode; render(); });
+  app.querySelectorAll("[data-med]").forEach(b => b.onclick = () => {
+    const p = BOARD[+b.dataset.med];
+    p.s = p.s || {};
+    if (p.s[ENTRY]) { delete p.s[ENTRY]; }              // tap again to take it back
+    else {
+      const taken = BOARD.map(x => x.s && x.s[ENTRY]).filter(Boolean);
+      const next = [1, 2, 3].find(m => !taken.includes(m));
+      if (next) p.s[ENTRY] = next;
+    }
+    saveBoard(); render();
+  });
+  const cm = document.getElementById("clearmed");
+  if (cm) cm.onclick = () => { BOARD.forEach(p => { if (p.s) delete p.s[ENTRY]; }); saveBoard(); render(); };
   const cr = document.getElementById("clearready");
   if (cr) cr.onclick = () => { BOARD.forEach(p => p.ready = false); saveBoard(); render(); };
   const ci = document.getElementById("countin");
