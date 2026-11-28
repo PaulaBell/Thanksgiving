@@ -2392,6 +2392,9 @@ async function boot() {
 function startWatching() {
   if (!FB.on || !FB.uid || FB.watching) return;
   FB.watching = true;
+  // "Play on this phone only" was sticky: once chosen it survived a reload and
+  // the phone ignored the host for ever. Being signed in overrides it.
+  if (S.solo) { S.solo = false; save(); }
   // Re-announce on every connect. A phone that already knows its name skips
   // registration, so without this a row deleted from the board never returns
   // and that player stays invisible.
