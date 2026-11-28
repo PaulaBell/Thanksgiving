@@ -101,6 +101,15 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
 
 
+
+.hostbar { background: var(--panel); border: 2px solid var(--cran); border-radius: 12px; padding: 13px; margin-top: 10px;
+  display: flex; flex-direction: column; gap: 9px; }
+.hostbar .phase { font-size: .95rem; }
+.pulse { width: 46px; height: 46px; border-radius: 50%; background: var(--gold); opacity: .25; margin: 4px auto;
+  animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.35); opacity: .5 } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none } }
+
 /* live sync + selfies */
 .synced { font-size: .84rem; font-weight: 700; color: var(--green); text-align: center; padding: 6px 0; }
 .synced.off { color: var(--muted); }
@@ -428,6 +437,7 @@ function finishRound(n, pts, extra) {
   S.at = n + 1;
   save();
   fbPush({ ["r" + n]: { pts: S.results[n].pts, ms: took }, ready: false });
+  if (hosted()) S.view = "waiting";
   go("between");
 }
 
@@ -436,6 +446,18 @@ function mast(sub) {
   return `<div class="mast"><h1>Thanksgiving<br>Ultimate Champion</h1>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
 }
 
+
+function waitScreen(title, note) {
+  app.innerHTML = `
+    ${mast()}
+    <div class="card done">
+      <div class="tag">${esc(title)}</div>
+      <h2>Round ${G.round}: ${esc((ROUNDS.find(r => r.n === G.round) || {}).name || "")}</h2>
+      <p class="muted">${esc(note)}</p>
+      <div class="pulse"></div>
+      ${BOARDLIVE.length ? `<p class="muted" style="font-size:.86rem">${BOARDLIVE.filter(p => p.ready).length} of ${BOARDLIVE.length} ready</p>` : ""}
+    </div>`;
+}
 
 function signInScreen() {
   app.innerHTML = `
@@ -511,7 +533,10 @@ function readyScreen(r) {
       ${FB.on ? `<div class="synced">${BOARDLIVE.filter(p => p.ready).length} of ${BOARDLIVE.length} ready &middot; your tick is on the board</div>` : `<div class="synced off">Not connected &mdash; this phone only</div>`}
     </div>
     <div class="row end"><button class="btn ghost" id="board">TV board</button>${PRACTICE ? `<button class="btn ghost" id="reset">Start over</button>` : ""}</div>`;
-  document.getElementById("go").onclick = () => { fbPush({ name: S.name, ready: true }); countIn(() => startRound(r)); };
+  document.getElementById("go").onclick = () => {
+    if (hosted()) { fbPush({ name: S.name, ready: true }); render(); }     // the host starts it, not you
+    else { fbPush({ name: S.name, ready: true }); countIn(() => startRound(r)); }
+  };
   document.getElementById("board").onclick = () => { location.hash = "board"; };
   const rs = document.getElementById("reset");
   if (rs) rs.onclick = () => { S.results = {}; S.at = 1; save(); render(); };
@@ -1987,8 +2012,19 @@ function boardView() {
       <div class="row" style="margin-top:6px">
         <span class="tag">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}</span>
         <button class="btn ghost" id="prev">&larr;</button><button class="btn ghost" id="next">&rarr;</button>
-        ${live && rows.length && rows.every(r => r.ready) ? `<button class="btn gold" id="countin" style="width:auto">Count everyone in</button>` : ""}
       </div>
+      ${FB.on ? `<div class="hostbar">
+        <div class="phase">Round ${ENTRY} is <b>${G.phase === "running" ? "running" : G.phase === "open" ? "open — waiting on ready" : "not open yet"}</b></div>
+        <div class="row">
+          <button class="btn${G.phase === "waiting" ? "" : " ghost"}" id="hRelease" style="flex:1">Release round ${ENTRY}</button>
+          <button class="btn gold" id="hStart" style="flex:1"${G.phase === "open" ? "" : " disabled"}>Start round ${ENTRY}</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="hNext">Next round &rarr;</button>
+          <button class="btn ghost" id="hHold">Hold</button>
+        </div>
+        <p class="muted" style="font-size:.82rem;margin:0">Release it, they tap ready, then you start it and every phone begins together.</p>
+      </div>` : ""}
 
       ${live ? `<p class="muted" style="font-size:.84rem">Medals work themselves out: best score each round takes gold, and the clock splits anyone level. Nothing to type.</p>` : `
       <details id="dp" ${OPEN_P ? "open" : ""}>
@@ -2008,8 +2044,13 @@ function boardView() {
       </div>
     </div>`;
 
-  document.getElementById("prev").onclick = () => { ENTRY = Math.max(1, ENTRY - 1); fbSetRound(ENTRY); render(); };
-  document.getElementById("next").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetRound(ENTRY); render(); };
+  document.getElementById("prev").onclick = () => { ENTRY = Math.max(1, ENTRY - 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
+  document.getElementById("next").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
+  const hb = id => document.getElementById(id);
+  if (hb("hRelease")) hb("hRelease").onclick = () => fbSetGame({ round: ENTRY, phase: "open" });
+  if (hb("hStart")) hb("hStart").onclick = () => fbSetGame({ round: ENTRY, phase: "running", startAt: Date.now() });
+  if (hb("hNext")) hb("hNext").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetGame({ round: ENTRY, phase: "open" }); render(); };
+  if (hb("hHold")) hb("hHold").onclick = () => fbSetGame({ phase: "waiting" });
   const dp = document.getElementById("dp"), ds = document.getElementById("ds");
   if (dp) dp.ontoggle = () => { OPEN_P = dp.open; };
   if (ds) ds.ontoggle = () => { OPEN_S = ds.open; };
@@ -2080,6 +2121,11 @@ function myId() {
   } catch (e) { return "p" + Math.random().toString(36).slice(2, 10); }
 }
 let BOARDLIVE = [];
+// The host owns the flow. Every phone follows this doc.
+//   phase "waiting" nothing open yet
+//   phase "open"    round released, players tap ready
+//   phase "running" host has started it, phones begin
+let G = { round: 1, phase: "waiting", startAt: 0 };
 async function fbInit() {
   if (typeof firebase === "undefined") { FB.err = "offline"; return false; }
   try {
@@ -2144,9 +2190,10 @@ function fbWatchGame(cb) {
   return FB.db.collection("tuc_game").doc("state").onSnapshot(
     d => cb(d.exists ? d.data() : null), () => cb(null));
 }
-async function fbSetRound(n) {
+async function fbSetGame(patch) {
   if (!FB.on) return;
-  try { await FB.db.collection("tuc_game").doc("state").set({ round: n, at: Date.now() }, { merge: true }); } catch (e) {}
+  try { await FB.db.collection("tuc_game").doc("state").set(Object.assign({ at: Date.now() }, patch), { merge: true }); }
+  catch (e) { FB.err = (e && e.code) || "host write failed"; render(); }
 }
 
 /* Medals work themselves out: per round, rank by score then by time, and
@@ -2168,6 +2215,9 @@ function medalTable(players) {
 }
 
 /* ======================================================  render  ===== */
+const hosted = () => FB.on && FB.uid && !S.solo;
+const didRound = n => S.results[n] != null;
+
 function render() {
   const onBoard = (location.hash || "").replace("#", "") === "board";
   app.classList.toggle("boardmode", onBoard);
@@ -2188,6 +2238,13 @@ function render() {
   if (v === "final") return finalScreen();
   if (FB.on && !FB.uid && !S.solo) return signInScreen();
   if (!S.name) return nameScreen();
+  if (hosted()) {
+    const r = ROUNDS.find(x => x.n === G.round);
+    if (didRound(G.round)) return waitScreen("Round " + G.round + " done", "Sit tight. " + (ROUNDS.find(x => x.n === G.round + 1) ? "The host will release round " + (G.round + 1) + " shortly." : "That's the last one."));
+    if (G.phase === "open" && r && r.built) return readyScreen(r);
+    if (G.phase === "running" && r && r.built) return waitScreen("Starting", "Here we go.");
+    return waitScreen("Waiting for the host", G.phase === "open" ? "This round isn't built yet." : "The host hasn't opened this round yet.");
+  }
   if (S.at > TOTAL_ROUNDS) return finalScreen();
   return homeScreen();
 }
@@ -2198,7 +2255,22 @@ async function boot() {
   render();
   if (await fbInit()) {
     fbWatchPlayers(list => { if (list) { BOARDLIVE = list; render(); } });
-    fbWatchGame(g => { if (g && g.round && g.round !== ENTRY) { ENTRY = g.round; render(); } });
+    fbWatchGame(g => {
+      if (!g) return;
+      const was = G.round + "/" + G.phase;
+      G = { round: g.round || 1, phase: g.phase || "waiting", startAt: g.startAt || 0 };
+      ENTRY = G.round;
+      if (was !== G.round + "/" + G.phase) {
+        // a new round opening clears my own tick; only I may write my row
+        if (G.phase === "open" && !didRound(G.round)) fbPush({ ready: false });
+        // the host has started it: count in and go, unless I am already playing
+        if (G.phase === "running" && !didRound(G.round) && S.view !== "running") {
+          const r = ROUNDS.find(x => x.n === G.round);
+          if (r && r.built) { S.at = G.round; S.view = "running"; countIn(() => startRound(r)); return; }
+        }
+      }
+      render();
+    });
     render();
   }
 }
