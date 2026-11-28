@@ -2392,6 +2392,10 @@ async function boot() {
 function startWatching() {
   if (!FB.on || !FB.uid || FB.watching) return;
   FB.watching = true;
+  // Re-announce on every connect. A phone that already knows its name skips
+  // registration, so without this a row deleted from the board never returns
+  // and that player stays invisible.
+  if (S.name) fbPush({ name: S.name, photo: S.photo || null });
   fbWatchPlayers(list => { if (list) { BOARDLIVE = list; render(); } });
   {
     const onGame = g => {
