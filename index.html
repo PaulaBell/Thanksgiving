@@ -1,291 +1,2118 @@
-<title>Harvest Hunt</title>
+<title>Thanksgiving Ultimate Champion</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: one column, phone first — turn banner, score chips, square hay field, hint bar. */
+/* Layout: single column, phone first. Ready screen, one question per screen, no scores. #board is the TV display. */
 :root {
-  --bg: #E7EEDD; --panel: #FBFAF4; --ink: #2B2118; --muted: #6A604F; --line: #D3CDB8;
-  --straw: #E8C673; --straw-hi: #F1D690; --hay-line: rgba(120, 80, 20, .16);
-  --soil: #7A5236; --soil-dark: #5A3B25; --soil-ink: #FFF3E2;
-  --barn: #B3362B; --pumpkin: #DE7419; --gold: #E5AE2F;
-  --p1: #B3362B; --p2: #2C78AE; --p3: #7F479B; --p4: #3A8749;
-  --hot: #D6332A; --warm: #E7811D; --mild: #D9B13A; --cold: #6E9CC4;
-  --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
-  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --bg: #EBEBE4; --panel: #FAFAF6; --panel2: #E0E0D6; --ink: #1E1D18; --muted: #5C5B50; --line: #C9C8BB;
+  --gold: #9C6D12; --cran: #9E2C2A; --green: #37664A; --onAccent: #FFFFFF;
+  --hay: #E4C170; --soilbg: #5A3B25;
+  --display: "Bebas Neue", "Haettenschweiler", "Arial Narrow", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #191813; --panel: #25231B; --ink: #F2EADB; --muted: #A99E89; --line: #3B372B;
-  --straw: #B8954B; --straw-hi: #C9A65A; --hay-line: rgba(40, 25, 5, .28);
-  --soil: #4C3524; --soil-dark: #3A281A; --soil-ink: #FFF0DA;
-  --barn: #E2604F; --pumpkin: #F08B34; --gold: #F0C454;
-  --p1: #E2604F; --p2: #58A4DA; --p3: #B67AD2; --p4: #63B874;
-  --hot: #FF5B4D; --warm: #FF9A3D; --mild: #EBC651; --cold: #86B4DC;
+  --bg: #141510; --panel: #1E201A; --panel2: #2A2C24; --ink: #EDEBE0; --muted: #9D9C8D; --line: #35372D;
+  --gold: #E0B04A; --cran: #E5675F; --green: #6FB686; --onAccent: #141510;
+  --hay: #A8863F; --soilbg: #332316;
   color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #191813; --panel: #25231B; --ink: #F2EADB; --muted: #A99E89; --line: #3B372B;
-  --straw: #B8954B; --straw-hi: #C9A65A; --hay-line: rgba(40, 25, 5, .28);
-  --soil: #4C3524; --soil-dark: #3A281A; --soil-ink: #FFF0DA;
-  --barn: #E2604F; --pumpkin: #F08B34; --gold: #F0C454;
-  --p1: #E2604F; --p2: #58A4DA; --p3: #B67AD2; --p4: #63B874;
-  --hot: #FF5B4D; --warm: #FF9A3D; --mild: #EBC651; --cold: #86B4DC;
+  --bg: #141510; --panel: #1E201A; --panel2: #2A2C24; --ink: #EDEBE0; --muted: #9D9C8D; --line: #35372D;
+  --gold: #E0B04A; --cran: #E5675F; --green: #6FB686; --onAccent: #141510;
+  --hay: #A8863F; --soilbg: #332316;
   color-scheme: dark }
 
 html, body { height: 100%; }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; }
-.wrap { max-width: 560px; margin: 0 auto; padding-block: 14px 28px;
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 540px; margin: 0 auto; padding-block: 16px 30px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: flex; flex-direction: column; gap: 14px; }
-h1 { font-family: var(--display); font-weight: 400; font-size: 2.1rem; line-height: 1; margin: 0; color: var(--barn); letter-spacing: .01em; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.tag { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 2.3rem; line-height: .95; margin: 0; letter-spacing: .01em; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1; margin: 0; letter-spacing: .01em; }
+p { margin: 0; line-height: 1.55; }
+.muted { color: var(--muted); }
+.tag { font-family: var(--display); font-size: 1rem; letter-spacing: .1em; color: var(--muted); }
+.live { font-family: var(--display); font-size: 1.35rem; color: var(--gold); letter-spacing: 0; font-variant-numeric: tabular-nums; }
 button { font: inherit; cursor: pointer; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--pumpkin); outline-offset: 2px; }
-.btn { border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 1rem;
-  background: var(--barn); color: #FFF8EE; box-shadow: 0 3px 0 var(--soil-dark); }
-.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--soil-dark); }
-.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); padding: 8px 14px; font-size: .9rem; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.btn { border: 0; border-radius: 10px; padding: 16px 24px; font-weight: 700; font-size: 1.05rem;
+  background: var(--cran); color: var(--onAccent); width: 100%; }
+.btn.gold { background: var(--gold); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); padding: 11px 18px; font-size: .92rem; width: auto; font-weight: 600; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row.end { justify-content: flex-end; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; font: inherit; font-weight: 600; padding: 14px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 
-/* Setup */
-.card { background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
-.card p { margin: 0; line-height: 1.5; color: var(--muted); }
-.field-label { font-weight: 800; font-size: .95rem; }
-.seg { display: flex; gap: 8px; flex-wrap: wrap; }
-.seg button { flex: 1 1 0; min-width: 0; border: 2px solid var(--line); background: transparent; color: var(--ink);
-  border-radius: 12px; padding: 10px 6px; font-weight: 800; }
-.seg button[aria-pressed="true"] { border-color: var(--pumpkin); background: var(--pumpkin); color: #FFF8EE; }
-.seg small { display: block; font-weight: 600; font-size: .75rem; opacity: .85; }
-.names { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.names input { width: 100%; box-sizing: border-box; min-width: 0; font: inherit; font-weight: 700; padding: 10px 12px;
-  border-radius: 10px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); border-left-width: 8px; }
-.rules { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font-size: .92rem; line-height: 1.4; }
-.rules span:nth-child(odd) { font-size: 1.2rem; text-align: center; }
+/* Masthead */
+.mast { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.mast .sub { font-family: var(--display); font-size: 1.1rem; letter-spacing: .08em; color: var(--gold); line-height: 1; }
 
-/* Play */
-.turn { border-radius: 16px; padding: 12px 16px; color: #FFF8EE; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  font-weight: 800; transition: background-color .3s; }
-.turn b { font-family: var(--display); font-weight: 400; font-size: 1.45rem; }
-.turn .left { font-size: .85rem; opacity: .9; font-variant-numeric: tabular-nums; }
-.scores { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip { flex: 1 1 0; min-width: 0; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px;
-  display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; font-size: .9rem; }
-.chip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chip .pt { font-family: var(--display); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
-.chip.on { border-color: currentColor; }
-.chip .hoard { font-size: .8rem; letter-spacing: -.1em; }
+/* Ready screen */
+.ready { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; display: flex; flex-direction: column; gap: 18px; text-align: center; }
+.ready .no { font-family: var(--display); font-size: 1.1rem; letter-spacing: .14em; color: var(--muted); }
+.ready h2 { font-size: 2.4rem; color: var(--cran); }
+.ready .rules { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.ready .rules div { display: grid; grid-template-columns: 1.6rem 1fr; gap: 10px; align-items: baseline; font-size: .95rem; line-height: 1.45; }
+.ready .rules .b { font-family: var(--display); color: var(--gold); font-size: 1.1rem; text-align: center; }
+.together { background: var(--panel2); border-radius: 10px; padding: 12px 14px; font-size: .9rem; line-height: 1.45; }
 
-.board { display: grid; gap: 5px; padding: 8px; border-radius: 16px; background: var(--soil-dark); aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
-.tile { border: 0; border-radius: 8px; position: relative; padding: 0; min-width: 0;
-  background: var(--straw) repeating-linear-gradient(115deg, var(--hay-line) 0 2px, transparent 2px 7px);
-  box-shadow: inset 0 -4px 0 var(--hay-line), inset 0 2px 0 var(--straw-hi);
-  display: grid; place-items: center; font-family: var(--display); color: var(--soil-ink); font-size: clamp(1rem, 5vw, 1.6rem); }
-.tile:hover:not(.dug) { filter: brightness(1.06); }
-.tile.dug { background: var(--soil); box-shadow: inset 0 3px 6px rgba(0,0,0,.35); cursor: default; }
-.tile.dug .n { line-height: 1; }
-.tile.h1 .n { color: var(--hot); } .tile.h2 .n { color: var(--warm); } .tile.h3 .n { color: var(--mild); } .tile.h4 .n { color: var(--cold); }
-.tile .emo { font-size: clamp(1.3rem, 7vw, 2.1rem); line-height: 1; font-family: var(--body); }
-.tile .by { position: absolute; right: 4px; bottom: 4px; width: 9px; height: 9px; border-radius: 50%; }
-.tile.pop .emo { animation: pop .55s cubic-bezier(.2, 1.6, .4, 1); }
-@keyframes pop { from { transform: scale(.2) rotate(-25deg); } to { transform: none; } }
-.board.locked .tile { pointer-events: none; }
+/* Countdown */
+.count { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 50; }
+.count span { font-family: var(--display); font-size: 9rem; line-height: 1; color: var(--cran); }
+@keyframes beat { from { transform: scale(.55); opacity: 0 } 40% { transform: scale(1); opacity: 1 } to { transform: scale(1.1); opacity: 0 } }
+.count span { animation: beat .9s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .count span { animation: none } }
 
-.hint { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; min-height: 2.9em;
-  font-weight: 700; line-height: 1.4; display: flex; align-items: center; gap: 10px; }
-.hint .big { font-size: 1.6rem; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); font-weight: 700; }
+/* Question */
+.meter { display: flex; align-items: center; gap: 10px; }
+.meter .track { flex: 1; min-width: 0; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+.meter .fill { height: 100%; width: 100%; background: var(--green); transition: width .25s linear, background-color .3s; }
+.meter .secs { font-family: var(--display); font-size: 1.3rem; min-width: 1.8em; text-align: right; font-variant-numeric: tabular-nums; }
+.qbox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.qtext { font-size: 1.22rem; line-height: 1.4; font-weight: 600; text-wrap: balance; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opts button { text-align: left; border: 1px solid var(--line); background: var(--panel2); color: var(--ink);
+  border-radius: 10px; padding: 15px 16px; font-weight: 600; min-width: 0; line-height: 1.35; }
+.opts button:hover { border-color: var(--cran); }
+.opts button:active { background: var(--cran); color: var(--onAccent); }
+.opts button:disabled { opacity: .5; }
+.dots { display: flex; gap: 5px; justify-content: center; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--gold); }
+.dots i.now { background: var(--cran); transform: scale(1.4); }
+
+/* Riddles */
+.riddle { font-size: 1.18rem; line-height: 1.5; font-weight: 600; text-wrap: balance; }
+.picklabel { font-family: var(--display); font-size: 1.1rem; letter-spacing: .08em; color: var(--muted); }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); gap: 7px; }
+.picks button { border: 1px solid var(--line); background: var(--panel2); color: var(--ink); border-radius: 9px;
+  padding: 13px 2px; font-family: var(--display); font-size: 1.3rem; min-width: 0; }
+.picks button:hover { border-color: var(--cran); }
+.picks button.on { background: var(--cran); border-color: var(--cran); color: var(--onAccent); }
+#pie { width: 100%; max-width: 300px; margin: 0 auto; display: block; touch-action: none; }
+#pie .crust { fill: #B9772B; }
+#pie .fill { fill: #D79A3F; }
+#pie .vlab { font-family: var(--display); font-size: 11px; letter-spacing: .12em; fill: var(--muted); text-anchor: middle; }
+#pie .cut { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+#pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
+.pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
+
+/* Whodunnit */
+.mrules { background: var(--panel2); border-radius: 10px; padding: 11px 13px; font-size: .88rem; line-height: 1.5; }
+.mrules b { color: var(--ink); }
+table.mgrid { border-collapse: collapse; width: 100%; table-layout: fixed; }
+table.mgrid th { font-family: var(--display); font-size: 1rem; color: var(--muted); width: 1.6rem; padding: 2px; }
+table.mgrid td.mc { padding: 0; border: 1px solid var(--line); }
+table.mgrid td.r0 { background: #E7DCC4; } table.mgrid td.r1 { background: #DCD7C0; }
+table.mgrid td.r2 { background: #D9DEC8; } table.mgrid td.r3 { background: #CBDCC6; }
+:root[data-theme="dark"] table.mgrid td.r0, :root:not([data-theme="light"]) table.mgrid td.r0 { background: #3A3526; }
+:root[data-theme="dark"] table.mgrid td.r1, :root:not([data-theme="light"]) table.mgrid td.r1 { background: #32301F; }
+:root[data-theme="dark"] table.mgrid td.r2, :root:not([data-theme="light"]) table.mgrid td.r2 { background: #2C3522; }
+:root[data-theme="dark"] table.mgrid td.r3, :root:not([data-theme="light"]) table.mgrid td.r3 { background: #26331F; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) table.mgrid td.r0 { background: #E7DCC4; }
+  :root:not([data-theme="dark"]) table.mgrid td.r1 { background: #DCD7C0; }
+  :root:not([data-theme="dark"]) table.mgrid td.r2 { background: #D9DEC8; }
+  :root:not([data-theme="dark"]) table.mgrid td.r3 { background: #CBDCC6; }
+}
+table.mgrid td.redge { border-right: 3px solid var(--ink); }
+table.mgrid td.bedge { border-bottom: 3px solid var(--ink); }
+.mcell { width: 100%; aspect-ratio: 1; border: 0; background: transparent; padding: 0; display: grid; place-items: center; }
+.mcell .tok { width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--cran); color: var(--onAccent);
+  display: grid; place-items: center; font-family: var(--display); font-size: 1.05rem; }
+.mcell .tok.vict { background: transparent; font-size: 1.4rem; }
+.mcell .fu { font-size: 1.1rem; }
+.mcell .dot { color: var(--line); }
+.mkey { display: flex; flex-wrap: wrap; gap: 5px 12px; justify-content: center; font-size: .8rem; color: var(--muted); font-weight: 600; }
+.mkey i.k { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--line); }
+.mkey i.k.r0 { background: #E7DCC4 } .mkey i.k.r1 { background: #DCD7C0 }
+.mkey i.k.r2 { background: #D9DEC8 } .mkey i.k.r3 { background: #CBDCC6 }
+.mtray { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+.mchip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--panel2);
+  color: var(--ink); border-radius: 99px; padding: 6px 14px 6px 6px; font-weight: 700; font-size: .95rem; }
+.mchip .tok { width: 24px; height: 24px; border-radius: 50%; background: var(--muted); color: var(--onAccent);
+  display: grid; place-items: center; font-family: var(--display); font-size: .85rem; }
+.mchip.on { border-color: var(--cran); }
+.mchip.on .tok { background: var(--cran); }
+.mchip.done { opacity: .45; }
+.clues { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 7px; font-size: .94rem; line-height: 1.4; }
+.accuse { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.arow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.abtn { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 99px;
+  padding: 10px 15px; font-weight: 700; font-size: .92rem; }
+.abtn.on { background: var(--cran); border-color: var(--cran); color: var(--onAccent); }
+
+/* Spot the difference */
+.scenes { display: flex; flex-direction: column; gap: 8px; }
+.scene { width: 100%; display: block; border-radius: 10px; border: 1px solid var(--line); touch-action: manipulation; }
+.scenes.miss .scene { animation: nudge .3s; }
+@keyframes nudge { 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }
+@media (prefers-reduced-motion: reduce) { .scenes.miss .scene { animation: none } }
+
+/* Find a word */
+.fwgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; touch-action: none;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+.fwc { aspect-ratio: 1; border: 0; border-radius: 4px; background: transparent; color: var(--ink); min-width: 0;
+  font-family: var(--display); font-size: clamp(.8rem, 3.4vw, 1.15rem); padding: 0; }
+.fwc.pick { background: var(--gold); color: var(--onAccent); }
+.fwc.hit { background: var(--green); color: var(--onAccent); }
+.fwc.hit.pick { background: var(--gold); }
+.fwgrid.bad .fwc.pick { background: var(--cran); }
+.fwlist { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-family: var(--display);
+  font-size: 1.05rem; letter-spacing: .05em; }
+.fww.got { color: var(--muted); text-decoration: line-through; }
+
+/* Emoji feast */
+.pairs { display: flex; flex-direction: column; gap: 8px; }
+.pair { display: grid; grid-template-columns: 6.1rem 1fr; gap: 10px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.pair.sel { border-color: var(--cran); }
+.pemo { font-size: 1.45rem; line-height: 1.2; letter-spacing: .03em; text-align: center; white-space: nowrap; }
+.pslot { border: 1px dashed var(--line); background: transparent; color: var(--muted); border-radius: 9px;
+  padding: 12px 10px; font-weight: 700; text-align: left; min-width: 0; width: 100%; }
+.pslot.full { border-style: solid; border-color: var(--gold); background: var(--panel2); color: var(--ink); }
+.pslot.over { border-color: var(--cran); border-style: solid; background: var(--panel2); }
+.wchip { touch-action: none; }
+.dragtile.wide { width: auto; height: auto; padding: 11px 16px; border-radius: 99px;
+  font-family: var(--body); font-size: .95rem; font-weight: 700; white-space: nowrap; }
+.wordpool { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; min-height: 44px; align-items: center; }
+.wchip { border: 1px solid var(--line); background: var(--panel2); color: var(--ink); border-radius: 99px;
+  padding: 11px 15px; font-weight: 600; font-size: .95rem; }
+.wchip:hover { border-color: var(--cran); }
+
+/* Turkey hunt */
+:root { --hot: #C8322A; --warm: #C77418; --mild: #9C8A1C; --cold: #4A7FA8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hot: #FF6257; --warm: #F79A3E; --mild: #DCC14B; --cold: #7FB3DC; } }
+:root[data-theme="dark"] { --hot: #FF6257; --warm: #F79A3E; --mild: #DCC14B; --cold: #7FB3DC; }
+.field8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 7px; border-radius: 14px;
+  background: var(--soilbg); aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
+.bale { border: 0; border-radius: 6px; padding: 0; min-width: 0; display: grid; place-items: center;
+  background: var(--hay) repeating-linear-gradient(115deg, rgba(120,80,20,.17) 0 2px, transparent 2px 7px);
+  box-shadow: inset 0 -3px 0 rgba(120,80,20,.17); font-family: var(--display); font-size: clamp(.85rem, 3.6vw, 1.3rem); }
+.bale.dug { background: var(--soilbg); box-shadow: inset 0 2px 5px rgba(0,0,0,.35); }
+.bale.got { background: var(--soilbg); box-shadow: inset 0 2px 5px rgba(0,0,0,.35); }
+.bale .emo { font-size: clamp(1rem, 4.4vw, 1.7rem); font-family: var(--body); line-height: 1; }
+.bale.pop .emo { animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.2) rotate(-20deg) } to { transform: none } }
+.hint { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-height: 2.9em;
+  font-weight: 600; line-height: 1.35; display: flex; align-items: center; gap: 10px; }
+.hint .big { font-family: var(--display); font-size: 1.9rem; line-height: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--muted); font-weight: 700; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .bale.pop .emo { animation: none } }
 
-/* End */
-.end h2 { font-family: var(--display); font-weight: 400; font-size: 2rem; margin: 0; color: var(--pumpkin); text-wrap: balance; line-height: 1.1; }
-.podium { display: flex; flex-direction: column; gap: 8px; }
-.podium .chip { flex: none; font-size: 1rem; padding: 10px 12px; }
-.stars { font-size: 2rem; letter-spacing: .1em; color: var(--gold); }
+/* Scramble */
+.theme { font-family: var(--display); font-size: 1.25rem; letter-spacing: .03em; text-align: center; color: var(--gold); }
+.slots { display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; width: 100%; }
+/* slots share the width between them, so a nine-letter word still fits a phone */
+.sgroup { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 5px;
+  flex: var(--cols) 1 0; min-width: calc(var(--cols) * 36px); max-width: calc(var(--cols) * 46px); }
+.slot { width: auto; aspect-ratio: 38 / 46; border-radius: 8px; border: 2px dashed var(--line); display: grid; place-items: center;
+  font-family: var(--display); font-size: clamp(1.1rem, 6vw, 1.6rem); color: var(--ink); min-width: 0; }
+.slot.full { border-style: solid; background: var(--panel2); cursor: pointer; }
+.slot.over { border-color: var(--gold); background: var(--panel2); }
+.slots.wrong .slot.full { border-color: var(--cran); animation: shake .32s; }
+.slots.right .slot.full { border-color: var(--green); background: var(--green); color: var(--onAccent); }
+@keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+.tray { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; min-height: 46px; align-items: center; }
+.tile2 { width: 38px; height: 46px; border: 0; border-radius: 8px; background: var(--gold); color: var(--onAccent);
+  font-family: var(--display); font-size: 1.6rem; touch-action: none; }
+.dragtile { position: fixed; left: 0; top: 0; z-index: 60; transform: translate(-50%, -115%); pointer-events: none;
+  width: 38px; height: 46px; border-radius: 8px; background: var(--gold); color: var(--onAccent);
+  font-family: var(--display); font-size: 1.6rem; display: grid; place-items: center; opacity: .92; }
+.cluebox { text-align: center; min-height: 42px; display: grid; place-items: center; }
+.clue { font-size: 1.05rem; font-weight: 600; color: var(--gold); text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { .slots.wrong .slot.full { animation: none } }
 
-@media (prefers-reduced-motion: reduce) { .tile.pop .emo { animation: none; } .turn { transition: none; } }
+/* Pie catch */
+#arena { width: 100%; border-radius: 14px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); touch-action: none; }
+#cv { display: block; touch-action: none; }
+
+/* Memory pads */
+.mstate { font-family: var(--display); font-size: 1.6rem; text-align: center; color: var(--muted); letter-spacing: .06em; }
+.pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
+.pad { border: 0; border-radius: 16px; padding: 0; min-width: 0; display: grid; place-items: center;
+  background: var(--pb); color: var(--pi); font-family: var(--display); font-size: clamp(1.1rem, 6vw, 1.9rem);
+  letter-spacing: .04em; opacity: .62; transition: opacity .09s, transform .09s, background-color .09s; }
+.pad.lit { background: var(--po); opacity: 1; transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .pad { transition: opacity .09s, background-color .09s } .pad.lit { transform: none } }
+
+/* Between rounds / total */
+.done { text-align: center; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.done .tick { font-family: var(--display); font-size: 3.4rem; color: var(--green); line-height: 1; }
+.total { font-family: var(--display); font-size: 5.5rem; line-height: .9; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+/* Host board */
+.board { min-height: 100%; }
+.board .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.board h1 { font-size: 2.6rem; }
+.standings { display: flex; flex-direction: column; gap: 8px; }
+.st { display: grid; grid-template-columns: 2.6rem 1fr auto auto; align-items: center; gap: 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.st .pos { font-family: var(--display); font-size: 1.6rem; color: var(--muted); text-align: center; }
+.st .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st .pt { font-family: var(--display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.st .x { border: 0; background: transparent; color: var(--muted); padding: 4px 8px; border-radius: 8px; font-size: 1rem; }
+.st.lead { border-color: var(--gold); }
+.st.lead .pos { color: var(--gold); }
+.addrow { display: grid; grid-template-columns: 1fr 96px auto; gap: 8px; }
+@media (max-width: 420px) { .addrow { grid-template-columns: 1fr 84px; } .addrow .btn { grid-column: 1 / -1; } }
+.addrow .btn { width: auto; padding: 14px 18px; }
+.tablewrap { overflow-x: auto; margin: 14px 0 10px; -webkit-overflow-scrolling: touch; }
+table.grid { border-collapse: collapse; width: 100%; min-width: 440px; font-variant-numeric: tabular-nums; }
+table.grid th, table.grid td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--line); }
+table.grid thead th { font-family: var(--display); font-size: 1.05rem; color: var(--muted); font-weight: 400; letter-spacing: .04em; }
+table.grid thead th.played { color: var(--gold); }
+table.grid .who { text-align: left; font-weight: 700; white-space: nowrap; padding-left: 4px; }
+table.grid .pos { width: 2rem; font-size: 1.05rem; }
+table.grid .tot { font-family: var(--display); font-size: 1.5rem; }
+table.grid tr.lead .tot { color: var(--gold); }
+table.grid .dash { color: var(--line); }
+.lede { margin: 6px 0 4px; }
+.hosts { margin: 2px 0 0; color: var(--muted); font-weight: 600; font-size: .95rem; }
+.hosts b { color: var(--gold); font-weight: 700; }
+@media (min-width: 820px) { .boardmode .hosts { font-size: 1.3rem; } }
+/* Ready ticks, inside the open round's column */
+table.grid thead th.open { color: var(--onAccent); background: var(--cran); border-radius: 6px 6px 0 0; }
+table.grid td.opencol { background: color-mix(in srgb, var(--cran) 12%, transparent); }
+.rtick { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--bg); box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--onAccent); font-size: .85rem; line-height: 1; display: grid; place-items: center; padding: 0; }
+.rtick.on { background: var(--green); box-shadow: none; }
+.rtick.medal { background: transparent; box-shadow: inset 0 0 0 2px var(--gold); font-size: 1rem; }
+.rtick.medal.won { box-shadow: none; }
+.med { font-size: 1.15rem; }
+.btn.ghost.sel { background: var(--cran); color: var(--onAccent); box-shadow: none; }
+@media (min-width: 820px) { .boardmode .rtick { width: 32px; height: 32px; font-size: 1.05rem; } }
+.modesw { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-size: .88rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.modesw input { width: 18px; height: 18px; accent-color: var(--cran); }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; background: var(--panel2); border-radius: 99px; padding: 5px 6px 5px 12px; font-weight: 600; font-size: .9rem; }
+.chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 2px 5px; border-radius: 99px; font-size: .85rem; }
+.rsel { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.rsel button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px;
+  min-width: 38px; padding: 9px 4px; font-family: var(--display); font-size: 1.05rem; }
+.rsel button.full { border-color: var(--gold); color: var(--gold); }
+.rsel button.on { background: var(--cran); border-color: var(--cran); color: var(--onAccent); }
+.entry { display: grid; gap: 8px; }
+.entry label { display: grid; grid-template-columns: 1fr 84px; gap: 10px; align-items: center; font-weight: 600; }
+.entry input { text-align: center; font-weight: 700; padding: 11px; }
+details + details { margin-top: 10px; }
+/* On a TV the board gets the whole screen and much bigger type */
+.wrap.boardmode { max-width: 1180px; }
+@media (min-width: 820px) {
+  .boardmode h1 { font-size: 3.6rem; }
+  .boardmode table.grid { min-width: 0; }
+  .boardmode table.grid th, .boardmode table.grid td { padding: 15px 10px; font-size: 1.4rem; }
+  .boardmode table.grid thead th { font-size: 1.5rem; }
+  .boardmode table.grid .who { font-size: 1.6rem; }
+  .boardmode table.grid .pos { font-size: 1.7rem; width: 3.4rem; }
+  .boardmode table.grid .tot { font-size: 2.3rem; }
+  .boardmode .lede { font-size: 1.4rem; }
+  .boardmode details { max-width: 560px; }
+  .boardmode.compact h1 { font-size: 2.2rem; }
+  .boardmode.compact table.grid th, .boardmode.compact table.grid td { padding: 6px 10px; font-size: 1.15rem; }
+  .boardmode.compact table.grid thead th { font-size: 1.25rem; }
+  .boardmode.compact table.grid .who { font-size: 1.3rem; }
+  .boardmode.compact table.grid .pos { font-size: 1.4rem; }
+  .boardmode.compact table.grid .tot { font-size: 1.8rem; }
+  .boardmode.compact .tablewrap { margin-top: 8px; }
+}
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+summary { cursor: pointer; font-weight: 700; }
+.wip { background: var(--panel2); border-radius: 12px; padding: 16px; font-size: .92rem; line-height: 1.5; }
 </style>
 
 <div class="wrap" id="app"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const TREASURES = [
-  { e: "🥧", name: "Pumpkin Pie", pts: 5 },
-  { e: "🦃", name: "Runaway Turkey", pts: 4 },
-  { e: "🌽", name: "Golden Corn", pts: 3 },
-  { e: "🍯", name: "Honey Jar", pts: 3 },
-  { e: "🍎", name: "Red Apple", pts: 2 },
-  { e: "🥕", name: "Giant Carrot", pts: 2 },
-  { e: "🥔", name: "Lucky Potato", pts: 1 },
+"use strict";
+
+/* =====================================================  content  ===== */
+const TRIVIA = [
+  { q: "Thanksgiving falls on the fourth Thursday of which month?", a: "November", o: ["October", "November", "December", "September"] },
+  { q: "Which president made Thanksgiving a national holiday, during the Civil War?", a: "Abraham Lincoln", o: ["George Washington", "Thomas Jefferson", "Abraham Lincoln", "Theodore Roosevelt"] },
+  { q: "What was the name of the ship that carried the Pilgrims?", a: "The Mayflower", o: ["The Mayflower", "The Endeavour", "The Santa Maria", "The Speedwell"] },
+  { q: "In what year was that first Thanksgiving feast?", a: "1621", o: ["1492", "1587", "1621", "1776"] },
+  { q: "Which bird did Benjamin Franklin supposedly prefer as the national bird?", a: "The turkey", o: ["The bald eagle", "The turkey", "The goose", "The crane"] },
+  { q: "What does the President traditionally do to one turkey every year?", a: "Pardons it", o: ["Carves it himself", "Pardons it", "Names it", "Gives it away"] },
+  { q: "Roughly how many turkeys do Americans eat at Thanksgiving?", a: "46 million", o: ["5 million", "46 million", "150 million", "300 million"] },
+  { q: "What is the day after Thanksgiving known as?", a: "Black Friday", o: ["Cyber Monday", "Boxing Day", "Black Friday", "Grey Thursday"] },
+  { q: "Which sport do Americans traditionally watch on Thanksgiving Day?", a: "American football", o: ["Baseball", "Basketball", "Ice hockey", "American football"] },
+  { q: "Which Australian territory celebrates American Thanksgiving as a public holiday?", a: "Norfolk Island", o: ["Christmas Island", "Norfolk Island", "Lord Howe Island", "Cocos Islands"] },
 ];
-const FIELDS = { small: { n: 6, treasures: 5, crows: 2, clovers: 1 }, big: { n: 8, treasures: 7, crows: 3, clovers: 2 } };
-const COLORS = ["var(--p1)", "var(--p2)", "var(--p3)", "var(--p4)"];
 
-let S;
+const ROUNDS = [
+  { n: 1,  id: "trivia",   name: "Trivia",              built: true,
+    rules: ["10 questions, four answers each", "20 seconds a question", "Most right wins, your time splits a tie"],
+    together: true },
+  { n: 2,  id: "memory",   name: "Memory",              built: true,
+    rules: ["Four pads light up in a sequence", "Tap them back in the same order", "It gets one longer each time you get it right", "One slip and the round is over"] },
+  { n: 3,  id: "riddles",  name: "Riddles",             built: true,
+    rules: ["Three riddles, one at a time", "Type your answer, or pass", "The last one you solve by cutting, not typing"] },
+  { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
+    rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
+  { n: 5,  id: "scramble", name: "Scramble",            built: true,
+    rules: ["Five things we give thanks for, jumbled", "A minute each. Drag the letters, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
+  { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: true,
+    rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
+  { n: 7,  id: "emoji",    name: "Emoji Feast",         built: true,
+    rules: ["Six dishes written in emoji", "Eight words to choose from, so two are duds", "Tap a word to place it, tap it again to take it back", "Ninety seconds, then submit. It won't tell you how you did"] },
+  { n: 8,  id: "findword", name: "Find a Word",         built: true,
+    rules: ["Eight words hidden in the letters", "Any direction, including backwards and diagonal", "Drag across a word, or tap the first and last letter", "Three minutes"] },
+  { n: 9,  id: "spot",     name: "Spot the Difference", built: true,
+    rules: ["Two Thanksgiving tables, six differences", "Tap one and it rings on both pictures", "A wrong tap costs you five seconds", "Ninety seconds"] },
+  { n: 10, id: "murdoku",  name: "Who Stole the Turkey", built: true,
+    rules: ["One person in every row and every column", "Every statement you are given is true", "Whoever shares a room with the turkey took it", "No clock on this one. Take your time"] },
+];
+const TOTAL_ROUNDS = ROUNDS.length;
+
+/* =======================================================  state  ===== */
+const KEY = "tuc.v1";
+const BOARDKEY = "tuc.board.v1";
+const PRACKEY = "tuc.practice";
+// Game mode is the default: one run, no going back. Practice mode is a
+// per-device switch on the board screen, for trying rounds out beforehand.
+let PRACTICE = false;
+function loadPractice() { try { PRACTICE = localStorage.getItem(PRACKEY) === "1"; } catch (e) {} }
+function setPractice(v) { PRACTICE = v; try { localStorage.setItem(PRACKEY, v ? "1" : "0"); } catch (e) {} }
+let S = { name: "", results: {}, at: 1, view: "home", q: null };
+let BOARD = [];
 const app = document.getElementById("app");
-
-function fresh() {
-  return { phase: "setup", count: 2, names: ["Player 1", "Player 2", "Player 3", "Player 4"], size: "small",
-    players: [], turn: 0, tiles: [], digs: 0, msg: "", lock: false, last: -1 };
+let TO = [], IV = [];
+const later = (fn, ms) => { const i = setTimeout(fn, ms); TO.push(i); return i; };
+const every = (fn, ms) => { const i = setInterval(fn, ms); IV.push(i); return i; };
+function stopAll() {
+  TO.forEach(clearTimeout); IV.forEach(clearInterval); TO = []; IV = [];
+  if (S.q && S.q.raf) { cancelAnimationFrame(S.q.raf); S.q.raf = 0; S.q.over = true; }
 }
 
-function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: S.name, results: S.results, at: S.at })); } catch (e) {} }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S.name = o.name || ""; S.results = o.results || {}; S.at = o.at || 1; } } catch (e) {} }
+function saveBoard() { try { localStorage.setItem(BOARDKEY, JSON.stringify(BOARD)); } catch (e) {} }
+function loadBoard() {
+  try {
+    const o = JSON.parse(localStorage.getItem(BOARDKEY));
+    if (Array.isArray(o)) BOARD = o.map(p => ({ nm: p.nm, s: p.s || {}, ready: !!p.ready }));
+  } catch (e) {}
+}
 
-function startGame() {
-  const f = FIELDS[S.size];
-  const total = f.n * f.n;
-  const kinds = [];
-  shuffle(TREASURES.slice()).slice(0, f.treasures).forEach(t => kinds.push({ type: "treasure", ...t }));
-  for (let i = 0; i < f.crows; i++) kinds.push({ type: "crow" });
-  for (let i = 0; i < f.clovers; i++) kinds.push({ type: "clover" });
-  while (kinds.length < total) kinds.push({ type: "empty" });
-  S.tiles = shuffle(kinds).map(k => ({ ...k, dug: false, by: -1 }));
-  S.players = S.names.slice(0, S.count).map((nm, i) => ({ name: nm.trim() || `Player ${i + 1}`, score: 0, color: COLORS[i], hoard: [] }));
-  S.turn = 0; S.digs = 0; S.last = -1; S.lock = false;
-  S.msg = S.count === 1 ? "Tap any hay bale to start digging." : `${S.players[0].name}, tap a hay bale to dig.`;
-  S.phase = "play";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clock = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const grandTotal = () => Object.values(S.results).reduce((n, r) => n + (r.pts || 0), 0);
+const builtCount = () => ROUNDS.filter(r => r.built).length;
+const go = v => { stopAll(); S.view = v; render(); };
+
+function finishRound(n, pts, extra) {
+  const took = S.roundStart ? Date.now() - S.roundStart : 0;
+  S.results[n] = Object.assign({ pts: Math.max(0, Math.min(100, Math.round(pts))), ms: took }, extra || {});
+  S.at = n + 1;
+  save();
+  fbPush({ ["r" + n]: { pts: S.results[n].pts, ms: took }, ready: false });
+  go("between");
+}
+
+/* ======================================================  screens  ==== */
+function mast(sub) {
+  return `<div class="mast"><h1>Thanksgiving<br>Ultimate Champion</h1>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+}
+
+function nameScreen() {
+  app.innerHTML = `
+    ${mast()}
+    <div class="card">
+      <h2>Who are you?</h2>
+      <p class="muted">First name is plenty. It stays on this phone — nothing is sent anywhere.</p>
+      <input id="nm" value="${esc(S.name)}" maxlength="16" placeholder="Your name" autocomplete="given-name" enterkeyhint="go">
+      <button class="btn" id="ok">Start</button>
+    </div>
+    <p class="muted" style="font-size:.85rem">Ten rounds. You won't be told how you're doing until the very end, so there's nothing to compare and no point looking over anyone's shoulder.</p>`;
+  const i = document.getElementById("nm");
+  i.focus();
+  const ok = () => { const v = i.value.trim().slice(0, 16); if (!v) return; S.name = v; save(); fbPush({ name: v }); go("home"); };
+  document.getElementById("ok").onclick = ok;
+  i.onkeydown = e => { if (e.key === "Enter") ok(); };
+}
+
+function homeScreen() {
+  if (!S.name) return nameScreen();
+  const r = ROUNDS.find(x => x.n === S.at);
+  if (!r) return finalScreen();
+  if (!r.built) return wipScreen(r);
+  readyScreen(r);
+}
+
+function readyScreen(r) {
+  app.innerHTML = `
+    ${mast(`${builtCount()} of ${TOTAL_ROUNDS} ready`)}
+    <div class="ready">
+      <div class="no">Round ${r.n} of ${TOTAL_ROUNDS}</div>
+      <h2>${esc(r.name)}</h2>
+      <div class="rules">${r.rules.map((x, i) => `<div><span class="b">${i + 1}</span><span>${esc(x)}</span></div>`).join("")}</div>
+      ${r.together ? `<div class="together"><b>Everyone starts together.</b> Wait on this screen until someone counts you in, then tap at the same time. You'll get three seconds before the first question.</div>` : ""}
+      <button class="btn" id="go">I'm ready</button>
+      ${FB.on ? `<div class="synced">${BOARDLIVE.filter(p => p.ready).length} of ${BOARDLIVE.length} ready &middot; your tick is on the board</div>` : `<div class="synced off">Not connected &mdash; this phone only</div>`}
+    </div>
+    <div class="row end"><button class="btn ghost" id="board">TV board</button>${PRACTICE ? `<button class="btn ghost" id="reset">Start over</button>` : ""}</div>`;
+  document.getElementById("go").onclick = () => { fbPush({ name: S.name, ready: true }); countIn(() => startRound(r)); };
+  document.getElementById("board").onclick = () => { location.hash = "board"; };
+  const rs = document.getElementById("reset");
+  if (rs) rs.onclick = () => { S.results = {}; S.at = 1; save(); render(); };
+}
+
+function wipScreen(r) {
+  app.innerHTML = `
+    ${mast(`${builtCount()} of ${TOTAL_ROUNDS} ready`)}
+    <div class="card">
+      <h2>Round ${r.n}: ${esc(r.name)}</h2>
+      <div class="wip">This one isn't built yet. You've played everything that is ready — come back when the next round lands and it'll pick up right here.</div>
+      <p class="muted" style="font-size:.9rem">Rounds finished so far: ${Object.keys(S.results).length}. Still no scores, and there won't be until all ten are done.</p>
+      <div class="row">${PRACTICE && r.n > 1 ? `<button class="btn ghost" id="again">Replay round ${r.n - 1}</button>` : ""}<button class="btn ghost" id="board">TV board</button></div>
+    </div>`;
+  const a = document.getElementById("again");
+  if (a) a.onclick = () => { S.at = Math.max(1, r.n - 1); save(); render(); };
+  document.getElementById("board").onclick = () => { location.hash = "board"; };
+}
+
+function countIn(then) {
+  stopAll();
+  const el = document.createElement("div");
+  el.className = "count";
+  el.innerHTML = `<span>3</span>`;
+  document.body.appendChild(el);
+  let n = 3;
+  const step = () => {
+    n--;
+    if (n > 0) { el.innerHTML = `<span>${n}</span>`; later(step, 900); }
+    else if (n === 0) { el.innerHTML = `<span>GO</span>`; later(step, 700); }
+    else { el.remove(); then(); }
+  };
+  later(step, 900);
+}
+
+function betweenScreen() {
+  const n = S.at - 1;
+  const res = S.results[n] || {};
+  const nxt = ROUNDS.find(x => x.n === S.at);
+  app.innerHTML = `
+    ${mast()}
+    <div class="card done">
+      <div class="tag">Round ${n} &middot; ${esc((ROUNDS.find(x => x.n === n) || {}).name || "")}</div>
+      <div class="total">${res.pts}</div>
+      <p class="muted">out of 100 in <b>${clock(res.ms || 0)}</b> &mdash; call out both</p>
+      ${nxt ? (nxt.built
+        ? `<button class="btn" id="next">On to round ${nxt.n}: ${esc(nxt.name)}</button>`
+        : `<div class="wip">Round ${nxt.n}, ${esc(nxt.name)}, isn't built yet. You're up to date.</div>`)
+        : `<button class="btn gold" id="next">See your total</button>`}
+      ${PRACTICE ? `<button class="btn ghost" id="again">Play round ${n} again</button>` : ""}
+    </div>`;
+  const b = document.getElementById("next");
+  if (b) b.onclick = () => go("home");
+  const ag = document.getElementById("again");
+  if (ag) ag.onclick = () => { S.at = n; save(); go("home"); };
+}
+
+function finalScreen() {
+  app.innerHTML = `
+    ${mast()}
+    <div class="card done">
+      <div class="tag">${esc(S.name)}, your total</div>
+      <div class="total">${grandTotal()}</div>
+      <p class="muted">out of ${TOTAL_ROUNDS * 100}</p>
+      <p>Take this to whoever's running the board.</p>
+      <button class="btn ghost" id="board">Put it on the board</button>
+    </div>`;
+  document.getElementById("board").onclick = () => { location.hash = "board"; };
+}
+
+/* ====================================================  round: 1  ===== */
+function startRound(r) {
+  S.roundStart = Date.now();          // every round is timed, to split ties
+  if (r.id === "trivia") return triviaStart(r);
+  if (r.id === "memory") return memoryStart(r);
+  if (r.id === "riddles") return riddleStart(r);
+  if (r.id === "catch") return catchStart(r);
+  if (r.id === "scramble") return scramStart(r);
+  if (r.id === "hunt") return huntStart(r);
+  if (r.id === "emoji") return emojiStart(r);
+  if (r.id === "findword") return fwStart(r);
+  if (r.id === "spot") return spotStart(r);
+  if (r.id === "murdoku") return murStart(r);
+}
+
+const STOP = ["the", "a", "an", "my", "of", "is", "it", "are", "there"];
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w && !STOP.includes(w)).join("");
+function matches(given, accepts) {
+  const g = norm(given);
+  if (!g) return false;
+  return accepts.some(a => { const n = norm(a); return g === n || (n.length >= 5 && (g === n + "s" || g + "s" === n)); });
+}
+
+const Q_SECS = 20;
+function triviaStart(r) {
+  S.q = {
+    r, items: shuffle(TRIVIA.slice()).map(x => ({ ...x, o: shuffle(x.o.slice()) })),
+    i: 0, right: 0, ms: Q_SECS * 1000, started: Date.now(), elapsed: 0,
+  };
+  S.view = "trivia";
+  render();
+  qTick();
+}
+function qTick() {
+  const q = S.q, tot = Q_SECS * 1000;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / tot);
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); answer(null); }
+  }, 250);
+}
+function answer(choice) {
+  const q = S.q;
+  if (!q) return;
+  stopAll();
+  if (choice !== null && choice === q.items[q.i].a) q.right++;
+  q.i++;
+  if (q.i >= q.items.length) {
+    q.elapsed = Date.now() - q.started;
+    return finishRound(q.r.n, q.right * 10, { right: q.right, of: q.items.length, ms: q.elapsed });
+  }
+  q.ms = Q_SECS * 1000;
+  render();
+  qTick();
+}
+function triviaView() {
+  const q = S.q, it = q.items[q.i];
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Trivia</span><span class="tag">${q.i + 1} / ${q.items.length}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (Q_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="qbox">
+      <div class="qtext">${esc(it.q)}</div>
+      <div class="opts">${it.o.map(o => `<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+    </div>
+    <div class="dots">${q.items.map((_, i) => `<i class="${i < q.i ? "on" : i === q.i ? "now" : ""}"></i>`).join("")}</div>`;
+  app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+    app.querySelectorAll("[data-o]").forEach(x => x.disabled = true);
+    answer(b.dataset.o);
+  });
+}
+
+/* ====================================================  round: 2  ===== */
+const PADS = [
+  { w: "TURKEY",  bg: "#A8332E", on: "#E8615A", ink: "#FFF4F0" },
+  { w: "PUMPKIN", bg: "#C96F14", on: "#FBA03C", ink: "#2A1704" },
+  { w: "GRAVY",   bg: "#55381F", on: "#8A5F36", ink: "#F7EADC" },
+  { w: "PIE",     bg: "#C2A22F", on: "#F3D561", ink: "#2A2204" },
+];
+const START_LEN = 3, PAD_PTS = 12;
+
+function memoryStart(r) {
+  S.q = { r, seq: [Math.floor(Math.random() * 4), Math.floor(Math.random() * 4), Math.floor(Math.random() * 4)],
+    level: START_LEN, done: 0, step: 0, phase: "show", lit: -1, dead: false };
+  S.view = "memory";
+  render();
+  playSeq();
+}
+function padPaint() {
+  const q = S.q;
+  if (!q) return;
+  app.querySelectorAll(".pad").forEach((el, i) => el.classList.toggle("lit", q.lit === i));
+  const st = app.querySelector("#mstate");
+  if (st) st.textContent = q.phase === "show" ? "Watch" : "Your turn";
+}
+function playSeq() {
+  const q = S.q;
+  q.phase = "show"; q.step = 0; q.lit = -1;
+  padPaint();
+  const on = Math.max(260, 620 - (q.level - START_LEN) * 32);
+  const gap = Math.max(100, 230 - (q.level - START_LEN) * 12);
+  let i = 0;
+  const step = () => {
+    if (!S.q || S.q !== q) return;
+    if (i >= q.seq.length) { q.phase = "input"; q.lit = -1; padPaint(); return; }
+    q.lit = q.seq[i]; padPaint();
+    later(() => {
+      if (!S.q || S.q !== q) return;
+      const repeat = q.seq[i] === q.seq[i + 1];
+      q.lit = -1; padPaint(); i++;
+      later(step, repeat ? Math.round(gap * 2.4) : gap);
+    }, on);
+  };
+  later(step, 650);
+}
+function padTap(i) {
+  const q = S.q;
+  if (!q || q.phase !== "input" || q.dead) return;
+  q.lit = i; padPaint();
+  later(() => { if (S.q === q && q.phase === "input") { q.lit = -1; padPaint(); } }, 160);
+  if (i !== q.seq[q.step]) {
+    q.dead = true; q.phase = "over";
+    stopAll();
+    later(() => finishRound(q.r.n, Math.max(0, (q.done - 2) * PAD_PTS)), 700);
+    const st = app.querySelector("#mstate");
+    if (st) st.textContent = "Round over";
+    return;
+  }
+  q.step++;
+  if (q.step >= q.seq.length) {
+    q.done = q.level;
+    q.level++;
+    q.seq.push(Math.floor(Math.random() * 4));
+    q.phase = "show";
+    padPaint();
+    const lv = app.querySelector("#mlevel");
+    if (lv) lv.textContent = q.seq.length;
+    later(() => { if (S.q === q) playSeq(); }, 550);
+  }
+}
+function memoryView() {
+  const q = S.q;
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Memory</span><span class="tag">Length <b id="mlevel">${q.seq.length}</b></span></div>
+    <div class="mstate" id="mstate">Watch</div>
+    <div class="pads">${PADS.map((p, i) =>
+      `<button class="pad" data-p="${i}" style="--pb:${p.bg};--po:${p.on};--pi:${p.ink}" aria-label="${p.w}"><span>${p.w}</span></button>`).join("")}</div>
+    <p class="muted" style="font-size:.88rem;text-align:center">One slip and that's the round.</p>`;
+  app.querySelectorAll(".pad").forEach(b => b.onclick = () => padTap(+b.dataset.p));
+  padPaint();
+}
+
+/* ====================================================  round: 3  ===== */
+const RIDDLES3 = [
+  { kind: "pick", secs: 60, label: "Tap the letter",
+    q: "I'm in turkey but not in chicken, in gravy but not in sauce, in harvest but not in autumn. What am I?",
+    correct: "R", pool: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("") },
+  { kind: "pick", secs: 40, label: "Tap the number",
+    q: "Ten candles are burning at Thanksgiving dinner. A breeze blows out three. Nobody relights them, and the others burn completely away. How many candles are left?",
+    correct: "3", pool: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] },
+  { kind: "pie", secs: 90,
+    q: "Cut this pumpkin pie into eight equal pieces using only three straight cuts." },
+];
+
+function riddleStart(r) {
+  S.q = { r, items: RIDDLES3.slice(), i: 0, solved: 0, ms: RIDDLES3[0].secs * 1000, cuts: [], drag: null, pick: null };
+  S.view = "riddles";
+  render();
+  riddleTick();
+}
+function riddleTick() {
+  const q = S.q, tot = q.items[q.i].secs * 1000;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / tot);
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); riddleNext(false); }
+  }, 250);
+}
+function riddleNext(got) {
+  const q = S.q;
+  stopAll();
+  if (got) q.solved++;
+  q.i++;
+  if (q.i >= q.items.length) return finishRound(q.r.n, 100 * q.solved / q.items.length, { solved: q.solved, of: q.items.length });
+  q.ms = q.items[q.i].secs * 1000;
+  q.cuts = []; q.drag = null; q.pick = null;
+  render();
+  riddleTick();
+}
+
+/* --- the pie: each cut is a plane; count the pieces by sampling the pie --- */
+const TOP_CX = 100, TOP_CY = 100, TOP_R = 78, SIDE_TOP = 232, SIDE_H = 54;
+const inTop = y => y < 205;
+function toPie(sx, sy) {
+  return inTop(sy)
+    ? { t: "top", u: (sx - TOP_CX) / TOP_R, v: (sy - TOP_CY) / TOP_R }
+    : { t: "side", u: (sx - TOP_CX) / TOP_R, v: ((SIDE_TOP + SIDE_H) - sy) / SIDE_H };
+}
+function cutFrom(p1, p2) {
+  let a = p2.v - p1.v, b = -(p2.u - p1.u);
+  const L = Math.hypot(a, b) || 1;
+  a /= L; b /= L;
+  let c = (a * p1.u + b * p1.v) / 1;
+  // A cut is drawn with a finger, so tidy it up: snap the angle to 15 degrees,
+  // and snap it onto the centre line when it is nearly there.
+  const SNAP = Math.PI / 12;
+  const th = Math.round(Math.atan2(b, a) / SNAP) * SNAP;
+  a = Math.cos(th); b = Math.sin(th);
+  if (p1.t === "top") {
+    if (Math.abs(c) < 0.1) c = 0;                       // through the middle
+  } else {
+    if (Math.abs(a) < 1e-9 && Math.abs(c / b - 0.5) < 0.1) c = b * 0.5;   // level, halfway up
+  }
+  return { t: p1.t, a, b, c };
+}
+function analyse(cuts) {
+  const N = 56, NZ = 48, groups = new Map();
+  for (let ix = 0; ix < N; ix++) {
+    const x = -1 + (ix + 0.5) * 2 / N;
+    for (let iy = 0; iy < N; iy++) {
+      const y = -1 + (iy + 0.5) * 2 / N;
+      if (x * x + y * y > 1) continue;
+      for (let iz = 0; iz < NZ; iz++) {
+        const z = (iz + 0.5) / NZ;
+        let key = 0;
+        for (let k = 0; k < cuts.length; k++) {
+          const c = cuts[k];
+          const val = c.t === "top" ? c.a * x + c.b * y - c.c : c.a * x + c.b * z - c.c;
+          key = key * 2 + (val > 0 ? 1 : 0);
+        }
+        groups.set(key, (groups.get(key) || 0) + 1);
+      }
+    }
+  }
+  const sizes = [...groups.values()];
+  const mean = sizes.reduce((a, b) => a + b, 0) / sizes.length;
+  return { pieces: sizes.length, equal: sizes.every(s => Math.abs(s - mean) / mean <= 0.05) };
+}
+function pieVerdict() {
+  const q = S.q;
+  if (!q.cuts.length) return "Drag across the pie to make a cut. You get three.";
+  const { pieces, equal } = analyse(q.cuts);
+  if (pieces === 8 && equal) return "Eight equal pieces.";
+  return `${pieces} piece${pieces === 1 ? "" : "s"}${pieces === 8 ? ", but not equal" : ""}.`;
+}
+function pieSolved() { if (!S.q.cuts.length) return false; const a = analyse(S.q.cuts); return a.pieces === 8 && a.equal; }
+
+function cutLine(c, region) {
+  // the full chord of the cut across its region, in svg coords
+  const big = 400;
+  const dx = -c.b, dy = c.a;                 // direction along the line
+  const len = Math.hypot(dx, dy) || 1;
+  const px = (c.a * c.c) / (c.a * c.a + c.b * c.b), py = (c.b * c.c) / (c.a * c.a + c.b * c.b);
+  const p = [px - dx / len * big, py - dy / len * big, px + dx / len * big, py + dy / len * big];
+  if (region === "top") return { x1: TOP_CX + p[0] * TOP_R, y1: TOP_CY + p[1] * TOP_R, x2: TOP_CX + p[2] * TOP_R, y2: TOP_CY + p[3] * TOP_R };
+  return { x1: TOP_CX + p[0] * TOP_R, y1: (SIDE_TOP + SIDE_H) - p[1] * SIDE_H, x2: TOP_CX + p[2] * TOP_R, y2: (SIDE_TOP + SIDE_H) - p[3] * SIDE_H };
+}
+function pieSvg() {
+  const q = S.q;
+  const cuts = q.cuts.map(c => {
+    const l = cutLine(c, c.t);
+    return `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" clip-path="url(#clip-${c.t})" class="cut"/>`;
+  }).join("");
+  let prev = "";
+  if (q.drag && q.drag.moved) {
+    const d = q.drag;
+    prev = `<line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" clip-path="url(#clip-${inTop(d.y1) ? "top" : "side"})" class="cut prev"/>`;
+  }
+  return `
+  <svg id="pie" viewBox="0 0 200 300" aria-label="A pumpkin pie seen from above and from the side">
+    <defs>
+      <clipPath id="clip-top"><circle cx="${TOP_CX}" cy="${TOP_CY}" r="${TOP_R}"/></clipPath>
+      <clipPath id="clip-side"><rect x="${TOP_CX - TOP_R}" y="${SIDE_TOP}" width="${TOP_R * 2}" height="${SIDE_H}" rx="4"/></clipPath>
+    </defs>
+    <text x="100" y="14" class="vlab">FROM ABOVE</text>
+    <circle cx="${TOP_CX}" cy="${TOP_CY}" r="${TOP_R}" class="crust"/>
+    <circle cx="${TOP_CX}" cy="${TOP_CY}" r="${TOP_R - 7}" class="fill"/>
+    <text x="100" y="222" class="vlab">FROM THE SIDE</text>
+    <rect x="${TOP_CX - TOP_R}" y="${SIDE_TOP}" width="${TOP_R * 2}" height="${SIDE_H}" rx="4" class="crust"/>
+    <rect x="${TOP_CX - TOP_R + 4}" y="${SIDE_TOP + 4}" width="${TOP_R * 2 - 8}" height="${SIDE_H - 8}" rx="2" class="fill"/>
+    ${cuts}${prev}
+  </svg>`;
+}
+function wirePie() {
+  const svg = document.getElementById("pie");
+  if (!svg) return;
+  const pt = e => {
+    const r = svg.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * 200, y: (e.clientY - r.top) / r.height * 300 };
+  };
+  // Redrawing happens on every pointer move, so it must stay cheap:
+  // the piece count is only recounted when a cut is actually committed.
+  const redraw = () => {
+    document.getElementById("pieholder").innerHTML = pieSvg();
+    wirePie();
+  };
+  const refresh = () => {
+    const v = document.getElementById("pieverdict");
+    if (v) v.textContent = pieVerdict();
+    const l = document.getElementById("cutsleft");
+    if (l) l.textContent = 3 - S.q.cuts.length;
+  };
+  svg.addEventListener("pointerdown", e => {
+    if (S.q.cuts.length >= 3) return;
+    const p = pt(e);
+    S.q.drag = { x1: p.x, y1: p.y, x2: p.x, y2: p.y, moved: false };
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener("pointermove", e => {
+    const d = S.q.drag;
+    if (!d) return;
+    const p = pt(e);
+    if (inTop(p.y) !== inTop(d.y1)) return;        // a cut stays in one view
+    d.x2 = p.x; d.y2 = p.y;
+    d.moved = Math.hypot(d.x2 - d.x1, d.y2 - d.y1) > 10;
+    redraw();
+  });
+  const end = () => {
+    const d = S.q.drag;
+    S.q.drag = null;
+    if (d && d.moved && S.q.cuts.length < 3) {
+      S.q.cuts.push(cutFrom(toPie(d.x1, d.y1), toPie(d.x2, d.y2)));
+    }
+    redraw(); refresh();
+  };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+}
+
+function riddleView() {
+  const q = S.q, it = q.items[q.i];
+  const head = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Riddles</span><span class="tag">${q.i + 1} / ${q.items.length}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (it.secs * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>`;
+
+  if (it.kind === "pick") {
+    app.innerHTML = head + `
+      <div class="qbox">
+        <div class="riddle">${esc(it.q)}</div>
+        <div class="picklabel">${esc(it.label)}</div>
+        <div class="picks">${it.pool.map(o => `<button data-o="${esc(o)}"${q.pick === o ? ' class="on"' : ""}>${esc(o)}</button>`).join("")}</div>
+      </div>
+      <button class="btn" id="lock"${q.pick ? "" : " disabled"}>${q.pick ? "Lock in " + esc(q.pick) : "Pick one"}</button>`;
+    app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+      q.pick = b.dataset.o;
+      app.querySelectorAll("[data-o]").forEach(x => x.classList.toggle("on", x === b));
+      const lk = document.getElementById("lock");
+      lk.disabled = false; lk.textContent = "Lock in " + q.pick;
+    });
+    document.getElementById("lock").onclick = () => { if (q.pick) riddleNext(q.pick === it.correct); };
+    return;
+  }
+
+  app.innerHTML = head + `
+    <div class="qbox">
+      <div class="riddle">${esc(it.q)}</div>
+      <div id="pieholder">${pieSvg()}</div>
+      <div class="pierow"><span id="pieverdict">${pieVerdict()}</span><span class="tag">Cuts left <b id="cutsleft">${3 - q.cuts.length}</b></span></div>
+    </div>
+    <div class="row"><button class="btn ghost" id="undo">Start again</button><button class="btn" id="done" style="width:auto">Done</button></div>`;
+  wirePie();
+  document.getElementById("undo").onclick = () => { S.q.cuts = []; S.q.drag = null; render(); };
+  document.getElementById("done").onclick = () => riddleNext(pieSolved());
+}
+
+/* ====================================================  round: 4  ===== */
+const FALL = {
+  pumpkin: { emo: "\u{1F967}", pts: 2,   w: 55 },
+  pecan:   { emo: "\u{1F370}", pts: 5,   w: 25 },
+  sprout:  { emo: "\u{1F966}", pts: -10, w: 20 },
+  golden:  { emo: "\u{1F3C6}", pts: 20,  w: 0 },
+};
+const CATCH_SECS = 30, GOLDENS = 2;
+
+function catchStart(r) {
+  // the two Golden Pot Pies are scheduled up front, one in each half of the
+  // round, so every player gets the same two chances at them
+  const golden = [2500 + Math.random() * 10000, 15500 + Math.random() * 10500];
+  S.q = { r, items: [], pts: 0, caught: { pumpkin: 0, pecan: 0, sprout: 0, golden: 0 },
+    plate: 0.5, t0: 0, last: 0, nextSpawn: 600, golden, gi: 0, floats: [], over: false };
+  S.view = "catch";
   render();
 }
+function pickKind() {
+  const pool = ["pumpkin", "pecan", "sprout"];
+  const tot = pool.reduce((n, k) => n + FALL[k].w, 0);
+  let x = Math.random() * tot;
+  for (const k of pool) { x -= FALL[k].w; if (x <= 0) return k; }
+  return "pumpkin";
+}
+function catchView() {
+  const q = S.q;
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Pie Catch</span><span class="tag"><span class="live" id="cpts">0</span> &middot; <b id="csecs">${CATCH_SECS}</b>s</span></div>
+    <div class="meter"><div class="track"><div class="fill" id="cfill" style="width:100%"></div></div></div>
+    <div id="arena"><canvas id="cv"></canvas></div>
+    <p class="muted" style="font-size:.86rem;text-align:center">🥧 2 &nbsp; 🍰 5 &nbsp; 🏆 20 &nbsp; 🥦 −10</p>`;
+  const cv = document.getElementById("cv");
+  const arena = document.getElementById("arena");
+  const ctx = cv.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = arena.clientWidth, H = Math.round(W * 1.28);
+  arena.style.height = H + "px";
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+  ctx.scale(dpr, dpr);
 
-const N = () => FIELDS[S.size].n;
-const left = () => S.tiles.filter(t => t.type === "treasure" && !t.dug).length;
+  const PLATE_W = Math.max(74, W * 0.22), PLATE_Y = H - 34, R = Math.max(15, W * 0.045);
+  const movePlate = e => {
+    const rect = cv.getBoundingClientRect();
+    q.plate = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    e.preventDefault();
+  };
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); movePlate(e); });
+  cv.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") movePlate(e); });
 
-function nearest(i) {
-  const n = N(), r = Math.floor(i / n), c = i % n;
-  let best = Infinity;
-  S.tiles.forEach((t, j) => {
-    if (t.type === "treasure" && !t.dug) best = Math.min(best, Math.abs(Math.floor(j / n) - r) + Math.abs(j % n - c));
+  const start = performance.now();
+  q.t0 = start; q.last = start;
+  const frame = now => {
+    if (!S.q || S.q !== q || q.over) return;
+    const dt = Math.min(0.05, (now - q.last) / 1000);
+    q.last = now;
+    const el = now - q.t0, prog = Math.min(1, el / (CATCH_SECS * 1000));
+
+    if (el >= CATCH_SECS * 1000) {
+      q.over = true;
+      return finishRound(q.r.n, Math.max(0, Math.min(100, q.pts * 0.75)), { caught: q.caught, raw: q.pts });
+    }
+    // spawn
+    if (el > q.nextSpawn) {
+      q.nextSpawn = el + (760 - 380 * prog) * (0.75 + Math.random() * 0.5);
+      q.items.push({ k: pickKind(), x: 0.08 + Math.random() * 0.84, y: -0.05, v: 0.34 + 0.52 * prog });
+    }
+    if (q.gi < GOLDENS && el > q.golden[q.gi]) {
+      q.gi++;
+      q.items.push({ k: "golden", x: 0.1 + Math.random() * 0.8, y: -0.05, v: 0.62 + 0.3 * prog });
+    }
+    // move + catch
+    const px = q.plate * W;
+    for (const it of q.items) {
+      const py0 = it.y * H;
+      it.y += it.v * dt;
+      const py1 = it.y * H;
+      if (py0 < PLATE_Y && py1 >= PLATE_Y && Math.abs(it.x * W - px) < PLATE_W / 2 + R * 0.55) {
+        const f = FALL[it.k];
+        q.pts += f.pts; q.caught[it.k]++;
+        q.floats.push({ x: it.x * W, y: PLATE_Y, t: now, s: (f.pts > 0 ? "+" : "") + f.pts, good: f.pts > 0 });
+        it.y = 9;
+      }
+    }
+    q.items = q.items.filter(it => it.y < 1.2);
+    q.floats = q.floats.filter(f => now - f.t < 850);
+
+    // draw
+    ctx.clearRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = Math.round(R * 2) + "px system-ui, sans-serif";
+    for (const it of q.items) if (it.y < 1.1) ctx.fillText(FALL[it.k].emo, it.x * W, it.y * H);
+    // plate
+    ctx.fillStyle = getComputedStyle(document.body).color;
+    ctx.beginPath();
+    ctx.ellipse(px, PLATE_Y + 8, PLATE_W / 2, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = .35;
+    ctx.fillRect(px - PLATE_W / 2, PLATE_Y + 8, PLATE_W, 5);
+    ctx.globalAlpha = 1;
+    for (const f of q.floats) {
+      const age = (now - f.t) / 850;
+      ctx.globalAlpha = 1 - age;
+      ctx.fillStyle = f.good ? "#4FA86E" : "#D1504A";
+      ctx.font = "700 " + Math.round(R * 1.15) + "px system-ui, sans-serif";
+      ctx.fillText(f.s, f.x, PLATE_Y - 18 - age * 34);
+      ctx.globalAlpha = 1;
+    }
+    const secs = document.getElementById("csecs"), fill = document.getElementById("cfill");
+    const live = document.getElementById("cpts");
+    if (live) live.textContent = Math.max(0, Math.min(100, Math.round(q.pts * 0.75)));
+    if (secs) secs.textContent = Math.max(0, Math.ceil(CATCH_SECS - el / 1000));
+    if (fill) { const left = 1 - prog; fill.style.width = (left * 100) + "%"; fill.style.background = left > .5 ? "var(--green)" : left > .25 ? "var(--gold)" : "var(--cran)"; }
+    q.raf = requestAnimationFrame(frame);
+  };
+  q.raf = requestAnimationFrame(frame);
+}
+
+/* ====================================================  round: 5  ===== */
+// The five things people give thanks for. Everyone gets all five, in a
+// different order each time so no two players are on the same one at once.
+const WORDS = [
+  { w: "FRIENDS",  c: "The ones you do get to pick" },
+  { w: "FAMILY",   c: "You don't get to pick them" },
+  { w: "HEALTH",   c: "You only notice it once it's gone" },
+  { w: "TRAVEL",   c: "The only thing you buy that leaves you richer" },
+  { w: "LUCAS AND MARY", c: "Our Wonderful Hosts!" },
+];
+const SCRAM_SECS = 60;
+
+function scramStart(r) {
+  const items = shuffle(WORDS.slice());
+  S.q = { r, items, i: 0, earned: 0, ms: SCRAM_SECS * 1000, hinted: false, tiles: [], wrong: false, drag: null };
+  layTiles();
+  S.view = "scramble";
+  render();
+  scramTick();
+}
+function layTiles() {
+  const q = S.q, w = q.items[q.i].w.replace(/\s/g, "");
+  let letters;
+  do { letters = shuffle(w.split("")); } while (letters.join("") === w && w.length > 1);
+  q.tiles = letters.map((ch, id) => ({ id, ch, at: null }));
+  q.wrong = false;
+}
+const scramGroups = () => S.q.items[S.q.i].w.split(" ").map(g => g.length);
+const tileAt = i => S.q.tiles.find(t => t.at === i);
+function place(tile, slot) {
+  const q = S.q;
+  const sitting = tileAt(slot);
+  if (sitting && sitting !== tile) sitting.at = tile.at;   // swap rather than bounce
+  tile.at = slot;
+  q.wrong = false;
+  checkWord();
+}
+function checkWord() {
+  const q = S.q, want = q.items[q.i].w.replace(/\s/g, "");
+  if (q.tiles.some(t => t.at === null)) { render(); return; }
+  const got = want.split("").map((_, i) => (tileAt(i) || {}).ch).join("");
+  if (got === want) {
+    const frac = Math.max(0, q.ms) / (SCRAM_SECS * 1000);
+    let pts = 20 * (0.6 + 0.4 * frac);
+    if (q.hinted) pts *= 0.5;
+    q.earned += pts;
+    stopAll();
+    q.solvedFlash = true; render();
+    later(() => scramNext(), 650);
+  } else { q.wrong = true; render(); }
+}
+function scramTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (SCRAM_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); scramNext(); }
+  }, 250);
+}
+function scramNext() {
+  const q = S.q;
+  stopAll();
+  q.i++;
+  q.solvedFlash = false;
+  if (q.i >= q.items.length) return finishRound(q.r.n, q.earned, { of: q.items.length });
+  q.ms = SCRAM_SECS * 1000; q.hinted = false; q.drag = null;
+  layTiles();
+  render();
+  scramTick();
+}
+
+function scramView() {
+  const q = S.q, it = q.items[q.i];
+  const groups = scramGroups();
+  let n = 0;
+  const slotHtml = groups.map(len => {
+    const cells = [];
+    for (let k = 0; k < len; k++) {
+      const i = n++;
+      const t = tileAt(i);
+      cells.push(`<div class="slot${t ? " full" : ""}" data-slot="${i}">${t ? esc(t.ch) : ""}</div>`);
+    }
+    // anything past seven letters wraps onto two rows, so the slots stay tappable
+    const cols = len > 7 ? Math.ceil(len / 2) : len;
+    return `<div class="sgroup" style="--cols:${cols}">${cells.join("")}</div>`;
+  }).join("");
+  const tray = q.tiles.filter(t => t.at === null);
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Scramble</span><span class="tag">${q.i + 1} / ${q.items.length} &middot; <span class="live">${Math.round(q.earned)}</span></span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (SCRAM_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="qbox">
+      <div class="theme">Five things we give thanks for</div>
+      <div class="slots${q.wrong ? " wrong" : ""}${q.solvedFlash ? " right" : ""}">${slotHtml}</div>
+      <div class="tray">${tray.map(t => `<button class="tile2" data-tile="${t.id}">${esc(t.ch)}</button>`).join("") || '<span class="muted">All placed. Tap a letter above to take it back.</span>'}</div>
+      <div class="cluebox">${q.hinted ? `<span class="clue">${esc(it.c)}</span>` : `<button class="btn ghost" id="clue">Give me a clue (half marks)</button>`}</div>
+    </div>
+    <div class="row end"><button class="btn ghost" id="skip">Skip this one</button></div>`;
+
+  // tap a tray tile -> first empty slot;  tap a filled slot -> back to the tray
+  app.querySelectorAll("[data-tile]").forEach(el => el.onclick = () => {
+    const t = q.tiles.find(x => x.id === +el.dataset.tile);
+    const total = q.tiles.length;
+    for (let i = 0; i < total; i++) if (!tileAt(i)) { place(t, i); return; }
   });
+  app.querySelectorAll(".slot.full").forEach(el => el.onclick = () => {
+    const t = tileAt(+el.dataset.slot);
+    if (t) { t.at = null; q.wrong = false; render(); }
+  });
+  const c = document.getElementById("clue");
+  if (c) c.onclick = () => { q.hinted = true; render(); };
+  document.getElementById("skip").onclick = () => scramNext();
+  wireDrag();
+}
+
+// One ghost for the whole page, parked off-screen. Making a fresh one per
+// render leaked them into the layout and they pushed other controls around.
+let GHOST = null;
+function ghostEl() {
+  if (!GHOST || !GHOST.isConnected) {
+    GHOST = document.createElement("div");
+    GHOST.className = "dragtile";
+    document.body.appendChild(GHOST);
+  }
+  return GHOST;
+}
+
+// dragging: pick a tile up, drop it on a slot. Falls back to the tap handlers above.
+function wireDrag() {
+  const q = S.q;
+  const ghost = ghostEl();
+  ghost.hidden = true;
+  const slots = [...app.querySelectorAll(".slot")];
+  const cleanup = () => { ghost.hidden = true; };
+  app.querySelectorAll("[data-tile], .slot.full").forEach(el => {
+    el.addEventListener("pointerdown", e => {
+      const t = el.dataset.tile != null ? q.tiles.find(x => x.id === +el.dataset.tile) : tileAt(+el.dataset.slot);
+      if (!t) return;
+      let moved = false;
+      el.setPointerCapture(e.pointerId);
+      const move = ev => {
+        if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 8) return;
+        moved = true;
+        ghost.hidden = false;
+        ghost.textContent = t.ch;
+        ghost.style.left = ev.clientX + "px";
+        ghost.style.top = ev.clientY + "px";
+        slots.forEach(s => {
+          const r = s.getBoundingClientRect();
+          s.classList.toggle("over", ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom);
+        });
+      };
+      const up = ev => {
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointercancel", up);
+        cleanup();
+        if (!moved) return;                       // a tap: let the click handler deal with it
+        const hit = slots.find(s => {
+          const r = s.getBoundingClientRect();
+          return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom;
+        });
+        if (hit) place(t, +hit.dataset.slot);
+        else { t.at = null; render(); }
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+    });
+  });
+}
+
+/* ====================================================  round: 6  ===== */
+const HN = 8, BIRDS = 3, HUNT_SECS = 180, PAR = 9;
+
+function huntStart(r) {
+  const spots = shuffle([...Array(HN * HN).keys()]).slice(0, BIRDS);
+  S.q = { r, birds: spots, found: [], dug: [], digs: 0, ms: HUNT_SECS * 1000, last: -1, msg: "Tap any bale to start digging." };
+  S.view = "hunt";
+  render();
+  huntTick();
+}
+const huntLeft = () => S.q.birds.filter(b => !S.q.found.includes(b));
+function huntDist(i) {
+  // distance to the nearest turkey still hidden, so the numbers stay useful
+  const r = Math.floor(i / HN), c = i % HN;
+  let best = Infinity;
+  for (const b of huntLeft()) best = Math.min(best, Math.abs(Math.floor(b / HN) - r) + Math.abs(b % HN - c));
   return best;
 }
-const heatWord = d => d <= 1 ? "Red hot!" : d === 2 ? "Warm" : d === 3 ? "Cool" : "Cold";
-const heatClass = d => d <= 1 ? "h1" : d === 2 ? "h2" : d === 3 ? "h3" : "h4";
-
-function dig(i) {
-  const t = S.tiles[i];
-  if (t.dug || S.lock || S.phase !== "play") return;
-  const p = S.players[S.turn];
-  const solo = S.players.length === 1;
-  t.dug = true; t.by = S.turn; S.digs++; S.last = i;
-  let again = false;
-
-  if (t.type === "treasure") {
-    p.score += t.pts; p.hoard.push(t.e); again = true;
-    S.msg = `<span class="big">${t.e}</span><span>${solo ? "You" : esc(p.name)} found the ${t.name}! +${t.pts}${left() ? (solo ? "" : " — dig again!") : ""}</span>`;
-  } else if (t.type === "crow") {
-    if (solo) { S.digs += 2; S.msg = `<span class="big">🐦‍⬛</span><span>A crow swooped in and scared you off. That costs 2 extra digs.</span>`; }
-    else { const lost = Math.min(1, p.score); p.score -= lost; S.msg = `<span class="big">🐦‍⬛</span><span>A crow pecked ${esc(p.name)}! ${lost ? "−1 point." : "Nothing to steal, lucky."}</span>`; }
-  } else if (t.type === "clover") {
-    again = true;
-    S.msg = `<span class="big">🍀</span><span>Four-leaf clover! ${solo ? "A free dig, it doesn't count." : esc(p.name) + " digs again."}</span>`;
-    if (solo) S.digs--;
+const heatOf = d => d <= 1 ? ["hot", "Red hot"] : d === 2 ? ["warm", "Warm"] : d <= 4 ? ["mild", "Getting there"] : ["cold", "Cold"];
+function huntTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (HUNT_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); huntEnd(false); }
+  }, 250);
+}
+// what the round is worth right now, so the cost of another dig is visible
+const huntWorth = () => Math.max(20, 100 - Math.max(0, S.q.digs - PAR) * 4);
+function huntEnd(all) {
+  const q = S.q;
+  stopAll();
+  const pts = all ? Math.max(20, 100 - Math.max(0, q.digs - PAR) * 4) : q.found.length * 25;
+  finishRound(q.r.n, pts, { digs: q.digs, found: q.found.length, all });
+}
+function huntDig(i) {
+  const q = S.q;
+  if (q.dug.includes(i) || q.found.includes(i)) return;
+  q.digs++; q.last = i;
+  if (q.birds.includes(i)) {
+    q.found.push(i);
+    const n = huntLeft().length;
+    q.msg = n ? `<span class="big">\u{1F983}</span><span>Got one. ${n} still out there.</span>`
+              : `<span class="big">\u{1F983}</span><span>That's all three.</span>`;
+    if (!n) { render(); later(() => huntEnd(true), 800); return; }
   } else {
-    const d = nearest(i);
-    S.msg = `<span class="big n-${heatClass(d)}" style="color:var(--${["hot","warm","mild","cold"][Math.min(d,4)-1]})">${d}</span><span>${heatWord(d)} — the nearest treasure is ${d} step${d === 1 ? "" : "s"} away (up, down, left, right).</span>`;
+    q.dug.push(i);
+    const d = huntDist(i), [cls, word] = heatOf(d);
+    q.msg = `<span class="big" style="color:var(--${cls})">${d}</span><span>${word}. Nearest turkey is ${d} step${d === 1 ? "" : "s"} away.</span>`;
   }
-
-  if (!left()) { render(); setTimeout(() => { S.phase = "over"; render(); }, 900); return; }
-
-  if (!again && !solo) {
-    S.lock = true; render();
-    setTimeout(() => { S.turn = (S.turn + 1) % S.players.length; S.lock = false; render(); }, 1100);
-  } else render();
-}
-
-function esc(s) { return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
-
-function renderSetup() {
-  const names = S.names.slice(0, S.count).map((nm, i) =>
-    `<input id="name${i}" aria-label="Player ${i + 1} name" value="${esc(nm)}" maxlength="14" style="border-left-color:${COLORS[i]}">`).join("");
-  app.innerHTML = `
-    <div class="top"><h1>Harvest Hunt</h1><span class="tag">Thanksgiving farm game</span></div>
-    <div class="card">
-      <p>Thanksgiving treats are buried under the hay. Take turns digging. Every empty hole tells you how many steps away the nearest treasure is, so use the numbers to close in.</p>
-      <div class="field-label">Who's playing?</div>
-      <div class="seg" role="group" aria-label="Number of players">
-        ${[1,2,3,4].map(n => `<button data-count="${n}" aria-pressed="${S.count === n}">${n}<small>${n === 1 ? "solo" : "players"}</small></button>`).join("")}
-      </div>
-      <div class="names">${names}</div>
-      <div class="field-label">Field</div>
-      <div class="seg" role="group" aria-label="Field size">
-        <button data-size="small" aria-pressed="${S.size === "small"}">Garden patch<small>6 × 6 · 5 treasures</small></button>
-        <button data-size="big" aria-pressed="${S.size === "big"}">Back forty<small>8 × 8 · 7 treasures</small></button>
-      </div>
-      <div class="rules">
-        <span>🥧</span><span>Pie 5 · Turkey 4 · Corn &amp; Honey 3 · Apple &amp; Carrot 2 · Potato 1. Find one and dig again.</span>
-        <span>🐦‍⬛</span><span>Crows peck off a point and end your turn.</span>
-        <span>🍀</span><span>Clovers give you a free extra dig.</span>
-        <span style="font-family:var(--display);color:var(--hot)">1</span><span>Red hot is 1 step away. Blue numbers mean you're cold.</span>
-      </div>
-      <button class="btn" id="go">Start digging</button>
-    </div>`;
-  app.querySelectorAll("[data-count]").forEach(b => b.onclick = () => { saveNames(); S.count = +b.dataset.count; render(); });
-  app.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { saveNames(); S.size = b.dataset.size; render(); });
-  document.getElementById("go").onclick = () => { saveNames(); startGame(); };
-}
-function saveNames() { for (let i = 0; i < S.count; i++) { const el = document.getElementById("name" + i); if (el) S.names[i] = el.value; } }
-
-function renderPlay() {
-  const n = N(), p = S.players[S.turn], solo = S.players.length === 1;
-  const tiles = S.tiles.map((t, i) => {
-    if (!t.dug) return `<button class="tile" data-i="${i}" aria-label="Hay bale, row ${Math.floor(i / n) + 1}, column ${i % n + 1}"></button>`;
-    const by = solo ? "" : `<span class="by" style="background:${COLORS[t.by]}"></span>`;
-    const pop = i === S.last ? " pop" : "";
-    if (t.type === "treasure") return `<button class="tile dug${pop}" aria-label="${t.name}" disabled><span class="emo">${t.e}</span>${by}</button>`;
-    if (t.type === "crow") return `<button class="tile dug${pop}" aria-label="Crow" disabled><span class="emo">🐦‍⬛</span></button>`;
-    if (t.type === "clover") return `<button class="tile dug${pop}" aria-label="Clover" disabled><span class="emo">🍀</span></button>`;
-    const d = nearest(i);
-    return d === Infinity
-      ? `<button class="tile dug" aria-label="Empty" disabled></button>`
-      : `<button class="tile dug ${heatClass(d)}" aria-label="${d} steps from treasure" disabled><span class="n">${d}</span></button>`;
-  }).join("");
-  const chips = solo ? "" : `<div class="scores">${S.players.map((pl, i) =>
-    `<div class="chip${i === S.turn ? " on" : ""}" style="${i === S.turn ? `color:${pl.color}` : ""}"><span class="nm" style="color:${pl.color}">${esc(pl.name)}</span><span class="hoard">${pl.hoard.join("")}</span><span class="pt" style="color:var(--ink)">${pl.score}</span></div>`).join("")}</div>`;
-  app.innerHTML = `
-    <div class="top"><h1>Harvest Hunt</h1><button class="btn ghost" id="quit">New game</button></div>
-    <div class="turn" style="background:${solo ? "var(--barn)" : p.color}">
-      <b>${solo ? `${p.score} points` : `${esc(p.name)}'s turn`}</b>
-      <span class="left">${left()} left · ${solo ? `${S.digs} digs` : `dig ${S.digs + 1}`}</span>
-    </div>
-    ${chips}
-    <div class="board${S.lock ? " locked" : ""}" style="grid-template-columns:repeat(${n},1fr)">${tiles}</div>
-    <div class="hint" aria-live="polite">${S.msg}</div>
-    <div class="legend"><span><i style="background:var(--hot)"></i>1 step</span><span><i style="background:var(--warm)"></i>2</span><span><i style="background:var(--mild)"></i>3</span><span><i style="background:var(--cold)"></i>4+ cold</span></div>`;
-  app.querySelectorAll(".tile:not(.dug)").forEach(b => b.onclick = () => dig(+b.dataset.i));
-  document.getElementById("quit").onclick = () => { const keep = { count: S.count, names: S.names, size: S.size }; S = { ...fresh(), ...keep }; render(); };
-}
-
-function renderOver() {
-  const solo = S.players.length === 1;
-  let body;
-  if (solo) {
-    const cells = N() * N(), d = S.digs;
-    const stars = d <= cells * 0.35 ? 3 : d <= cells * 0.55 ? 2 : 1;
-    body = `<h2>${["", "Nice digging!", "Great farmhand!", "Master treasure hunter!"][stars]}</h2>
-      <div class="stars" aria-label="${stars} of 3 stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
-      <p>You dug up all the treasure in <b>${d}</b> digs and scored <b>${S.players[0].score}</b> points. Fewer digs earns more stars.</p>`;
-  } else {
-    const ranked = S.players.slice().sort((a, b) => b.score - a.score);
-    const top = ranked[0].score, winners = ranked.filter(p => p.score === top);
-    const title = winners.length > 1 ? `It's a tie between ${winners.map(w => esc(w.name)).join(" and ")}!` : `${esc(winners[0].name)} wins the harvest!`;
-    body = `<h2>${title}</h2><div class="podium">${ranked.map(pl =>
-      `<div class="chip"><span class="nm" style="color:${pl.color}">${esc(pl.name)}</span><span class="hoard">${pl.hoard.join(" ")}</span><span class="pt">${pl.score}</span></div>`).join("")}</div>`;
-  }
-  app.innerHTML = `
-    <div class="top"><h1>Harvest Hunt</h1><span class="tag">Field cleared</span></div>
-    <div class="card end">${body}
-      <div class="row"><button class="btn" id="again">Play again</button><button class="btn ghost" id="setup">Change players</button></div>
-    </div>`;
-  document.getElementById("again").onclick = startGame;
-  document.getElementById("setup").onclick = () => { const keep = { count: S.count, names: S.names, size: S.size }; S = { ...fresh(), ...keep }; render(); };
-}
-
-function render() { S.phase === "setup" ? renderSetup() : S.phase === "play" ? renderPlay() : renderOver(); }
-
-function start(data) {
-  S = data && data.phase ? { ...data, lock: false } : fresh();
-  window.claude?.hot?.snapshot?.(() => S);
   render();
 }
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+function huntView() {
+  const q = S.q;
+  const cells = [...Array(HN * HN).keys()].map(i => {
+    if (q.found.includes(i)) return `<button class="bale got${i === q.last ? " pop" : ""}" disabled aria-label="Turkey found"><span class="emo">\u{1F983}</span></button>`;
+    if (!q.dug.includes(i)) return `<button class="bale" data-i="${i}" aria-label="Bale ${Math.floor(i / HN) + 1}, ${i % HN + 1}"></button>`;
+    const d = huntDist(i);
+    return `<button class="bale dug" disabled aria-label="${d} away" style="color:var(--${heatOf(d)[0]})">${d}</button>`;
+  }).join("");
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Turkey Hunt</span><span class="tag">Digs <b>${q.digs}</b> &middot; <span class="live">${huntWorth()}</span></span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (HUNT_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="field8">${cells}</div>
+    <div class="hint" aria-live="polite">${q.msg}</div>
+    <div class="legend"><span><i style="background:var(--hot)"></i>1</span><span><i style="background:var(--warm)"></i>2</span><span><i style="background:var(--mild)"></i>3&ndash;4</span><span><i style="background:var(--cold)"></i>5+</span><span>${BIRDS - q.found.length} left</span></div>`;
+  app.querySelectorAll("[data-i]").forEach(b => b.onclick = () => huntDig(+b.dataset.i));
+}
+
+/* ====================================================  round: 7  ===== */
+const EMOJI = [
+  { e: "\u{1F33D}\u{1F35E}", a: "Cornbread" },
+  { e: "\u{1F983}\u{1F37D}️", a: "Turkey dinner" },
+  { e: "\u{1F383}\u{1F967}", a: "Pumpkin pie" },
+  { e: "\u{1F534}\u{1F963}", a: "Cranberry sauce" },
+  { e: "\u{1F954}\u{1F9C8}\u{1F95B}", a: "Mashed potato" },
+  { e: "\u{1F9C5}\u{1F35E}\u{1F33F}", a: "Stuffing" },
+];
+const DECOYS = ["Candied sweet potato", "Leftover sandwich", "Pecan pie", "Green bean casserole", "Carving the turkey", "Roast parsnips"];
+const EMOJI_SECS = 90;
+
+function emojiStart(r) {
+  const rows = shuffle(EMOJI.slice()).map(x => ({ ...x, word: null }));
+  const words = shuffle([...rows.map(x => x.a), ...shuffle(DECOYS.slice()).slice(0, 2)]);
+  S.q = { r, rows, words, ms: EMOJI_SECS * 1000, sel: 0 };
+  S.view = "emoji";
+  render();
+  emojiTick();
+}
+function emojiTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (EMOJI_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); emojiEnd(); }
+  }, 250);
+}
+function emojiEnd() {
+  const q = S.q;
+  stopAll();
+  const right = q.rows.filter(x => x.word === x.a).length;
+  finishRound(q.r.n, 100 * right / q.rows.length, { right, of: q.rows.length });
+}
+// drag a word onto a row, with the taps above still working for anyone who prefers them
+function wireWordDrag() {
+  const q = S.q;
+  const ghost = ghostEl();
+  ghost.className = "dragtile wide";
+  ghost.hidden = true;
+  const rows = [...app.querySelectorAll(".pslot")];
+  app.querySelectorAll("[data-w], .pslot.full").forEach(el => {
+    el.addEventListener("pointerdown", e => {
+      const word = el.dataset.w != null ? el.dataset.w : q.rows[+el.dataset.row].word;
+      if (!word) return;
+      const from = el.dataset.w != null ? null : +el.dataset.row;
+      let moved = false;
+      el.setPointerCapture(e.pointerId);
+      const move = ev => {
+        if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 8) return;
+        moved = true;
+        ghost.hidden = false;
+        ghost.textContent = word;
+        ghost.style.left = ev.clientX + "px";
+        ghost.style.top = ev.clientY + "px";
+        rows.forEach(s => {
+          const r = s.getBoundingClientRect();
+          s.classList.toggle("over", ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom);
+        });
+      };
+      const up = ev => {
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointercancel", up);
+        ghost.hidden = true;
+        rows.forEach(s => s.classList.remove("over"));
+        if (!moved) return;                       // a tap: the click handlers deal with it
+        const hit = rows.find(s => {
+          const r = s.getBoundingClientRect();
+          return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom;
+        });
+        if (from != null) q.rows[from].word = null;
+        if (hit) {
+          const i = +hit.dataset.row;
+          q.rows[i].word = word;
+          const nxt = q.rows.findIndex(x => !x.word);
+          q.sel = nxt < 0 ? -1 : nxt;
+        }
+        render();
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+    });
+  });
+}
+
+function emojiView() {
+  const q = S.q;
+  const taken = q.rows.map(x => x.word).filter(Boolean);
+  const pool = q.words.filter(w => !taken.includes(w));
+  const full = q.rows.every(x => x.word);
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Emoji Feast</span><span class="tag">${taken.length} / ${q.rows.length} placed</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (EMOJI_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="pairs">${q.rows.map((x, i) => `
+      <div class="pair${i === q.sel && !x.word ? " sel" : ""}">
+        <span class="pemo">${x.e}</span>
+        <button class="pslot${x.word ? " full" : ""}" data-row="${i}">${x.word ? esc(x.word) : (i === q.sel ? "Pick a word&hellip;" : "&mdash;")}</button>
+      </div>`).join("")}</div>
+    <div class="wordpool">${pool.map(w => `<button class="wchip" data-w="${esc(w)}">${esc(w)}</button>`).join("") || `<span class="muted">All six placed.</span>`}</div>
+    <button class="btn" id="submit"${full ? "" : " disabled"}>${full ? "Submit" : "Place all six to submit"}</button>`;
+  app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
+    // into the row you picked, or the next empty one
+    let i = q.rows[q.sel] && !q.rows[q.sel].word ? q.sel : q.rows.findIndex(x => !x.word);
+    if (i < 0) return;
+    q.rows[i].word = b.dataset.w;
+    const nxt = q.rows.findIndex(x => !x.word);
+    q.sel = nxt < 0 ? -1 : nxt;
+    render();
+  });
+  app.querySelectorAll("[data-row]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.row;
+    if (q.rows[i].word) { q.rows[i].word = null; q.sel = i; }
+    else q.sel = i;
+    render();
+  });
+  document.getElementById("submit").onclick = () => emojiEnd();
+  wireWordDrag();
+}
+
+/* ====================================================  round: 8  ===== */
+const FW_WORDS = ["TURKEY", "PUMPKIN", "NOVEMBER", "THANKFUL", "FEAST", "PARADE", "AUTUMN", "GOBBLE"];
+const FW_N = 10, FW_SECS = 180;
+const DIRS8 = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+
+function buildGrid(words, N) {
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const g = Array.from({ length: N }, () => Array(N).fill(""));
+    let ok = true;
+    for (const w of shuffle(words.slice())) {
+      let placed = false;
+      for (let t = 0; t < 400 && !placed; t++) {
+        const [dr, dc] = DIRS8[Math.floor(Math.random() * 8)];
+        const r0 = Math.floor(Math.random() * N), c0 = Math.floor(Math.random() * N);
+        const r1 = r0 + dr * (w.length - 1), c1 = c0 + dc * (w.length - 1);
+        if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
+        let fits = true;
+        for (let i = 0; i < w.length; i++) {
+          const ch = g[r0 + dr * i][c0 + dc * i];
+          if (ch && ch !== w[i]) { fits = false; break; }
+        }
+        if (!fits) continue;
+        for (let i = 0; i < w.length; i++) g[r0 + dr * i][c0 + dc * i] = w[i];
+        placed = true;
+      }
+      if (!placed) { ok = false; break; }
+    }
+    if (!ok) continue;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!g[r][c]) g[r][c] = A[Math.floor(Math.random() * 26)];
+    return g;
+  }
+  return null;
+}
+function fwStart(r) {
+  const g = buildGrid(FW_WORDS, FW_N);
+  S.q = { r, g, found: [], hits: new Set(), a: null, bsel: null, ms: FW_SECS * 1000, bad: false };
+  S.view = "findword";
+  render();
+  fwTick();
+}
+function fwTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (FW_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); fwEnd(); }
+  }, 250);
+}
+function fwEnd() {
+  const q = S.q;
+  stopAll();
+  finishRound(q.r.n, 100 * q.found.length / FW_WORDS.length, { found: q.found.length, of: FW_WORDS.length });
+}
+// the straight run of cells between two points, or null if it isn't straight
+function fwLine(a, b) {
+  const r0 = Math.floor(a / FW_N), c0 = a % FW_N, r1 = Math.floor(b / FW_N), c1 = b % FW_N;
+  const dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0);
+  const len = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0)) + 1;
+  if (!(r0 === r1 || c0 === c1 || Math.abs(r1 - r0) === Math.abs(c1 - c0))) return null;
+  const out = [];
+  for (let i = 0; i < len; i++) out.push((r0 + dr * i) * FW_N + (c0 + dc * i));
+  return out;
+}
+function fwTry(a, b) {
+  const q = S.q;
+  const line = fwLine(a, b);
+  q.a = null; q.bsel = null;
+  if (!line || line.length < 3) { render(); return; }
+  const s = line.map(i => q.g[Math.floor(i / FW_N)][i % FW_N]).join("");
+  const hit = FW_WORDS.find(w => !q.found.includes(w) && (w === s || w === [...s].reverse().join("")));
+  if (hit) {
+    q.found.push(hit);
+    line.forEach(i => q.hits.add(i));
+    q.bad = false;
+    if (q.found.length === FW_WORDS.length) { render(); later(() => fwEnd(), 700); return; }
+  } else q.bad = true;
+  render();
+  if (q.bad) later(() => { if (S.q === q) { q.bad = false; render(); } }, 400);
+}
+function fwView() {
+  const q = S.q;
+  const preview = q.a != null && q.bsel != null ? (fwLine(q.a, q.bsel) || []) : (q.a != null ? [q.a] : []);
+  const cells = [];
+  for (let i = 0; i < FW_N * FW_N; i++) {
+    const cls = (q.hits.has(i) ? " hit" : "") + (preview.includes(i) ? " pick" : "");
+    cells.push(`<button class="fwc${cls}" data-c="${i}">${q.g[Math.floor(i / FW_N)][i % FW_N]}</button>`);
+  }
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Find a Word</span><span class="tag">${q.found.length} / ${FW_WORDS.length}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (FW_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="fwgrid${q.bad ? " bad" : ""}" id="fwg">${cells.join("")}</div>
+    <div class="fwlist">${FW_WORDS.map(w => `<span class="fww${q.found.includes(w) ? " got" : ""}">${w}</span>`).join("")}</div>`;
+  const grid = document.getElementById("fwg");
+  const cellAt = e => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    return el && el.dataset && el.dataset.c != null ? +el.dataset.c : null;
+  };
+  // Repaint the selection by hand. Re-rendering mid-drag would replace the
+  // grid element under the pointer and the drag would die on the first move.
+  const paint = () => {
+    const line = q.a != null && q.bsel != null ? (fwLine(q.a, q.bsel) || [q.a]) : [];
+    app.querySelectorAll("[data-c]").forEach(el => el.classList.toggle("pick", line.includes(+el.dataset.c)));
+  };
+  // One pointer flow handles both dragging across a word and tapping its first
+  // and last letter. A separate click handler fought with this and broke tapping.
+  let dragging = false, startedAnchor = false;
+  grid.addEventListener("pointerdown", e => {
+    const c = cellAt(e);
+    if (c == null) return;
+    dragging = true;
+    grid.setPointerCapture(e.pointerId);
+    startedAnchor = q.a == null;
+    if (startedAnchor) q.a = c;
+    q.bsel = c;
+    paint();
+  });
+  grid.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const c = cellAt(e);
+    if (c == null || c === q.bsel) return;
+    q.bsel = c;
+    paint();
+  });
+  const up = e => {
+    if (!dragging) return;
+    dragging = false;
+    const c = cellAt(e) ?? q.bsel;
+    if (c != null && c !== q.a) fwTry(q.a, c);         // dragged across, or tapped the far end
+    else if (!startedAnchor) { q.a = null; q.bsel = null; paint(); }   // tapped it again: cancel
+    else { q.bsel = q.a; paint(); }                   // first letter chosen, waiting for the last
+  };
+  grid.addEventListener("pointerup", up);
+  grid.addEventListener("pointercancel", up);
+}
+
+/* ====================================================  round: 9  ===== */
+// Twelve possible changes; each player gets six of them, so shouting
+// "the candle!" across the room only helps half the time.
+const SPOT_DIFFS = [
+  { id: "hat",     x: 180, y: 95,  r: 20 },   // the carver's hat
+  { id: "hatcol",  x: 100, y: 95,  r: 20 },   // the left guest's hat
+  { id: "leg",     x: 212, y: 142, r: 18 },   // the turkey's second drumstick
+  { id: "shoe",    x: 172, y: 194, r: 16 },   // the child's other shoe
+  { id: "flame",   x: 289, y: 104, r: 18 },
+  { id: "salt",    x: 265, y: 140, r: 15 },
+  { id: "leaf",    x: 22,  y: 147, r: 16 },
+  { id: "glass",   x: 134, y: 124, r: 18 },
+  { id: "bread",   x: 112, y: 141, r: 18 },
+  { id: "berries", x: 240, y: 140, r: 20 },
+  { id: "candle",  x: 47,  y: 124, r: 16 },
+  { id: "cloth",   x: 60,  y: 176, r: 34 },
+];
+const SPOT_SECS = 70, SPOT_N = 6;
+
+// Differences are deliberately small. Swapping whole objects in and out made
+// the round a gift; most of these are shades, levels and a few millimetres.
+function spotScene(mods, found, tag) {
+  const on = k => mods.includes(k);
+  const person = (x, hat, hatFill) => `
+    <rect x="${x - 14}" y="113" width="28" height="40" rx="12" fill="#6E7F63"/>
+    <circle cx="${x}" cy="103" r="10" fill="#D8A878"/>
+    ${hat === "pilgrim" ? `<rect x="${x - 13}" y="92" width="26" height="3.4" rx="1.5" fill="${hatFill}"/><rect x="${x - 7}" y="82" width="14" height="11" rx="2" fill="${hatFill}"/><rect x="${x - 7}" y="88" width="14" height="3" fill="#E8DFC8"/>` : ""}
+    ${hat === "cap" ? `<path d="M${x - 10} 94 a10 10 0 0 1 20 0z" fill="${hatFill}"/><rect x="${x - 2}" y="92" width="15" height="3" rx="1.5" fill="${hatFill}"/>` : ""}`;
+  const glass = (cx, cy, full) => `<path d="M${cx - 7} ${cy - 18} L${cx + 7} ${cy - 18} L${cx + 4} ${cy - 2} L${cx - 4} ${cy - 2} Z" fill="#CBD8DE" opacity=".9"/>
+    <rect x="${cx - 1}" y="${cy - 3}" width="2" height="8" fill="#CBD8DE"/><ellipse cx="${cx}" cy="${cy + 5}" rx="6" ry="2" fill="#CBD8DE"/>
+    <path d="M${cx - (full ? 6 : 5.2)} ${cy - (full ? 13 : 9)} L${cx + (full ? 6 : 5.2)} ${cy - (full ? 13 : 9)} L${cx + 4.3} ${cy - 4} L${cx - 4.3} ${cy - 4} Z" fill="#8C2F43"/>`;
+  const candle = (x, lit, h) => `<rect x="${x}" y="${144 - h}" width="6" height="${h}" rx="2" fill="#F0E6CE"/>
+    ${lit ? `<ellipse cx="${x + 3}" cy="${138 - h}" rx="3.4" ry="6" fill="#F2A52C"/><ellipse cx="${x + 3}" cy="${139 - h}" rx="1.5" ry="3" fill="#FFE9A8"/>` : ""}`;
+  const cloth = on("cloth") ? "#EAE3CE" : "#F2EEE1";
+  const rings = found.map(id => { const d = SPOT_DIFFS.find(x => x.id === id);
+    return `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="none" stroke="#2E9E64" stroke-width="3"/>`; }).join("");
+  return `<svg viewBox="0 78 320 126" class="scene" data-scene="${tag}" aria-label="A Thanksgiving table with guests">
+    <rect x="0" y="78" width="320" height="126" fill="#B8CBA8"/>
+    ${person(100, "pilgrim", on("hatcol") ? "#4C4133" : "#2E2A22")}
+    ${person(180, on("hat") ? "none" : "pilgrim", "#2E2A22")}
+    ${person(260, "cap", "#8C4A3C")}
+    <rect x="8" y="150" width="304" height="13" rx="4" fill="#8A5A33"/>
+    <rect x="8" y="163" width="304" height="26" fill="${cloth}"/>
+    <path d="M8 189 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 20 0"
+      fill="none" stroke="${cloth}" stroke-width="9"/>
+    <rect x="160" y="186" width="7" height="11" rx="3" fill="#D8A878"/>
+    <rect x="176" y="186" width="7" height="11" rx="3" fill="#D8A878"/>
+    <ellipse cx="163" cy="198" rx="7" ry="3.4" fill="#44506B"/>
+    ${on("shoe") ? "" : `<ellipse cx="179" cy="198" rx="7" ry="3.4" fill="#44506B"/>`}
+    ${candle(44, true, on("candle") ? 31 : 36)}
+    ${candle(286, !on("flame"), 36)}
+    ${on("leaf") ? "" : `<path d="M14 149 q10 -9 18 -2 q-9 9 -18 2z" fill="#B4762A"/>`}
+    <path d="M52 142 a22 11 0 0 1 44 0z" fill="#D79A3F"/><ellipse cx="74" cy="142" rx="22" ry="4.5" fill="#B9772B"/>
+    <ellipse cx="${on("bread") ? 118 : 112}" cy="141" rx="13" ry="8" fill="#D7A463"/>
+    <path d="M${on("bread") ? 109 : 103} 139 q9 -4 18 0" stroke="#B9843F" stroke-width="1.5" fill="none"/>
+    ${glass(134, 124, !on("glass"))}
+    <ellipse cx="180" cy="150" rx="40" ry="9" fill="#EFEADB"/>
+    <ellipse cx="180" cy="134" rx="31" ry="15" fill="#B9772B"/>
+    <ellipse cx="180" cy="130" rx="19" ry="7.5" fill="#CE8E3D"/>
+    <ellipse cx="152" cy="142" rx="7" ry="4" fill="#A66524"/>
+    ${on("leg") ? "" : `<ellipse cx="208" cy="142" rx="7" ry="4" fill="#A66524"/>`}
+    <ellipse cx="240" cy="142" rx="18" ry="7" fill="#EFEADB"/>
+    <ellipse cx="235" cy="139" rx="5" ry="4" fill="${on("berries") ? "#93382F" : "#A8322F"}"/>
+    <ellipse cx="244" cy="138" rx="5" ry="4" fill="${on("berries") ? "#A54438" : "#BC3E35"}"/>
+    <ellipse cx="240" cy="143" rx="5" ry="4" fill="${on("berries") ? "#82302B" : "#93282A"}"/>
+    ${on("salt") ? "" : `<rect x="262" y="134" width="7" height="14" rx="2" fill="#F4F1E6"/><rect x="262" y="134" width="7" height="4" rx="2" fill="#C9C3B0"/>`}
+    ${rings}
+  </svg>`;
+}
+
+function spotStart(r) {
+  S.q = { r, mods: shuffle(SPOT_DIFFS.slice()).slice(0, SPOT_N).map(d => d.id), found: [], ms: SPOT_SECS * 1000, flash: null };
+  S.view = "spot";
+  render();
+  spotTick();
+}
+function spotTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (SPOT_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); spotEnd(); }
+  }, 250);
+}
+function spotEnd() {
+  const q = S.q;
+  stopAll();
+  finishRound(q.r.n, 100 * q.found.length / SPOT_N, { found: q.found.length, of: SPOT_N });
+}
+function spotTap(sx, sy) {
+  const q = S.q;
+  const hit = q.mods.filter(id => !q.found.includes(id))
+    .map(id => SPOT_DIFFS.find(d => d.id === id))
+    .find(d => Math.hypot(d.x - sx, d.y - sy) <= d.r);
+  if (hit) {
+    q.found.push(hit.id);
+    if (q.found.length === SPOT_N) { render(); later(() => spotEnd(), 700); return; }
+    render();
+  } else {
+    q.ms = Math.max(250, q.ms - 5000);          // a wrong tap costs five seconds
+    q.flash = Date.now();
+    render();
+    later(() => { if (S.q === q) { q.flash = null; render(); } }, 350);
+  }
+}
+function spotView() {
+  const q = S.q;
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Spot the Difference</span><span class="tag"><span class="live">${q.found.length}</span> / ${SPOT_N}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (SPOT_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="scenes${q.flash ? " miss" : ""}">
+      ${spotScene([], q.found, "a")}
+      ${spotScene(q.mods, q.found, "b")}
+    </div>
+    <p class="muted" style="font-size:.86rem;text-align:center">Tap a difference on either picture. A wrong tap costs five seconds.</p>`;
+  app.querySelectorAll(".scene").forEach(svg => {
+    svg.addEventListener("pointerdown", e => {
+      const b = svg.getBoundingClientRect();
+      spotTap((e.clientX - b.left) / b.width * 320, 78 + (e.clientY - b.top) / b.height * 126);
+    });
+  });
+}
+
+/* ===================================================  round: 10  =====
+   Murdoku. Four rules, and the generator proves each puzzle before it is
+   shown: exactly one legal arrangement, exactly one culprit, and every
+   suspect named in at least one clue.                                    */
+const MN = 5;
+const COLS = ["A", "B", "C", "D", "E"];
+const SUSPECTS = ["Mary", "Lucas", "Jackson", "Harrison"];
+const MROOMS = [
+  { id: 0, name: "the kitchen",     cells: [] },
+  { id: 1, name: "the dining room", cells: [] },
+  { id: 2, name: "the pantry",      cells: [] },
+  { id: 3, name: "the garden",      cells: [] },
+];
+const roomOf = i => { const r = Math.floor(i / MN), c = i % MN; return (r < 2 ? 0 : 2) + (c < 2 ? 0 : 1); };
+const OBJECTS = [
+  { i: 0 * MN + 0, n: "the oven",         e: "\u{1F525}" },
+  { i: 1 * MN + 3, n: "the dining table", e: "\u{1F37D}️" },
+  { i: 3 * MN + 1, n: "the armchair",     e: "\u{1FA91}" },
+  { i: 4 * MN + 4, n: "River the dog",    e: "\u{1F415}" },
+];
+const OBJSET = new Set(OBJECTS.map(o => o.i));
+const cellName = i => COLS[i % MN] + (Math.floor(i / MN) + 1);
+const rowOf = i => Math.floor(i / MN), colOf = i => i % MN;
+const nextTo = (a, b) => Math.abs(rowOf(a) - rowOf(b)) + Math.abs(colOf(a) - colOf(b)) === 1;
+const mlabel = n => n === "TURKEY" ? "the turkey" : n;
+
+// every legal arrangement, given where the turkey was found
+function murAll(tcell) {
+  const pos = { TURKEY: tcell };
+  const usedR = new Set([rowOf(tcell)]), usedC = new Set([colOf(tcell)]);
+  const out = [];
+  (function rec(k) {
+    if (k === SUSPECTS.length) { out.push(Object.assign({}, pos)); return; }
+    for (let r = 0; r < MN; r++) {
+      if (usedR.has(r)) continue;
+      for (let c = 0; c < MN; c++) {
+        if (usedC.has(c)) continue;
+        const cell = r * MN + c;
+        if (OBJSET.has(cell)) continue;
+        pos[SUSPECTS[k]] = cell; usedR.add(r); usedC.add(c);
+        rec(k + 1);
+        usedR.delete(r); usedC.delete(c);
+      }
+    }
+    delete pos[SUSPECTS[k]];
+  })(0);
+  return out;
+}
+
+// Only plain positional statements: a room, a row, a column, or being
+// directly beside or above/below something you can see on the board.
+function murClues(pos) {
+  const all = Object.keys(pos);
+  const inRoom = (p, rm) => all.filter(n => roomOf(p[n]) === rm).length;
+  const out = [];
+  const add = (who, text, test) => out.push({ who, text: `${who}: "${text}"`, test });
+  for (const h of SUSPECTS) {
+    const me = pos[h];
+    add(h, `I was in ${MROOMS[roomOf(me)].name}.`, p => roomOf(p[h]) === roomOf(me));
+    add(h, `I was in row ${rowOf(me) + 1}.`, p => rowOf(p[h]) === rowOf(me));
+    add(h, `I was in column ${COLS[colOf(me)]}.`, p => colOf(p[h]) === colOf(me));
+    if (inRoom(pos, roomOf(me)) === 1)
+      add(h, `I was the only one in ${MROOMS[roomOf(me)].name}.`, p => inRoom(p, roomOf(p[h])) === 1 && roomOf(p[h]) === roomOf(me));
+    const things = [...OBJECTS.map(o => ({ n: o.n, i: o.i })), ...all.filter(o => o !== h).map(o => ({ n: mlabel(o), key: o }))];
+    for (const t of things) {
+      const at = t.key ? pos[t.key] : t.i;
+      const cellOf = p => t.key ? p[t.key] : t.i;
+      if (rowOf(me) === rowOf(at) + 1 && colOf(me) === colOf(at))
+        add(h, `I was directly below ${t.n}.`, p => rowOf(p[h]) === rowOf(cellOf(p)) + 1 && colOf(p[h]) === colOf(cellOf(p)));
+      if (rowOf(me) === rowOf(at) - 1 && colOf(me) === colOf(at))
+        add(h, `I was directly above ${t.n}.`, p => rowOf(p[h]) === rowOf(cellOf(p)) - 1 && colOf(p[h]) === colOf(cellOf(p)));
+      if (colOf(me) === colOf(at) + 1 && rowOf(me) === rowOf(at))
+        add(h, `I was directly to the right of ${t.n}.`, p => colOf(p[h]) === colOf(cellOf(p)) + 1 && rowOf(p[h]) === rowOf(cellOf(p)));
+      if (colOf(me) === colOf(at) - 1 && rowOf(me) === rowOf(at))
+        add(h, `I was directly to the left of ${t.n}.`, p => colOf(p[h]) === colOf(cellOf(p)) - 1 && rowOf(p[h]) === rowOf(cellOf(p)));
+      if (nextTo(me, at))
+        add(h, `I was right next to ${t.n}.`, p => nextTo(p[h], cellOf(p)));
+      if (!t.key && roomOf(me) === roomOf(t.i))
+        add(h, `${t.n[0].toUpperCase() + t.n.slice(1)} was in the room with me.`, p => roomOf(p[h]) === roomOf(t.i));
+    }
+    for (const o of all) if (o !== h && roomOf(pos[o]) === roomOf(me))
+      add(h, `I was in the same room as ${mlabel(o)}.`, p => roomOf(p[h]) === roomOf(p[o]));
+  }
+  return out;
+}
+
+function murLayout() {
+  const rows = shuffle([...Array(MN).keys()]);
+  const used = new Set(), out = [];
+  const rec = k => {
+    if (k === MN) return true;
+    for (const c of shuffle([...Array(MN).keys()])) {
+      if (used.has(c)) continue;
+      const cell = rows[k] * MN + c;
+      if (OBJSET.has(cell)) continue;
+      used.add(c); out.push(cell);
+      if (rec(k + 1)) return true;
+      used.delete(c); out.pop();
+    }
+    return false;
+  };
+  return rec(0) ? out : null;
+}
+
+function murGenerate() {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const cells = murLayout();
+    if (!cells) continue;
+    const who = shuffle(["TURKEY", ...SUSPECTS]);
+    const pos = {};
+    who.forEach((n, k) => pos[n] = cells[k]);
+    // rule four: exactly one suspect shares the victim's room
+    const withTurkey = SUSPECTS.filter(s => roomOf(pos[s]) === roomOf(pos.TURKEY));
+    if (withTurkey.length !== 1) continue;
+
+    const pool = shuffle(murClues(pos));
+    const picked = [];
+    let live = murAll(pos.TURKEY);
+    while (live.length > 1 && picked.length < 7) {
+      let best = null, bestLive = null;
+      for (const cl of pool) {
+        if (picked.includes(cl)) continue;
+        const nxt = live.filter(a => cl.test(a));
+        if (nxt.length < (bestLive ? bestLive.length : live.length)) { best = cl; bestLive = nxt; }
+      }
+      if (!best) break;
+      picked.push(best); live = bestLive;
+    }
+    if (live.length !== 1) continue;
+    // nobody should be left without a clue of their own
+    for (const s of SUSPECTS) {
+      if (picked.some(c => c.who === s)) continue;
+      const mine = pool.find(c => c.who === s && !picked.includes(c));
+      if (mine) picked.push(mine);
+    }
+    if (!SUSPECTS.every(s => picked.some(c => c.who === s))) continue;
+    // prove it one last time, with the clues exactly as the player will see them
+    if (murAll(pos.TURKEY).filter(a => picked.every(c => c.test(a))).length !== 1) continue;
+    return { pos, killer: withTurkey[0], clues: shuffle(picked.map(c => c.text)) };
+  }
+  return null;
+}
+
+function murStart(r) {
+  S.q = { r, g: murGenerate(), place: {}, sel: SUSPECTS[0], accuse: null, started: Date.now(), reveal: false };
+  S.view = "murdoku";
+  render();
+}
+function murEnd() {
+  const q = S.q;
+  stopAll();
+  const right = SUSPECTS.filter(s => q.place[s] === q.g.pos[s]).length;
+  const got = q.accuse === q.g.killer;
+  finishRound(q.r.n, right * 15 + (got ? 40 : 0), { placed: right, culprit: got });
+}
+function murTap(cell) {
+  const q = S.q;
+  if (OBJSET.has(cell) || cell === q.g.pos.TURKEY) return;
+  const sitting = SUSPECTS.find(s => q.place[s] === cell);
+  if (sitting) { delete q.place[sitting]; q.sel = sitting; render(); return; }
+  if (!q.sel) return;
+  q.place[q.sel] = cell;
+  q.sel = SUSPECTS.find(s => q.place[s] == null) || q.sel;
+  render();
+}
+function murView() {
+  const q = S.q, g = q.g;
+  if (!g) {
+    app.innerHTML = `<div class="card"><h2>Round ${q.r.n}</h2><p>Couldn't build a case. Tap to try again.</p><button class="btn" id="again">Try again</button></div>`;
+    document.getElementById("again").onclick = () => murStart(q.r);
+    return;
+  }
+  const head = `<tr><th></th>${COLS.map(c => `<th>${c}</th>`).join("")}</tr>`;
+  let body = "";
+  for (let r = 0; r < MN; r++) {
+    body += `<tr><th>${r + 1}</th>`;
+    for (let c = 0; c < MN; c++) {
+      const i = r * MN + c;
+      const o = OBJECTS.find(x => x.i === i);
+      const who = SUSPECTS.find(s => q.place[s] === i);
+      const isT = g.pos.TURKEY === i;
+      const edges = (c === 1 ? " redge" : "") + (r === 1 ? " bedge" : "");
+      body += `<td class="mc r${roomOf(i)}${edges}"><button class="mcell" data-m="${i}" ${o || isT ? "disabled" : ""} aria-label="${cellName(i)}">
+        ${isT ? `<span class="tok vict">\u{1F983}</span>` : o ? `<span class="fu">${o.e}</span>` : who ? `<span class="tok">${esc(who[0])}</span>` : `<span class="dot">&middot;</span>`}
+      </button></td>`;
+    }
+    body += `</tr>`;
+  }
+  const placed = SUSPECTS.filter(s => q.place[s] != null).length;
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Who Stole the Turkey</span><span class="tag">${placed} / 4 placed</span></div>
+    <div class="mrules">
+      <b>One person in every row and every column.</b> Every statement is true.
+      <b>Whoever ends up sharing a room with the turkey took it.</b>
+      Next to, above and below mean straight up, down, left or right &mdash; never diagonally.
+    </div>
+    <div class="clues">${g.clues.map(c => `<div>${esc(c)}</div>`).join("")}</div>
+    <div class="mtray">${SUSPECTS.map(s => `<button class="mchip${q.sel === s ? " on" : ""}${q.place[s] != null ? " done" : ""}" data-s="${s}">
+      <span class="tok">${esc(s[0])}</span>${s}</button>`).join("")}</div>
+    <table class="mgrid">${head}${body}</table>
+    <div class="mkey">${MROOMS.map(r2 => `<span><i class="k r${r2.id}"></i>${r2.name.replace("the ", "")}</span>`).join("")}
+      ${OBJECTS.map(o => `<span>${o.e} ${o.n.replace("the ", "")}</span>`).join("")}</div>
+    <div class="accuse">
+      <div class="tag">Who stole it?</div>
+      <div class="arow">${SUSPECTS.map(s => `<button class="abtn${q.accuse === s ? " on" : ""}" data-a="${s}">${s}</button>`).join("")}</div>
+    </div>
+    <div class="row"><button class="btn" id="msubmit"${q.accuse ? "" : " disabled"} style="flex:1">${q.accuse ? "Accuse " + esc(q.accuse) : "Name someone to finish"}</button>
+      <button class="btn ghost" id="mreset">Reset</button></div>
+    <p class="muted" style="font-size:.84rem;text-align:center">No clock on this one. Each correct position is 15, naming the thief is 40.</p>`;
+  app.querySelectorAll("[data-m]").forEach(b => b.onclick = () => murTap(+b.dataset.m));
+  app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { q.sel = b.dataset.s; render(); });
+  app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { q.accuse = b.dataset.a; render(); });
+  document.getElementById("mreset").onclick = () => { q.place = {}; q.sel = SUSPECTS[0]; render(); };
+  document.getElementById("msubmit").onclick = () => { if (q.accuse) murEnd(); };
+}
+
+/* =================================================  host / TV  ======= */
+let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false, MODE = "ready";
+// Medals, not scores: gold 10, silver 5, bronze 3, awarded each round.
+const MEDAL = { 1: 10, 2: 5, 3: 3 };
+const MEDAL_ICON = { 1: "\u{1F947}", 2: "\u{1F948}", 3: "\u{1F949}" };
+const ptot = p => Object.values(p.s || {}).reduce((a, m) => a + (MEDAL[m] || 0), 0);
+const played = n => BOARD.some(p => p.s && p.s[n] != null);
+
+function boardView() {
+  const rows = BOARD.slice().sort((a, b) => ptot(b) - ptot(a));
+  const lead = rows[0], second = rows[1];
+  const marks = ["\u{1F947}", "\u{1F948}", "\u{1F949}"];
+  app.innerHTML = `
+    <div class="board">
+      ${mast("Standings")}
+      <p class="hosts">Hosted by <b>Lucas</b> and <b>Mary</b></p>
+      ${rows.length ? `
+      <div class="tablewrap">
+        <table class="grid">
+          <thead><tr>
+            <th class="pos"></th><th class="who">Player</th>
+            ${ROUNDS.map(r => `<th class="${r.n === ENTRY ? "open" : played(r.n) ? "played" : ""}" title="${esc(r.name)}">${r.n}</th>`).join("")}
+            <th class="tot">Total</th></tr></thead>
+          <tbody>${rows.map((p, i) => `
+            <tr${i === 0 && ptot(p) > 0 ? ' class="lead"' : ""}>
+              <td class="pos">${ptot(p) > 0 ? (marks[i] || i + 1) : ""}</td>
+              <td class="who">${esc(p.nm)}</td>
+              ${ROUNDS.map(r => {
+                const m = p.s && p.s[r.n];
+                const open = r.n === ENTRY;
+                if (open && MODE === "medals")
+                  return `<td class="opencol"><button class="rtick medal${m ? " won" : ""}" data-med="${BOARD.indexOf(p)}" aria-label="${esc(p.nm)} medal">${m ? MEDAL_ICON[m] : ""}</button></td>`;
+                if (open && !m)
+                  return `<td class="opencol"><button class="rtick${p.ready ? " on" : ""}" data-rdy="${BOARD.indexOf(p)}" aria-pressed="${!!p.ready}" aria-label="${esc(p.nm)} ready">${p.ready ? "✓" : ""}</button></td>`;
+                if (m) return `<td class="${open ? "opencol" : ""}"><span class="med">${MEDAL_ICON[m]}</span></td>`;
+                return `<td class="${open ? "opencol" : ""}"><span class="dash">&middot;</span></td>`;
+              }).join("")}
+              <td class="tot">${ptot(p)}</td>
+            </tr>`).join("")}</tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <span class="tag">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}</span>
+        <button class="btn ghost${MODE === "ready" ? " sel" : ""}" data-mode="ready">Ready check</button>
+        <button class="btn ghost${MODE === "medals" ? " sel" : ""}" data-mode="medals">Medals</button>
+      </div>
+      <div class="row">
+        ${MODE === "ready" ? `<span class="tag">${BOARD.filter(p => p.ready).length} of ${BOARD.length} ready</span>
+          ${BOARD.length && BOARD.every(p => p.ready) ? `<button class="btn gold" id="countin" style="width:auto">Count everyone in</button>` : ""}
+          ${BOARD.some(p => p.ready) ? `<button class="btn ghost" id="clearready">Clear ticks</button>` : ""}`
+        : `<span class="tag">Tap first, second, then third &mdash; 10, 5 and 3</span>
+          ${BOARD.some(p => p.s && p.s[ENTRY]) ? `<button class="btn ghost" id="clearmed">Clear round</button>` : ""}`}
+      </div>
+      ${lead && second && ptot(lead) > 0 ? `<p class="lede">${ptot(lead) === ptot(second)
+        ? `<b>${esc(lead.nm)}</b> and <b>${esc(second.nm)}</b> are level on ${ptot(lead)}.`
+        : `<b>${esc(lead.nm)}</b> leads on ${ptot(lead)}, ${ptot(lead) - ptot(second)} clear of ${esc(second.nm)}.`}</p>` : ""}
+      ` : `<p class="muted">Add everyone who's playing, then put their scores in as each round finishes.</p>`}
+
+      <details id="dp" ${OPEN_P ? "open" : ""}>
+        <summary>Players</summary>
+        <div class="addrow" style="margin-top:12px">
+          <input id="bn" placeholder="Name" maxlength="16" autocomplete="off" enterkeyhint="done">
+          <button class="btn" id="badd" style="grid-column:span 2">Add player</button>
+        </div>
+        ${rows.length ? `<div class="chips">${BOARD.map(p => `<span class="chip">${esc(p.nm)}<button data-rm="${esc(p.nm)}" aria-label="Remove ${esc(p.nm)}">&#10005;</button></span>`).join("")}</div>` : ""}
+      </details>
+
+      ${BOARD.length ? `
+      <details id="ds" ${OPEN_S ? "open" : ""}>
+        <summary>Which round is open</summary>
+        <div class="rsel">${ROUNDS.map(r => `<button class="${r.n === ENTRY ? "on" : ""}${played(r.n) ? " full" : ""}" data-r="${r.n}">${r.n}</button>`).join("")}</div>
+        <p class="muted" style="font-size:.86rem;margin:8px 0 0">Round ${ENTRY}: ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}. Ready ticks show in this column.</p>
+      </details>` : ""}
+
+      <div class="row end" style="margin-top:14px">
+        <label class="modesw"><input type="checkbox" id="prac"${PRACTICE ? " checked" : ""}> Practice mode on this phone</label>
+        <button class="btn ghost" id="back">Back to the game</button>
+      </div>
+      <p class="muted" style="font-size:.82rem;margin-top:8px">Practice mode lets this phone replay rounds. Leave it off on the night: one run each, no second goes.</p>
+    </div>`;
+
+  const dp = document.getElementById("dp"), ds = document.getElementById("ds");
+  if (dp) dp.ontoggle = () => { OPEN_P = dp.open; };
+  if (ds) ds.ontoggle = () => { OPEN_S = ds.open; };
+  const addP = () => {
+    const nm = document.getElementById("bn").value.trim().slice(0, 16);
+    if (!nm || BOARD.some(p => p.nm.toLowerCase() === nm.toLowerCase())) return;
+    BOARD.push({ nm, s: {}, ready: false }); saveBoard(); FOCUS_P = true; render();
+  };
+  document.getElementById("badd").onclick = addP;
+  document.getElementById("bn").onkeydown = e => { if (e.key === "Enter") addP(); };
+  if (FOCUS_P) { FOCUS_P = false; const f = document.getElementById("bn"); if (f) f.focus(); }
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { BOARD = BOARD.filter(p => p.nm !== b.dataset.rm); saveBoard(); render(); });
+  app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { ENTRY = +b.dataset.r; render(); });
+  app.querySelectorAll("[data-rdy]").forEach(b => b.onclick = () => {
+    const p = BOARD[+b.dataset.rdy];
+    p.ready = !p.ready; saveBoard(); render();
+  });
+  app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { MODE = b.dataset.mode; render(); });
+  app.querySelectorAll("[data-med]").forEach(b => b.onclick = () => {
+    const p = BOARD[+b.dataset.med];
+    p.s = p.s || {};
+    if (p.s[ENTRY]) { delete p.s[ENTRY]; }              // tap again to take it back
+    else {
+      const taken = BOARD.map(x => x.s && x.s[ENTRY]).filter(Boolean);
+      const next = [1, 2, 3].find(m => !taken.includes(m));
+      if (next) p.s[ENTRY] = next;
+    }
+    saveBoard(); render();
+  });
+  const cm = document.getElementById("clearmed");
+  if (cm) cm.onclick = () => { BOARD.forEach(p => { if (p.s) delete p.s[ENTRY]; }); saveBoard(); render(); };
+  const cr = document.getElementById("clearready");
+  if (cr) cr.onclick = () => { BOARD.forEach(p => p.ready = false); saveBoard(); render(); };
+  const ci = document.getElementById("countin");
+  if (ci) ci.onclick = () => {
+    BOARD.forEach(p => p.ready = false); saveBoard();
+    countIn(() => render());
+  };
+  document.getElementById("prac").onchange = e => { setPractice(e.target.checked); render(); };
+  document.getElementById("back").onclick = () => { location.hash = ""; go("home"); };
+}
+
+
+/* ===================================================  live sync  =====
+   Everything the game shares lives in two collections, both prefixed
+   tuc_ so they cannot collide with anything else in the project.
+     tuc_players/<id>   one doc per player: name, ready, r1..r10
+     tuc_game/state     which round the host has open
+   The page works with no network at all: if Firebase is missing or
+   refuses, it falls back to this phone only and says so.          */
+const FB = {
+  cfg: {
+    apiKey: "AIzaSyAAN_Hj4aZ4uvnPWrKIpxwYByrvpaHlSnk",
+    authDomain: "farmtrack-ng.firebaseapp.com",
+    projectId: "farmtrack-ng",
+    storageBucket: "farmtrack-ng.firebasestorage.app",
+    messagingSenderId: "788091836904",
+    appId: "1:788091836904:web:6d88ad2326b39d53a16c5d",
+  },
+  on: false, db: null, uid: null, who: "", err: "",
+};
+const IDKEY = "tuc.id";
+function myId() {
+  try {
+    let v = localStorage.getItem(IDKEY);
+    if (!v) { v = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem(IDKEY, v); }
+    return v;
+  } catch (e) { return "p" + Math.random().toString(36).slice(2, 10); }
+}
+async function fbInit() {
+  if (typeof firebase === "undefined") { FB.err = "offline"; return false; }
+  try {
+    firebase.initializeApp(FB.cfg);
+    FB.db = firebase.firestore();
+    // Sign in if the project offers a way; otherwise carry on with a local id.
+    try {
+      const cred = await firebase.auth().signInAnonymously();
+      FB.uid = cred.user.uid; FB.who = "anonymous";
+    } catch (e) {
+      FB.uid = myId(); FB.who = "no sign-in";
+    }
+    FB.on = true;
+    return true;
+  } catch (e) { FB.err = (e && e.code) || "failed"; return false; }
+}
+const pdoc = () => FB.db.collection("tuc_players").doc(FB.uid);
+async function fbPush(patch) {
+  if (!FB.on) return;
+  try { await pdoc().set(Object.assign({ at: Date.now() }, patch), { merge: true }); }
+  catch (e) { FB.err = (e && e.code) || "write failed"; }
+}
+function fbWatchPlayers(cb) {
+  if (!FB.on) return () => {};
+  return FB.db.collection("tuc_players").onSnapshot(
+    s => cb(s.docs.map(d => Object.assign({ id: d.id }, d.data()))),
+    e => { FB.err = (e && e.code) || "read failed"; cb(null); });
+}
+function fbWatchGame(cb) {
+  if (!FB.on) return () => {};
+  return FB.db.collection("tuc_game").doc("state").onSnapshot(
+    d => cb(d.exists ? d.data() : null), () => cb(null));
+}
+async function fbSetRound(n) {
+  if (!FB.on) return;
+  try { await FB.db.collection("tuc_game").doc("state").set({ round: n, at: Date.now() }, { merge: true }); } catch (e) {}
+}
+
+/* Medals work themselves out: per round, rank by score then by time, and
+   award 10, 5 and 3. Nobody types anything. */
+function medalTable(players) {
+  const out = {};
+  players.forEach(p => out[p.id] = { nm: p.name || "?", ready: !!p.ready, rounds: {}, medals: {}, total: 0 });
+  for (const r of ROUNDS) {
+    const runners = players
+      .map(p => ({ id: p.id, res: p["r" + r.n] }))
+      .filter(x => x.res && typeof x.res.pts === "number")
+      .sort((a, b) => b.res.pts - a.res.pts || (a.res.ms || 0) - (b.res.ms || 0));
+    runners.forEach((x, i) => {
+      out[x.id].rounds[r.n] = x.res;
+      if (i < 3) { out[x.id].medals[r.n] = i + 1; out[x.id].total += MEDAL[i + 1]; }
+    });
+  }
+  return out;
+}
+
+/* ======================================================  render  ===== */
+function render() {
+  const onBoard = (location.hash || "").replace("#", "") === "board";
+  app.classList.toggle("boardmode", onBoard);
+  app.classList.toggle("compact", onBoard && BOARD.length > 6);
+  if (onBoard) return boardView();
+  const v = S.view;
+  if (v === "trivia" && S.q) return triviaView();
+  if (v === "memory" && S.q) return memoryView();
+  if (v === "riddles" && S.q) return riddleView();
+  if (v === "catch" && S.q) return catchView();
+  if (v === "scramble" && S.q) return scramView();
+  if (v === "hunt" && S.q) return huntView();
+  if (v === "emoji" && S.q) return emojiView();
+  if (v === "findword" && S.q) return fwView();
+  if (v === "spot" && S.q) return spotView();
+  if (v === "murdoku" && S.q) return murView();
+  if (v === "between") return betweenScreen();
+  if (v === "final") return finalScreen();
+  if (!S.name) return nameScreen();
+  if (S.at > TOTAL_ROUNDS) return finalScreen();
+  return homeScreen();
+}
+
+function boot() {
+  load(); loadBoard(); loadPractice();
+  window.addEventListener("hashchange", () => { stopAll(); render(); });
+  window.claude?.hot?.snapshot?.(() => ({}));
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot();
 </script>
