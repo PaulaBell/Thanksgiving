@@ -481,13 +481,13 @@ function signInScreen() {
       <h2>Sign in to play</h2>
       <p class="muted">One tap with Google. It puts you on the leaderboard and keeps your scores as you go.</p>
       <button class="btn" id="gsi">Sign in with Google</button>
-      ${FB.err ? `<p class="muted" style="font-size:.85rem">Last attempt: ${esc(FB.err)}</p>` : ""}
+      ${FB.signInErr ? `<p class="muted" style="font-size:.85rem">That didn't work: ${esc(FB.signInErr)}. Try again, or play on this phone.</p>` : ""}
       <button class="btn ghost" id="solo">Play on this phone only</button>
     </div>`;
   document.getElementById("gsi").onclick = async () => {
     const b = document.getElementById("gsi");
     b.disabled = true; b.textContent = "Opening Google…";
-    if (await fbSignIn()) { if (S.name) fbPush({ name: S.name, photo: S.photo || null }); }
+    if (await fbSignIn()) { startWatching(); if (S.name) fbPush({ name: S.name, photo: S.photo || null }); }
     render();
   };
   document.getElementById("solo").onclick = () => { S.solo = true; save(); render(); };
@@ -499,7 +499,7 @@ function nameScreen() {
     <div class="card">
       <h2>Who are you?</h2>
       <p class="muted">First name is plenty${FB.uid ? "" : ". It stays on this phone"}.</p>
-      <input id="nm" value="${esc(S.name || FB.who.split(" ")[0] || "")}" maxlength="16" placeholder="Your name" autocomplete="given-name" enterkeyhint="go">
+      <input id="nm" value="${esc(S.name || NAMEDRAFT || FB.who.split(" ")[0] || "")}" maxlength="16" placeholder="Your name" autocomplete="given-name" enterkeyhint="go">
       <label class="selfiebox">
         <input type="file" accept="image/*" capture="user" id="pic" hidden>
         ${S.photo ? `<img src="${S.photo}" alt="Your selfie" class="selfie">` : `<span class="selfie empty">\u{1F4F7}</span>`}
@@ -513,13 +513,14 @@ function nameScreen() {
   document.getElementById("pic").onchange = async e => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
+    NAMEDRAFT = i.value;                     // redrawing would otherwise lose what they typed
     const d = await shrink(f, 128);
     if (d) { S.photo = d; save(); fbPush({ photo: d }); render(); }
   };
   const ok = () => {
     const v = i.value.trim().slice(0, 16);
     if (!v) return;
-    S.name = v; save();
+    S.name = v; NAMEDRAFT = ""; save();
     fbPush({ name: v, photo: S.photo || null });
     go("home");
   };
@@ -2139,7 +2140,7 @@ const FB = {
     messagingSenderId: "788091836904",
     appId: "1:788091836904:web:6d88ad2326b39d53a16c5d",
   },
-  on: false, db: null, uid: null, who: "", err: "",
+  on: false, db: null, uid: null, who: "", err: "", signInErr: "", watching: false,
 };
 const IDKEY = "tuc.id";
 function myId() {
@@ -2150,6 +2151,7 @@ function myId() {
   } catch (e) { return "p" + Math.random().toString(36).slice(2, 10); }
 }
 let BOARDLIVE = [];
+let NAMEDRAFT = "";
 // The host owns the flow. Every phone follows this doc.
 //   phase "waiting" nothing open yet
 //   phase "open"    round released, players tap ready
@@ -2167,7 +2169,7 @@ async function fbInit() {
       firebase.auth().onAuthStateChanged(u => {
         FB.uid = u ? u.uid : null;
         FB.who = u ? (u.displayName || u.email || "") : "";
-        if (!done) { done = true; res(); } else render();
+        if (!done) { done = true; res(); } else { startWatching(); render(); }
       });
       setTimeout(() => { if (!done) { done = true; res(); } }, 5000);
     });
@@ -2183,7 +2185,7 @@ async function fbSignIn() {
   } catch (e) {
     // a blocked popup is the usual culprit on a phone, so fall back to redirect
     if (e && /popup/.test(e.code || "")) { try { await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()); return true; } catch (e2) {} }
-    FB.err = (e && e.code) || "sign-in failed";
+    FB.signInErr = (e && e.code) || "sign-in failed";
     return false;
   }
 }
@@ -2316,9 +2318,16 @@ async function boot() {
   load(); loadBoard(); loadPractice();
   window.addEventListener("hashchange", () => { stopAll(); render(); });
   render();
-  if (await fbInit()) {
-    fbWatchPlayers(list => { if (list) { BOARDLIVE = list; render(); } });
-    fbWatchGame(g => {
+  if (await fbInit()) { startWatching(); render(); }
+}
+
+// Listening before sign-in just collects permission errors, so wait.
+function startWatching() {
+  if (!FB.on || !FB.uid || FB.watching) return;
+  FB.watching = true;
+  fbWatchPlayers(list => { if (list) { BOARDLIVE = list; render(); } });
+  {
+    const onGame = g => {
       if (!g) return;
       const was = G.round + "/" + G.phase;
       G = { round: g.round || 1, phase: g.phase || "waiting", startAt: g.startAt || 0, revealed: g.revealed || [] };
@@ -2333,8 +2342,8 @@ async function boot() {
         }
       }
       render();
-    });
-    render();
+    };
+    fbWatchGame(onGame);
   }
 }
 boot();
