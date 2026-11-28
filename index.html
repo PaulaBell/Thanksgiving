@@ -110,6 +110,21 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 @keyframes breathe { 50% { transform: scale(1.35); opacity: .5 } }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none } }
 
+
+.anspanel { background: var(--panel); border: 2px solid var(--gold); border-radius: 12px; padding: 14px; margin-top: 10px; }
+.anshd { font-family: var(--display); font-size: 1.25rem; color: var(--gold); margin-bottom: 8px; }
+ol.ans { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 7px; }
+ol.ans li { line-height: 1.4; font-size: .92rem; color: var(--muted); }
+ol.ans li b { display: block; color: var(--ink); font-size: 1rem; }
+.ansnote { margin: 0 0 6px; color: var(--muted); font-size: .92rem; }
+.locked { color: var(--line); font-size: .7rem; }
+@media (min-width: 820px) {
+  .boardmode ol.ans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; }
+  .boardmode ol.ans li { font-size: 1.05rem; }
+  .boardmode ol.ans li b { font-size: 1.25rem; }
+  .boardmode .anshd { font-size: 1.9rem; }
+}
+
 /* live sync + selfies */
 .synced { font-size: .84rem; font-weight: 700; color: var(--green); text-align: center; padding: 6px 0; }
 .synced.off { color: var(--muted); }
@@ -1965,7 +1980,7 @@ function boardView() {
   const live = FB.on && BOARDLIVE.length;
   let rows;
   if (live) {
-    const t = medalTable(BOARDLIVE);
+    const t = medalTable(BOARDLIVE, G.revealed);
     rows = Object.keys(t).map(id => Object.assign({ id }, t[id], { photo: (BOARDLIVE.find(p => p.id === id) || {}).photo }))
       .sort((a, b) => b.total - a.total || a.nm.localeCompare(b.nm));
   } else {
@@ -1996,6 +2011,9 @@ function boardView() {
                 const m = p.medals && p.medals[r.n];
                 const open = r.n === ENTRY;
                 if (m) return `<td class="${open ? "opencol" : ""}"><span class="med">${marks[m - 1]}</span></td>`;
+                // played, but the host hasn't revealed that round yet
+                if (live && G.revealed.indexOf(r.n) < 0 && BOARDLIVE.some(x => x["r" + r.n]))
+                  return `<td class="${open ? "opencol" : ""}"><span class="locked">&#9679;</span></td>`;
                 if (open && live) return `<td class="opencol"><span class="rtick${p.ready ? " on" : ""}">${p.ready ? "✓" : ""}</span></td>`;
                 if (open && !live) return `<td class="opencol"><button class="rtick${p.ready ? " on" : ""}" data-rdy="${BOARD.indexOf(p.local)}" aria-label="${esc(p.nm)} ready">${p.ready ? "✓" : ""}</button></td>`;
                 return `<td class="${open ? "opencol" : ""}"><span class="dash">&middot;</span></td>`;
@@ -2013,11 +2031,16 @@ function boardView() {
         <span class="tag">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}</span>
         <button class="btn ghost" id="prev">&larr;</button><button class="btn ghost" id="next">&rarr;</button>
       </div>
+      ${SHOWANS ? `<div class="anspanel"><div class="anshd">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")} &mdash; the answers</div>${answersFor(ENTRY)}</div>` : ""}
       ${FB.on ? `<div class="hostbar">
         <div class="phase">Round ${ENTRY} is <b>${G.phase === "running" ? "running" : G.phase === "open" ? "open — waiting on ready" : "not open yet"}</b></div>
         <div class="row">
           <button class="btn${G.phase === "waiting" ? "" : " ghost"}" id="hRelease" style="flex:1">Release round ${ENTRY}</button>
           <button class="btn gold" id="hStart" style="flex:1"${G.phase === "open" ? "" : " disabled"}>Start round ${ENTRY}</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="hAns">${SHOWANS ? "Hide answers" : "Show answers"}</button>
+          <button class="btn${G.revealed.indexOf(ENTRY) < 0 ? " alt" : " ghost"}" id="hReveal" style="flex:1">${G.revealed.indexOf(ENTRY) < 0 ? "Reveal scores, round " + ENTRY : "Scores revealed"}</button>
         </div>
         <div class="row">
           <button class="btn ghost" id="hNext">Next round &rarr;</button>
@@ -2051,6 +2074,12 @@ function boardView() {
   if (hb("hStart")) hb("hStart").onclick = () => fbSetGame({ round: ENTRY, phase: "running", startAt: Date.now() });
   if (hb("hNext")) hb("hNext").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetGame({ round: ENTRY, phase: "open" }); render(); };
   if (hb("hHold")) hb("hHold").onclick = () => fbSetGame({ phase: "waiting" });
+  if (hb("hAns")) hb("hAns").onclick = () => { SHOWANS = !SHOWANS; render(); };
+  if (hb("hReveal")) hb("hReveal").onclick = () => {
+    const r = G.revealed.slice();
+    if (r.indexOf(ENTRY) < 0) r.push(ENTRY); else r.splice(r.indexOf(ENTRY), 1);
+    fbSetGame({ revealed: r });
+  };
   const dp = document.getElementById("dp"), ds = document.getElementById("ds");
   if (dp) dp.ontoggle = () => { OPEN_P = dp.open; };
   if (ds) ds.ontoggle = () => { OPEN_S = ds.open; };
@@ -2125,7 +2154,8 @@ let BOARDLIVE = [];
 //   phase "waiting" nothing open yet
 //   phase "open"    round released, players tap ready
 //   phase "running" host has started it, phones begin
-let G = { round: 1, phase: "waiting", startAt: 0 };
+let G = { round: 1, phase: "waiting", startAt: 0, revealed: [] };
+let SHOWANS = false;
 async function fbInit() {
   if (typeof firebase === "undefined") { FB.err = "offline"; return false; }
   try {
@@ -2198,10 +2228,11 @@ async function fbSetGame(patch) {
 
 /* Medals work themselves out: per round, rank by score then by time, and
    award 10, 5 and 3. Nobody types anything. */
-function medalTable(players) {
+function medalTable(players, revealed) {
   const out = {};
   players.forEach(p => out[p.id] = { nm: p.name || "?", ready: !!p.ready, rounds: {}, medals: {}, total: 0 });
   for (const r of ROUNDS) {
+    if (revealed && revealed.indexOf(r.n) < 0) continue;
     const runners = players
       .map(p => ({ id: p.id, res: p["r" + r.n] }))
       .filter(x => x.res && typeof x.res.pts === "number")
@@ -2212,6 +2243,37 @@ function medalTable(players) {
     });
   }
   return out;
+}
+
+
+/* Answers the host reads out. Some rounds deal a different puzzle to every
+   player, so there is nothing universal to show; those say so. */
+function answersFor(n) {
+  if (n === 1) return `<ol class="ans">${TRIVIA.map(q => `<li>${esc(q.q)}<b>${esc(q.a)}</b></li>`).join("")}</ol>`;
+  if (n === 3) return `<ol class="ans">
+    <li>In turkey not chicken, gravy not sauce, harvest not autumn<b>The letter R</b></li>
+    <li>Ten candles, a breeze blows out three<b>Three &mdash; the rest burned away</b></li>
+    <li>Eight equal pieces, three straight cuts<b>Two cuts in a cross, then one sideways through the middle</b></li>
+  </ol>`;
+  if (n === 5) return `<ol class="ans">${WORDS.map(w => `<li>${esc(w.c)}<b>${esc(w.w)}</b></li>`).join("")}</ol>`;
+  if (n === 7) return `<ol class="ans">${EMOJI.map(e => `<li><span style="font-size:1.4rem">${e.e}</span><b>${esc(e.a)}</b></li>`).join("")}</ol>`;
+  if (n === 8) return `<p class="ansnote">The eight words were:</p><div class="fwlist">${FW_WORDS.map(w => `<span class="fww">${w}</span>`).join("")}</div>`;
+  if (n === 9) return `<p class="ansnote">Everyone got six of these twelve, so no two people were hunting the same set:</p>
+    <ol class="ans">
+      <li>The pie filling<b>a shade darker</b></li><li>The right candle<b>blown out</b></li>
+      <li>The cranberries<b>duller red</b></li><li>The bread roll<b>shifted right</b></li>
+      <li>The corn<b>paler</b></li><li>The napkin<b>darker blue</b></li>
+      <li>The right wine glass<b>less in it</b></li><li>The salt<b>gone</b></li>
+      <li>The turkey<b>slightly bigger</b></li><li>The leaf<b>gone</b></li>
+      <li>The left candle<b>shorter</b></li><li>The tablecloth<b>a shade darker</b></li>
+      <li>The middle guest's hat<b>gone</b></li><li>The left guest's hat<b>a different black</b></li>
+      <li>The turkey<b>down to one drumstick</b></li><li>The child<b>wearing one shoe</b></li>
+    </ol>`;
+  const why = { 2: "Memory has no answers &mdash; it is just how far you got.",
+    4: "Pie Catch has no answers &mdash; it is what landed on your plate.",
+    6: "Turkey Hunt hid the birds somewhere different for every player.",
+    10: "Everyone got a different case, with its own suspects, positions and thief." };
+  return `<p class="ansnote">${why[n] || "Nothing to read out for this one."}</p>`;
 }
 
 /* ======================================================  render  ===== */
@@ -2258,7 +2320,7 @@ async function boot() {
     fbWatchGame(g => {
       if (!g) return;
       const was = G.round + "/" + G.phase;
-      G = { round: g.round || 1, phase: g.phase || "waiting", startAt: g.startAt || 0 };
+      G = { round: g.round || 1, phase: g.phase || "waiting", startAt: g.startAt || 0, revealed: g.revealed || [] };
       ENTRY = G.round;
       if (was !== G.round + "/" + G.phase) {
         // a new round opening clears my own tick; only I may write my row
