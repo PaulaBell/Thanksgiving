@@ -96,6 +96,28 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 #pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
 
+/* Scramble */
+.slots { display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; width: 100%; }
+/* slots share the width between them, so a nine-letter word still fits a phone */
+.sgroup { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px;
+  flex: var(--n) 1 0; min-width: 0; max-width: calc(var(--n) * 46px); }
+.slot { width: auto; aspect-ratio: 38 / 46; border-radius: 8px; border: 2px dashed var(--line); display: grid; place-items: center;
+  font-family: var(--display); font-size: clamp(1.1rem, 6vw, 1.6rem); color: var(--ink); min-width: 0; }
+.slot.full { border-style: solid; background: var(--panel2); cursor: pointer; }
+.slot.over { border-color: var(--gold); background: var(--panel2); }
+.slots.wrong .slot.full { border-color: var(--cran); animation: shake .32s; }
+.slots.right .slot.full { border-color: var(--green); background: var(--green); color: var(--onAccent); }
+@keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+.tray { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; min-height: 46px; align-items: center; }
+.tile2 { width: 38px; height: 46px; border: 0; border-radius: 8px; background: var(--gold); color: var(--onAccent);
+  font-family: var(--display); font-size: 1.6rem; touch-action: none; }
+.dragtile { position: fixed; left: 0; top: 0; z-index: 60; transform: translate(-50%, -115%); pointer-events: none;
+  width: 38px; height: 46px; border-radius: 8px; background: var(--gold); color: var(--onAccent);
+  font-family: var(--display); font-size: 1.6rem; display: grid; place-items: center; opacity: .92; }
+.cluebox { text-align: center; min-height: 42px; display: grid; place-items: center; }
+.clue { font-size: 1.05rem; font-weight: 600; color: var(--gold); text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { .slots.wrong .slot.full { animation: none } }
+
 /* Pie catch */
 #arena { width: 100%; border-radius: 14px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); touch-action: none; }
 #cv { display: block; touch-action: none; }
@@ -226,7 +248,8 @@ const ROUNDS = [
     rules: ["Three riddles, one at a time", "Type your answer, or pass", "The last one you solve by cutting, not typing"] },
   { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
     rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
-  { n: 5,  id: "scramble", name: "Scramble",            built: false },
+  { n: 5,  id: "scramble", name: "Scramble",            built: true,
+    rules: ["Five jumbled words, a minute each", "Drag the letters into the slots, or tap them", "The quicker you get it, the more it's worth", "A clue is there if you're stuck, for half marks"] },
   { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: false },
   { n: 7,  id: "emoji",    name: "Emoji Feast",         built: false },
   { n: 8,  id: "findword", name: "Find a Word",         built: false },
@@ -397,6 +420,7 @@ function startRound(r) {
   if (r.id === "memory") return memoryStart(r);
   if (r.id === "riddles") return riddleStart(r);
   if (r.id === "catch") return catchStart(r);
+  if (r.id === "scramble") return scramStart(r);
 }
 
 const STOP = ["the", "a", "an", "my", "of", "is", "it", "are", "there"];
@@ -872,6 +896,188 @@ function catchView() {
   q.raf = requestAnimationFrame(frame);
 }
 
+/* ====================================================  round: 5  ===== */
+const WORDS = [
+  { w: "GRAVY",      c: "The last thing made and the first thing gone" },
+  { w: "PECAN",      c: "Nobody agrees how to say it" },
+  { w: "SQUASH",     c: "A vegetable, a sport and a cordial" },
+  { w: "HARVEST",    c: "The whole reason for the day" },
+  { w: "PILGRIM",    c: "Separatist first, settler second" },
+  { w: "GIBLETS",    c: "The parts nobody asks for" },
+  { w: "WISHBONE",   c: "The loser keeps the short end" },
+  { w: "PLYMOUTH",   c: "A rock takes all the credit" },
+  { w: "STUFFING",   c: "An inside job" },
+  { w: "CRANBERRY",  c: "The ripe ones bounce" },
+  { w: "LEFTOVERS",  c: "Even better the next day!" },
+  { w: "TURKEY LEG", c: "Popular at theme parks all over America" },
+  { w: "CASSEROLE",  c: "Both the dish and what's in it" },
+  { w: "MAYFLOWER",  c: "Three months and a bloom" },
+];
+const SCRAM_SECS = 60, SCRAM_N = 5;
+
+function scramStart(r) {
+  // one short, two middling, two long, so nobody's five are harder than anyone else's
+  const bare = s => s.w.replace(/\s/g, "").length;
+  const short = WORDS.filter(x => bare(x) <= 6), mid = WORDS.filter(x => bare(x) === 7 || bare(x) === 8), long = WORDS.filter(x => bare(x) >= 9);
+  const items = shuffle([...shuffle(short.slice()).slice(0, 1), ...shuffle(mid.slice()).slice(0, 2), ...shuffle(long.slice()).slice(0, 2)]);
+  S.q = { r, items, i: 0, earned: 0, ms: SCRAM_SECS * 1000, hinted: false, tiles: [], wrong: false, drag: null };
+  layTiles();
+  S.view = "scramble";
+  render();
+  scramTick();
+}
+function layTiles() {
+  const q = S.q, w = q.items[q.i].w.replace(/\s/g, "");
+  let letters;
+  do { letters = shuffle(w.split("")); } while (letters.join("") === w && w.length > 1);
+  q.tiles = letters.map((ch, id) => ({ id, ch, at: null }));
+  q.wrong = false;
+}
+const scramGroups = () => S.q.items[S.q.i].w.split(" ").map(g => g.length);
+const tileAt = i => S.q.tiles.find(t => t.at === i);
+function place(tile, slot) {
+  const q = S.q;
+  const sitting = tileAt(slot);
+  if (sitting && sitting !== tile) sitting.at = tile.at;   // swap rather than bounce
+  tile.at = slot;
+  q.wrong = false;
+  checkWord();
+}
+function checkWord() {
+  const q = S.q, want = q.items[q.i].w.replace(/\s/g, "");
+  if (q.tiles.some(t => t.at === null)) { render(); return; }
+  const got = want.split("").map((_, i) => (tileAt(i) || {}).ch).join("");
+  if (got === want) {
+    const frac = Math.max(0, q.ms) / (SCRAM_SECS * 1000);
+    let pts = 20 * (0.6 + 0.4 * frac);
+    if (q.hinted) pts *= 0.5;
+    q.earned += pts;
+    stopAll();
+    q.solvedFlash = true; render();
+    later(() => scramNext(), 650);
+  } else { q.wrong = true; render(); }
+}
+function scramTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (SCRAM_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); scramNext(); }
+  }, 250);
+}
+function scramNext() {
+  const q = S.q;
+  stopAll();
+  q.i++;
+  q.solvedFlash = false;
+  if (q.i >= q.items.length) return finishRound(q.r.n, q.earned, { of: q.items.length });
+  q.ms = SCRAM_SECS * 1000; q.hinted = false; q.drag = null;
+  layTiles();
+  render();
+  scramTick();
+}
+
+function scramView() {
+  const q = S.q, it = q.items[q.i];
+  const groups = scramGroups();
+  let n = 0;
+  const slotHtml = groups.map(len => {
+    const cells = [];
+    for (let k = 0; k < len; k++) {
+      const i = n++;
+      const t = tileAt(i);
+      cells.push(`<div class="slot${t ? " full" : ""}" data-slot="${i}">${t ? esc(t.ch) : ""}</div>`);
+    }
+    return `<div class="sgroup" style="--n:${len}">${cells.join("")}</div>`;
+  }).join("");
+  const tray = q.tiles.filter(t => t.at === null);
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Scramble</span><span class="tag">${q.i + 1} / ${q.items.length}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (SCRAM_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="qbox">
+      <div class="slots${q.wrong ? " wrong" : ""}${q.solvedFlash ? " right" : ""}">${slotHtml}</div>
+      <div class="tray">${tray.map(t => `<button class="tile2" data-tile="${t.id}">${esc(t.ch)}</button>`).join("") || '<span class="muted">All placed. Tap a letter above to take it back.</span>'}</div>
+      <div class="cluebox">${q.hinted ? `<span class="clue">${esc(it.c)}</span>` : `<button class="btn ghost" id="clue">Give me a clue (half marks)</button>`}</div>
+    </div>
+    <div class="row end"><button class="btn ghost" id="skip">Skip this one</button></div>`;
+
+  // tap a tray tile -> first empty slot;  tap a filled slot -> back to the tray
+  app.querySelectorAll("[data-tile]").forEach(el => el.onclick = () => {
+    const t = q.tiles.find(x => x.id === +el.dataset.tile);
+    const total = q.tiles.length;
+    for (let i = 0; i < total; i++) if (!tileAt(i)) { place(t, i); return; }
+  });
+  app.querySelectorAll(".slot.full").forEach(el => el.onclick = () => {
+    const t = tileAt(+el.dataset.slot);
+    if (t) { t.at = null; q.wrong = false; render(); }
+  });
+  const c = document.getElementById("clue");
+  if (c) c.onclick = () => { q.hinted = true; render(); };
+  document.getElementById("skip").onclick = () => scramNext();
+  wireDrag();
+}
+
+// One ghost for the whole page, parked off-screen. Making a fresh one per
+// render leaked them into the layout and they pushed other controls around.
+let GHOST = null;
+function ghostEl() {
+  if (!GHOST || !GHOST.isConnected) {
+    GHOST = document.createElement("div");
+    GHOST.className = "dragtile";
+    document.body.appendChild(GHOST);
+  }
+  return GHOST;
+}
+
+// dragging: pick a tile up, drop it on a slot. Falls back to the tap handlers above.
+function wireDrag() {
+  const q = S.q;
+  const ghost = ghostEl();
+  ghost.hidden = true;
+  const slots = [...app.querySelectorAll(".slot")];
+  const cleanup = () => { ghost.hidden = true; };
+  app.querySelectorAll("[data-tile], .slot.full").forEach(el => {
+    el.addEventListener("pointerdown", e => {
+      const t = el.dataset.tile != null ? q.tiles.find(x => x.id === +el.dataset.tile) : tileAt(+el.dataset.slot);
+      if (!t) return;
+      let moved = false;
+      el.setPointerCapture(e.pointerId);
+      const move = ev => {
+        if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 8) return;
+        moved = true;
+        ghost.hidden = false;
+        ghost.textContent = t.ch;
+        ghost.style.left = ev.clientX + "px";
+        ghost.style.top = ev.clientY + "px";
+        slots.forEach(s => {
+          const r = s.getBoundingClientRect();
+          s.classList.toggle("over", ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom);
+        });
+      };
+      const up = ev => {
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointercancel", up);
+        cleanup();
+        if (!moved) return;                       // a tap: let the click handler deal with it
+        const hit = slots.find(s => {
+          const r = s.getBoundingClientRect();
+          return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom;
+        });
+        if (hit) place(t, +hit.dataset.slot);
+        else { t.at = null; render(); }
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+    });
+  });
+}
+
 /* =================================================  host / TV  ======= */
 let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false;
 const ptot = p => Object.values(p.s || {}).reduce((a, b) => a + (b || 0), 0);
@@ -1000,6 +1206,7 @@ function render() {
   if (v === "memory" && S.q) return memoryView();
   if (v === "riddles" && S.q) return riddleView();
   if (v === "catch" && S.q) return catchView();
+  if (v === "scramble" && S.q) return scramView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
   if (!S.name) return nameScreen();
