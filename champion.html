@@ -100,6 +100,13 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 #pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
 
+/* Spot the difference */
+.scenes { display: flex; flex-direction: column; gap: 8px; }
+.scene { width: 100%; display: block; border-radius: 10px; border: 1px solid var(--line); touch-action: manipulation; }
+.scenes.miss .scene { animation: nudge .3s; }
+@keyframes nudge { 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }
+@media (prefers-reduced-motion: reduce) { .scenes.miss .scene { animation: none } }
+
 /* Find a word */
 .fwgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; touch-action: none;
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
@@ -302,7 +309,8 @@ const ROUNDS = [
     rules: ["Six dishes written in emoji", "Eight words to choose from, so two are duds", "Tap a word to place it, tap it again to take it back", "Ninety seconds, then submit. It won't tell you how you did"] },
   { n: 8,  id: "findword", name: "Find a Word",         built: true,
     rules: ["Eight words hidden in the letters", "Any direction, including backwards and diagonal", "Drag across a word, or tap the first and last letter", "Three minutes"] },
-  { n: 9,  id: "spot",     name: "Spot the Difference", built: false },
+  { n: 9,  id: "spot",     name: "Spot the Difference", built: true,
+    rules: ["Two Thanksgiving tables, six differences", "Tap one and it rings on both pictures", "A wrong tap costs you five seconds", "Ninety seconds"] },
   { n: 10, id: "murdoku",  name: "Who Killed the Turkey", built: false },
 ];
 const TOTAL_ROUNDS = ROUNDS.length;
@@ -473,6 +481,7 @@ function startRound(r) {
   if (r.id === "hunt") return huntStart(r);
   if (r.id === "emoji") return emojiStart(r);
   if (r.id === "findword") return fwStart(r);
+  if (r.id === "spot") return spotStart(r);
 }
 
 const STOP = ["the", "a", "an", "my", "of", "is", "it", "are", "there"];
@@ -1409,6 +1418,122 @@ function fwView() {
   grid.addEventListener("pointercancel", up);
 }
 
+/* ====================================================  round: 9  ===== */
+// Twelve possible changes; each player gets six of them, so shouting
+// "the candle!" across the room only helps half the time.
+const SPOT_DIFFS = [
+  { id: "pie",     x: 70,  y: 138, r: 30 },
+  { id: "flame",   x: 275, y: 104, r: 20 },
+  { id: "berries", x: 250, y: 138, r: 24 },
+  { id: "bread",   x: 104, y: 141, r: 20 },
+  { id: "corn",    x: 196, y: 142, r: 22 },
+  { id: "napkin",  x: 132, y: 172, r: 22 },
+  { id: "glass",   x: 214, y: 126, r: 20 },
+  { id: "salt",    x: 229, y: 140, r: 16 },
+  { id: "turkey",  x: 160, y: 132, r: 34 },
+  { id: "leaf",    x: 30,  y: 146, r: 18 },
+  { id: "candle",  x: 43,  y: 126, r: 18 },
+  { id: "cloth",   x: 160, y: 172, r: 40 },
+];
+const SPOT_SECS = 90, SPOT_N = 6;
+
+function spotScene(mods, found, tag) {
+  const on = k => mods.includes(k);
+  const glass = (cx, cy) => `<path d="M${cx - 7} ${cy - 18} L${cx + 7} ${cy - 18} L${cx + 4} ${cy - 2} L${cx - 4} ${cy - 2} Z" fill="#CBD8DE" opacity=".9"/>
+    <rect x="${cx - 1}" y="${cy - 3}" width="2" height="8" fill="#CBD8DE"/><ellipse cx="${cx}" cy="${cy + 5}" rx="6" ry="2" fill="#CBD8DE"/>
+    <path d="M${cx - 6} ${cy - 13} L${cx + 6} ${cy - 13} L${cx + 4.3} ${cy - 4} L${cx - 4.3} ${cy - 4} Z" fill="#8C2F43"/>`;
+  const candle = (x, lit, tall) => `<rect x="${x}" y="${tall ? 108 : 120}" width="6" height="${tall ? 36 : 24}" rx="2" fill="#F0E6CE"/>
+    ${lit ? `<ellipse cx="${x + 3}" cy="${tall ? 102 : 114}" rx="3.4" ry="6" fill="#F2A52C"/><ellipse cx="${x + 3}" cy="${tall ? 103 : 115}" rx="1.5" ry="3" fill="#FFE9A8"/>` : ""}`;
+  const rings = found.map(id => { const d = SPOT_DIFFS.find(x => x.id === id);
+    return `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="none" stroke="#2E9E64" stroke-width="3"/>`; }).join("");
+  // cropped to the table: empty sky just pushes the two pictures apart
+  return `<svg viewBox="0 86 320 108" class="scene" data-scene="${tag}" aria-label="A Thanksgiving table">
+    <rect x="0" y="86" width="320" height="108" fill="${on("cloth") ? "#8EA9B8" : "#B8CBA8"}"/>
+    <rect x="8" y="150" width="304" height="13" rx="4" fill="#8A5A33"/>
+    <rect x="8" y="163" width="304" height="26" fill="${on("cloth") ? "#E9E3D2" : "#F2EEE1"}"/>
+    <path d="M8 189 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 24 0 q12 8 20 0"
+      fill="none" stroke="${on("cloth") ? "#E9E3D2" : "#F2EEE1"}" stroke-width="9"/>
+    ${candle(40, true, !on("candle"))}
+    ${candle(272, !on("flame"), true)}
+    ${on("leaf") ? "" : `<path d="M22 148 q10 -9 18 -2 q-9 9 -18 2z" fill="#B4762A"/>`}
+    ${on("pie") ? "" : `<path d="M44 142 a26 13 0 0 1 52 0z" fill="#D79A3F"/><ellipse cx="70" cy="142" rx="26" ry="5" fill="#B9772B"/>`}
+    ${on("bread") ? "" : `<ellipse cx="104" cy="141" rx="14" ry="9" fill="#D7A463"/><path d="M94 139 q10 -5 20 0" stroke="#B9843F" stroke-width="1.6" fill="none"/>`}
+    ${glass(108, 126)}
+    <ellipse cx="160" cy="150" rx="${on("turkey") ? 46 : 40}" ry="9" fill="#EFEADB"/>
+    <ellipse cx="160" cy="${on("turkey") ? 130 : 133}" rx="${on("turkey") ? 38 : 32}" ry="${on("turkey") ? 19 : 16}" fill="#B9772B"/>
+    <ellipse cx="160" cy="${on("turkey") ? 125 : 129}" rx="${on("turkey") ? 24 : 20}" ry="${on("turkey") ? 10 : 8}" fill="#CE8E3D"/>
+    <ellipse cx="${on("turkey") ? 126 : 132}" cy="142" rx="7" ry="4" fill="#A66524"/>
+    <ellipse cx="${on("turkey") ? 194 : 188}" cy="142" rx="7" ry="4" fill="#A66524"/>
+    <ellipse cx="196" cy="142" rx="17" ry="6" fill="${on("corn") ? "#8FB04A" : "#E8C14A"}"/>
+    <path d="M181 142 h30" stroke="${on("corn") ? "#6F8C36" : "#C79E2E"}" stroke-width="1.4"/>
+    ${on("glass") ? "" : glass(214, 126)}
+    ${on("salt") ? "" : `<rect x="226" y="134" width="7" height="14" rx="2" fill="#F4F1E6"/><rect x="226" y="134" width="7" height="4" rx="2" fill="#C9C3B0"/>`}
+    <ellipse cx="250" cy="142" rx="20" ry="8" fill="#EFEADB"/>
+    <ellipse cx="244" cy="139" rx="5" ry="4" fill="${on("berries") ? "#7A3C8C" : "#A8322F"}"/>
+    <ellipse cx="253" cy="138" rx="5" ry="4" fill="${on("berries") ? "#8E4AA0" : "#BC3E35"}"/>
+    <ellipse cx="249" cy="143" rx="5" ry="4" fill="${on("berries") ? "#6E3480" : "#93282A"}"/>
+    <path d="M118 163 h28 l-3 17 q-11 4 -22 0z" fill="${on("napkin") ? "#C86B8A" : "#5B86A8"}"/>
+    ${rings}
+  </svg>`;
+}
+
+function spotStart(r) {
+  S.q = { r, mods: shuffle(SPOT_DIFFS.slice()).slice(0, SPOT_N).map(d => d.id), found: [], ms: SPOT_SECS * 1000, flash: null };
+  S.view = "spot";
+  render();
+  spotTick();
+}
+function spotTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (SPOT_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); spotEnd(); }
+  }, 250);
+}
+function spotEnd() {
+  const q = S.q;
+  stopAll();
+  finishRound(q.r.n, 100 * q.found.length / SPOT_N, { found: q.found.length, of: SPOT_N });
+}
+function spotTap(sx, sy) {
+  const q = S.q;
+  const hit = q.mods.filter(id => !q.found.includes(id))
+    .map(id => SPOT_DIFFS.find(d => d.id === id))
+    .find(d => Math.hypot(d.x - sx, d.y - sy) <= d.r);
+  if (hit) {
+    q.found.push(hit.id);
+    if (q.found.length === SPOT_N) { render(); later(() => spotEnd(), 700); return; }
+    render();
+  } else {
+    q.ms = Math.max(250, q.ms - 5000);          // a wrong tap costs five seconds
+    q.flash = Date.now();
+    render();
+    later(() => { if (S.q === q) { q.flash = null; render(); } }, 350);
+  }
+}
+function spotView() {
+  const q = S.q;
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Spot the Difference</span><span class="tag"><span class="live">${q.found.length}</span> / ${SPOT_N}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (SPOT_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="scenes${q.flash ? " miss" : ""}">
+      ${spotScene([], q.found, "a")}
+      ${spotScene(q.mods, q.found, "b")}
+    </div>
+    <p class="muted" style="font-size:.86rem;text-align:center">Tap a difference on either picture. A wrong tap costs five seconds.</p>`;
+  app.querySelectorAll(".scene").forEach(svg => {
+    svg.addEventListener("pointerdown", e => {
+      const b = svg.getBoundingClientRect();
+      spotTap((e.clientX - b.left) / b.width * 320, 86 + (e.clientY - b.top) / b.height * 108);
+    });
+  });
+}
+
 /* =================================================  host / TV  ======= */
 let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false;
 const ptot = p => Object.values(p.s || {}).reduce((a, b) => a + (b || 0), 0);
@@ -1537,6 +1662,7 @@ function render() {
   if (v === "hunt" && S.q) return huntView();
   if (v === "emoji" && S.q) return emojiView();
   if (v === "findword" && S.q) return fwView();
+  if (v === "spot" && S.q) return spotView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
   if (!S.name) return nameScreen();
