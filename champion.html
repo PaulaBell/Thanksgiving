@@ -206,7 +206,7 @@ const ROUNDS = [
   { n: 3,  id: "riddles",  name: "Riddles",             built: true,
     rules: ["Three riddles, one at a time", "Type your answer, or pass", "The last one you solve by cutting, not typing"] },
   { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: true,
-    rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 50", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
+    rules: ["Slide your thumb to move the plate", "Pumpkin 2, pecan 5, Golden Pot Pie 20", "Sprouts cost you 10, so dodge them", "Thirty seconds, and it speeds up"] },
   { n: 5,  id: "scramble", name: "Scramble",            built: false },
   { n: 6,  id: "hunt",     name: "Turkey Hunt",         built: false },
   { n: 7,  id: "emoji",    name: "Emoji Feast",         built: false },
@@ -736,7 +736,7 @@ const FALL = {
   pumpkin: { emo: "\u{1F967}", pts: 2,   w: 55 },
   pecan:   { emo: "\u{1F370}", pts: 5,   w: 25 },
   sprout:  { emo: "\u{1F966}", pts: -10, w: 20 },
-  golden:  { emo: "\u{1F3C6}", pts: 50,  w: 0 },
+  golden:  { emo: "\u{1F3C6}", pts: 20,  w: 0 },
 };
 const CATCH_SECS = 30, GOLDENS = 2;
 
@@ -762,7 +762,7 @@ function catchView() {
     <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Pie Catch</span><span class="tag" id="csecs">${CATCH_SECS}</span></div>
     <div class="meter"><div class="track"><div class="fill" id="cfill" style="width:100%"></div></div></div>
     <div id="arena"><canvas id="cv"></canvas></div>
-    <p class="muted" style="font-size:.86rem;text-align:center">🥧 2 &nbsp; 🍰 5 &nbsp; 🏆 50 &nbsp; 🥦 −10</p>`;
+    <p class="muted" style="font-size:.86rem;text-align:center">🥧 2 &nbsp; 🍰 5 &nbsp; 🏆 20 &nbsp; 🥦 −10</p>`;
   const cv = document.getElementById("cv");
   const arena = document.getElementById("arena");
   const ctx = cv.getContext("2d");
@@ -791,7 +791,7 @@ function catchView() {
 
     if (el >= CATCH_SECS * 1000) {
       q.over = true;
-      return finishRound(q.r.n, Math.max(0, Math.min(100, q.pts)), { caught: q.caught, raw: q.pts });
+      return finishRound(q.r.n, Math.max(0, Math.min(100, q.pts * 0.75)), { caught: q.caught, raw: q.pts });
     }
     // spawn
     if (el > q.nextSpawn) {
