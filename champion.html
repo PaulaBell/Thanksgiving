@@ -157,29 +157,19 @@ table.grid { border-collapse: collapse; width: 100%; min-width: 440px; font-vari
 table.grid th, table.grid td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--line); }
 table.grid thead th { font-family: var(--display); font-size: 1.05rem; color: var(--muted); font-weight: 400; letter-spacing: .04em; }
 table.grid thead th.played { color: var(--gold); }
-table.grid .who { text-align: left; font-weight: 700; white-space: nowrap; padding-left: 4px; }
+table.grid .who { text-align: left; font-weight: 700; white-space: nowrap; padding-right: 4px; }
 table.grid .pos { width: 2rem; font-size: 1.05rem; }
 table.grid .tot { font-family: var(--display); font-size: 1.5rem; }
 table.grid tr.lead .tot { color: var(--gold); }
 table.grid .dash { color: var(--line); }
 .lede { margin: 6px 0 4px; }
-/* Ready check */
-.readybar { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 12px; }
-.readyhd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.rcount { font-family: var(--display); font-size: 1.5rem; color: var(--muted); }
-.rcount.all { color: var(--green); }
-.readys { display: flex; flex-wrap: wrap; gap: 8px; }
-.rchip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel2);
-  color: var(--muted); border-radius: 99px; padding: 9px 16px 9px 9px; font-weight: 700; font-size: 1rem; }
-.rchip .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--line);
-  display: grid; place-items: center; font-size: .82rem; line-height: 1; }
-.rchip.on { color: var(--ink); border-color: var(--green); }
-.rchip.on .dot { background: var(--green); color: var(--onAccent); box-shadow: none; }
-@media (min-width: 820px) {
-  .boardmode .rchip { font-size: 1.3rem; padding: 12px 22px 12px 12px; }
-  .boardmode .rchip .dot { width: 28px; height: 28px; font-size: 1rem; }
-  .boardmode .rcount { font-size: 2rem; }
-}
+/* Ready ticks, inside the open round's column */
+table.grid thead th.open { color: var(--onAccent); background: var(--cran); border-radius: 6px 6px 0 0; }
+table.grid td.opencol { background: color-mix(in srgb, var(--cran) 12%, transparent); }
+.rtick { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--bg); box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--onAccent); font-size: .85rem; line-height: 1; display: grid; place-items: center; padding: 0; }
+.rtick.on { background: var(--green); box-shadow: none; }
+@media (min-width: 820px) { .boardmode .rtick { width: 32px; height: 32px; font-size: 1.05rem; } }
 .modesw { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-size: .88rem; font-weight: 600; color: var(--muted); cursor: pointer; }
 .modesw input { width: 18px; height: 18px; accent-color: var(--cran); }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
@@ -1093,17 +1083,26 @@ function boardView() {
       ${rows.length ? `
       <div class="tablewrap">
         <table class="grid">
-          <thead><tr><th class="pos"></th><th class="who">Player</th>
-            ${ROUNDS.map(r => `<th class="${played(r.n) ? "played" : ""}" title="${esc(r.name)}">${r.n}</th>`).join("")}
-            <th class="tot">Total</th></tr></thead>
+          <thead><tr>
+            ${ROUNDS.map(r => `<th class="${r.n === ENTRY ? "open" : played(r.n) ? "played" : ""}" title="${esc(r.name)}">${r.n}</th>`).join("")}
+            <th class="tot">Total</th><th class="pos"></th><th class="who">Player</th></tr></thead>
           <tbody>${rows.map((p, i) => `
             <tr${i === 0 && ptot(p) > 0 ? ' class="lead"' : ""}>
+              ${ROUNDS.map(r => {
+                if (p.s && p.s[r.n] != null) return `<td class="${r.n === ENTRY ? "opencol" : ""}">${p.s[r.n]}</td>`;
+                if (r.n === ENTRY) return `<td class="opencol"><button class="rtick${p.ready ? " on" : ""}" data-rdy="${BOARD.indexOf(p)}" aria-pressed="${!!p.ready}" aria-label="${esc(p.nm)} ready">${p.ready ? "✓" : ""}</button></td>`;
+                return `<td><span class="dash">&middot;</span></td>`;
+              }).join("")}
+              <td class="tot">${ptot(p)}</td>
               <td class="pos">${ptot(p) > 0 ? (marks[i] || i + 1) : ""}</td>
               <td class="who">${esc(p.nm)}</td>
-              ${ROUNDS.map(r => `<td>${p.s && p.s[r.n] != null ? p.s[r.n] : '<span class="dash">&middot;</span>'}</td>`).join("")}
-              <td class="tot">${ptot(p)}</td>
             </tr>`).join("")}</tbody>
         </table>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <span class="tag">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")} &mdash; ${BOARD.filter(p => p.ready).length} of ${BOARD.length} ready</span>
+        ${BOARD.length && BOARD.every(p => p.ready) ? `<button class="btn gold" id="countin" style="width:auto">Count everyone in</button>` : ""}
+        ${BOARD.some(p => p.ready) ? `<button class="btn ghost" id="clearready">Clear ticks</button>` : ""}
       </div>
       ${lead && second && ptot(lead) > 0 ? `<p class="lede">${ptot(lead) === ptot(second)
         ? `<b>${esc(lead.nm)}</b> and <b>${esc(second.nm)}</b> are level on ${ptot(lead)}.`
@@ -1120,21 +1119,6 @@ function boardView() {
       </details>
 
       ${BOARD.length ? `
-      <div class="readybar">
-        <div class="readyhd">
-          <span class="tag">Ready check &mdash; round ${ENTRY}</span>
-          <span class="rcount ${BOARD.every(p => p.ready) ? "all" : ""}">${BOARD.filter(p => p.ready).length} of ${BOARD.length}</span>
-        </div>
-        <div class="readys">${BOARD.map((p, i) =>
-          `<button class="rchip${p.ready ? " on" : ""}" data-rdy="${i}" aria-pressed="${!!p.ready}">
-            <span class="dot">${p.ready ? "✓" : ""}</span>${esc(p.nm)}
-          </button>`).join("")}</div>
-        <div class="row" style="margin-top:10px">
-          ${BOARD.every(p => p.ready) ? `<button class="btn gold" id="countin" style="width:auto">Count everyone in</button>` : ""}
-          <button class="btn ghost" id="clearready">Clear</button>
-        </div>
-      </div>
-
       <details id="ds" ${OPEN_S ? "open" : ""}>
         <summary>Enter scores</summary>
         <div class="rsel">${ROUNDS.map(r => `<button class="${r.n === ENTRY ? "on" : ""}${played(r.n) ? " full" : ""}" data-r="${r.n}">${r.n}</button>`).join("")}</div>
