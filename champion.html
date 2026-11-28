@@ -137,6 +137,9 @@ ol.ans li b { display: block; color: var(--ink); font-size: 1rem; }
 .selfie { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
 .selfie.empty { display: grid; place-items: center; background: var(--panel2); font-size: 1.4rem; border-style: dashed; }
 .av { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; vertical-align: -8px; margin-right: 8px; }
+.kick { border: 0; background: transparent; color: var(--muted); font-size: .85rem; padding: 2px 7px;
+  margin-left: 8px; border-radius: 99px; cursor: pointer; }
+.kick:hover { color: var(--cran); }
 .av.blank { display: inline-grid; place-items: center; background: var(--panel2); color: var(--muted);
   font-family: var(--display); font-size: .9rem; }
 @media (min-width: 820px) { .boardmode .av { width: 40px; height: 40px; vertical-align: -13px; } }
@@ -2019,6 +2022,7 @@ function boardView() {
     <div class="board">
       ${mast("Standings")}
       <p class="hosts">Hosted by <b>Lucas</b> and <b>Mary</b></p>
+      ${FB.err && /rules still block/.test(FB.err) ? `<div class="synced off">${esc(FB.err)}</div>` : ""}
       <div class="synced ${live ? "" : "off"}">${live
         ? `Live &middot; ${rows.length} playing &middot; ${rows.filter(r => r.ready).length} ready for round ${ENTRY}`
         : FB.on ? `Connected, nobody has registered yet` : `Not connected &mdash; this phone only`}</div>
@@ -2032,7 +2036,7 @@ function boardView() {
           <tbody>${rows.map((p, i) => `
             <tr${i === 0 && p.total > 0 ? ' class="lead"' : ""}>
               <td class="pos">${p.total > 0 ? (marks[i] || i + 1) : ""}</td>
-              <td class="who">${p.photo ? `<img class="av" src="${p.photo}" alt="">` : `<span class="av blank">${esc((p.nm || "?")[0])}</span>`}${esc(p.nm)}</td>
+              <td class="who">${p.photo ? `<img class="av" src="${p.photo}" alt="">` : `<span class="av blank">${esc((p.nm || "?")[0])}</span>`}${esc(p.nm)}${live && IS_HOST ? `<button class="kick" data-del="${esc(p.id)}" aria-label="Remove ${esc(p.nm)}">&#10005;</button>` : ""}</td>
               ${ROUNDS.map(r => {
                 const m = p.medals && p.medals[r.n];
                 const open = r.n === ENTRY;
@@ -2102,6 +2106,15 @@ function boardView() {
       </div>
     </div>`;
 
+  app.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    const who = b.closest("tr").querySelector(".who").textContent.trim();
+    b.disabled = true;
+    try { await FB.db.collection("tuc_players").doc(b.dataset.del).delete(); }
+    catch (e) {
+      FB.err = "Can't remove " + who + ": the rules still block deletes.";
+      b.disabled = false; render();
+    }
+  });
   const nav = id => document.getElementById(id);
   if (nav("prev")) nav("prev").onclick = () => { ENTRY = Math.max(1, ENTRY - 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
   if (nav("next")) nav("next").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
