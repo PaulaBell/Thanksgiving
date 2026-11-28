@@ -125,6 +125,11 @@ ol.ans li b { display: block; color: var(--ink); font-size: 1rem; }
   .boardmode .anshd { font-size: 1.9rem; }
 }
 
+
+.claim { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.claim input { flex: 1 1 140px; min-width: 0; box-sizing: border-box; font: inherit; font-weight: 600; padding: 10px 12px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+
 /* live sync + selfies */
 .synced { font-size: .84rem; font-weight: 700; color: var(--green); text-align: center; padding: 6px 0; }
 .synced.off { color: var(--muted); }
@@ -413,6 +418,13 @@ const TOTAL_ROUNDS = ROUNDS.length;
 const KEY = "tuc.v1";
 const BOARDKEY = "tuc.board.v1";
 const PRACKEY = "tuc.practice";
+const HOSTKEY = "tuc.host";
+// A word that unlocks the host controls on a device, remembered after that.
+// It is in the page source, so it stops the curious, not the determined.
+const HOST_CODE = "gravy";
+let IS_HOST = false;
+function loadHost() { try { IS_HOST = localStorage.getItem(HOSTKEY) === "1"; } catch (e) {} }
+function setHost(v) { IS_HOST = v; try { localStorage.setItem(HOSTKEY, v ? "1" : "0"); } catch (e) {} }
 // Game mode is the default: one run, no going back. Practice mode is a
 // per-device switch on the board screen, for trying rounds out beforehand.
 let PRACTICE = false;
@@ -1970,6 +1982,7 @@ function murView() {
 }
 
 /* =================================================  host / TV  ======= */
+let CLAIMBAD = false;
 let ENTRY = 1, OPEN_P = true, OPEN_S = true, FOCUS_P = false, MODE = "ready";
 // Medals, not scores: gold 10, silver 5, bronze 3, awarded each round.
 const MEDAL = { 1: 10, 2: 5, 3: 3 };
@@ -2030,10 +2043,15 @@ function boardView() {
 
       <div class="row" style="margin-top:6px">
         <span class="tag">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")}</span>
-        <button class="btn ghost" id="prev">&larr;</button><button class="btn ghost" id="next">&rarr;</button>
+        ${IS_HOST ? `<button class="btn ghost" id="prev">&larr;</button><button class="btn ghost" id="next">&rarr;</button>` : ""}
       </div>
-      ${SHOWANS ? `<div class="anspanel"><div class="anshd">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")} &mdash; the answers</div>${answersFor(ENTRY)}</div>` : ""}
-      ${FB.on ? `<div class="hostbar">
+      ${IS_HOST ? "" : `<div class="claim">
+        <input id="hcode" placeholder="Host code" autocomplete="off" maxlength="20">
+        <button class="btn ghost" id="hclaim">Claim host</button>
+        ${CLAIMBAD ? `<span class="muted" style="font-size:.85rem">Not that one.</span>` : ""}
+      </div>`}
+      ${IS_HOST && SHOWANS ? `<div class="anspanel"><div class="anshd">Round ${ENTRY} &middot; ${esc((ROUNDS.find(r => r.n === ENTRY) || {}).name || "")} &mdash; the answers</div>${answersFor(ENTRY)}</div>` : ""}
+      ${IS_HOST && FB.on ? `<div class="hostbar">
         <div class="phase">Round ${ENTRY} is <b>${G.phase === "running" ? "running" : G.phase === "open" ? "open — waiting on ready" : "not open yet"}</b></div>
         <div class="row">
           <button class="btn${G.phase === "waiting" ? "" : " ghost"}" id="hRelease" style="flex:1">Release round ${ENTRY}</button>
@@ -2064,12 +2082,20 @@ function boardView() {
 
       <div class="row end" style="margin-top:14px">
         <label class="modesw"><input type="checkbox" id="prac"${PRACTICE ? " checked" : ""}> Practice mode on this phone</label>
+        ${IS_HOST ? `<button class="btn ghost" id="unhost">Stop being host</button>` : ""}
         <button class="btn ghost" id="back">Back to the game</button>
       </div>
     </div>`;
 
-  document.getElementById("prev").onclick = () => { ENTRY = Math.max(1, ENTRY - 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
-  document.getElementById("next").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
+  const nav = id => document.getElementById(id);
+  if (nav("prev")) nav("prev").onclick = () => { ENTRY = Math.max(1, ENTRY - 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
+  if (nav("next")) nav("next").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetGame({ round: ENTRY, phase: "waiting" }); render(); };
+  if (nav("hclaim")) nav("hclaim").onclick = () => {
+    const v = (document.getElementById("hcode").value || "").trim().toLowerCase();
+    if (v === HOST_CODE) { setHost(true); CLAIMBAD = false; } else CLAIMBAD = true;
+    render();
+  };
+  if (nav("hcode")) nav("hcode").onkeydown = e => { if (e.key === "Enter") nav("hclaim").click(); };
   const hb = id => document.getElementById(id);
   if (hb("hRelease")) hb("hRelease").onclick = () => fbSetGame({ round: ENTRY, phase: "open" });
   if (hb("hStart")) hb("hStart").onclick = () => fbSetGame({ round: ENTRY, phase: "running", startAt: Date.now() });
@@ -2119,6 +2145,7 @@ function boardView() {
     BOARD.forEach(p => p.ready = false); saveBoard();
     countIn(() => render());
   };
+  const uh = document.getElementById("unhost"); if (uh) uh.onclick = () => { setHost(false); render(); };
   const pr = document.getElementById("prac"); if (pr) pr.onchange = e => { setPractice(e.target.checked); render(); };
   document.getElementById("back").onclick = () => { location.hash = ""; go("home"); };
 }
@@ -2324,7 +2351,7 @@ function render() {
 }
 
 async function boot() {
-  load(); loadBoard(); loadPractice();
+  load(); loadBoard(); loadPractice(); loadHost();
   window.addEventListener("hashchange", () => { stopAll(); render(); });
   render();
   if (await fbInit()) { startWatching(); render(); }
