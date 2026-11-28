@@ -181,7 +181,7 @@ table.grid { border-collapse: collapse; width: 100%; min-width: 440px; font-vari
 table.grid th, table.grid td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--line); }
 table.grid thead th { font-family: var(--display); font-size: 1.05rem; color: var(--muted); font-weight: 400; letter-spacing: .04em; }
 table.grid thead th.played { color: var(--gold); }
-table.grid .who { text-align: left; font-weight: 700; white-space: nowrap; padding-right: 4px; }
+table.grid .who { text-align: left; font-weight: 700; white-space: nowrap; padding-left: 4px; }
 table.grid .pos { width: 2rem; font-size: 1.05rem; }
 table.grid .tot { font-family: var(--display); font-size: 1.5rem; }
 table.grid tr.lead .tot { color: var(--gold); }
@@ -1181,18 +1181,19 @@ function boardView() {
       <div class="tablewrap">
         <table class="grid">
           <thead><tr>
+            <th class="pos"></th><th class="who">Player</th>
             ${ROUNDS.map(r => `<th class="${r.n === ENTRY ? "open" : played(r.n) ? "played" : ""}" title="${esc(r.name)}">${r.n}</th>`).join("")}
-            <th class="tot">Total</th><th class="pos"></th><th class="who">Player</th></tr></thead>
+            <th class="tot">Total</th></tr></thead>
           <tbody>${rows.map((p, i) => `
             <tr${i === 0 && ptot(p) > 0 ? ' class="lead"' : ""}>
+              <td class="pos">${ptot(p) > 0 ? (marks[i] || i + 1) : ""}</td>
+              <td class="who">${esc(p.nm)}</td>
               ${ROUNDS.map(r => {
                 if (p.s && p.s[r.n] != null) return `<td class="${r.n === ENTRY ? "opencol" : ""}">${p.s[r.n]}</td>`;
                 if (r.n === ENTRY) return `<td class="opencol"><button class="rtick${p.ready ? " on" : ""}" data-rdy="${BOARD.indexOf(p)}" aria-pressed="${!!p.ready}" aria-label="${esc(p.nm)} ready">${p.ready ? "✓" : ""}</button></td>`;
                 return `<td><span class="dash">&middot;</span></td>`;
               }).join("")}
               <td class="tot">${ptot(p)}</td>
-              <td class="pos">${ptot(p) > 0 ? (marks[i] || i + 1) : ""}</td>
-              <td class="who">${esc(p.nm)}</td>
             </tr>`).join("")}</tbody>
         </table>
       </div>
