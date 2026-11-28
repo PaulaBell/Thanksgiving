@@ -187,6 +187,9 @@ table.grid .tot { font-family: var(--display); font-size: 1.5rem; }
 table.grid tr.lead .tot { color: var(--gold); }
 table.grid .dash { color: var(--line); }
 .lede { margin: 6px 0 4px; }
+.hosts { margin: 2px 0 0; color: var(--muted); font-weight: 600; font-size: .95rem; }
+.hosts b { color: var(--gold); font-weight: 700; }
+@media (min-width: 820px) { .boardmode .hosts { font-size: 1.3rem; } }
 /* Ready ticks, inside the open round's column */
 table.grid thead th.open { color: var(--onAccent); background: var(--cran); border-radius: 6px 6px 0 0; }
 table.grid td.opencol { background: color-mix(in srgb, var(--cran) 12%, transparent); }
@@ -1169,6 +1172,7 @@ function boardView() {
   app.innerHTML = `
     <div class="board">
       ${mast("Standings")}
+      <p class="hosts">Hosted by <b>Lucas</b> and <b>Mary</b></p>
       ${rows.length ? `
       <div class="tablewrap">
         <table class="grid">
