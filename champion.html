@@ -141,6 +141,23 @@ table.grid .tot { font-family: var(--display); font-size: 1.5rem; }
 table.grid tr.lead .tot { color: var(--gold); }
 table.grid .dash { color: var(--line); }
 .lede { margin: 6px 0 4px; }
+/* Ready check */
+.readybar { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 12px; }
+.readyhd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.rcount { font-family: var(--display); font-size: 1.5rem; color: var(--muted); }
+.rcount.all { color: var(--green); }
+.readys { display: flex; flex-wrap: wrap; gap: 8px; }
+.rchip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel2);
+  color: var(--muted); border-radius: 99px; padding: 9px 16px 9px 9px; font-weight: 700; font-size: 1rem; }
+.rchip .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--line);
+  display: grid; place-items: center; font-size: .82rem; line-height: 1; }
+.rchip.on { color: var(--ink); border-color: var(--green); }
+.rchip.on .dot { background: var(--green); color: var(--onAccent); box-shadow: none; }
+@media (min-width: 820px) {
+  .boardmode .rchip { font-size: 1.3rem; padding: 12px 22px 12px 12px; }
+  .boardmode .rchip .dot { width: 28px; height: 28px; font-size: 1rem; }
+  .boardmode .rcount { font-size: 2rem; }
+}
 .modesw { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-size: .88rem; font-weight: 600; color: var(--muted); cursor: pointer; }
 .modesw input { width: 18px; height: 18px; accent-color: var(--cran); }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
@@ -244,7 +261,7 @@ function saveBoard() { try { localStorage.setItem(BOARDKEY, JSON.stringify(BOARD
 function loadBoard() {
   try {
     const o = JSON.parse(localStorage.getItem(BOARDKEY));
-    if (Array.isArray(o)) BOARD = o.map(p => ({ nm: p.nm, s: p.s || {} }));
+    if (Array.isArray(o)) BOARD = o.map(p => ({ nm: p.nm, s: p.s || {}, ready: !!p.ready }));
   } catch (e) {}
 }
 
@@ -897,6 +914,21 @@ function boardView() {
       </details>
 
       ${BOARD.length ? `
+      <div class="readybar">
+        <div class="readyhd">
+          <span class="tag">Ready check &mdash; round ${ENTRY}</span>
+          <span class="rcount ${BOARD.every(p => p.ready) ? "all" : ""}">${BOARD.filter(p => p.ready).length} of ${BOARD.length}</span>
+        </div>
+        <div class="readys">${BOARD.map((p, i) =>
+          `<button class="rchip${p.ready ? " on" : ""}" data-rdy="${i}" aria-pressed="${!!p.ready}">
+            <span class="dot">${p.ready ? "✓" : ""}</span>${esc(p.nm)}
+          </button>`).join("")}</div>
+        <div class="row" style="margin-top:10px">
+          ${BOARD.every(p => p.ready) ? `<button class="btn gold" id="countin" style="width:auto">Count everyone in</button>` : ""}
+          <button class="btn ghost" id="clearready">Clear</button>
+        </div>
+      </div>
+
       <details id="ds" ${OPEN_S ? "open" : ""}>
         <summary>Enter scores</summary>
         <div class="rsel">${ROUNDS.map(r => `<button class="${r.n === ENTRY ? "on" : ""}${played(r.n) ? " full" : ""}" data-r="${r.n}">${r.n}</button>`).join("")}</div>
@@ -921,7 +953,7 @@ function boardView() {
   const addP = () => {
     const nm = document.getElementById("bn").value.trim().slice(0, 16);
     if (!nm || BOARD.some(p => p.nm.toLowerCase() === nm.toLowerCase())) return;
-    BOARD.push({ nm, s: {} }); saveBoard(); FOCUS_P = true; render();
+    BOARD.push({ nm, s: {}, ready: false }); saveBoard(); FOCUS_P = true; render();
   };
   document.getElementById("badd").onclick = addP;
   document.getElementById("bn").onkeydown = e => { if (e.key === "Enter") addP(); };
@@ -941,6 +973,17 @@ function boardView() {
     saveBoard();
     if (ENTRY < TOTAL_ROUNDS) ENTRY++;
     render();
+  };
+  app.querySelectorAll("[data-rdy]").forEach(b => b.onclick = () => {
+    const p = BOARD[+b.dataset.rdy];
+    p.ready = !p.ready; saveBoard(); render();
+  });
+  const cr = document.getElementById("clearready");
+  if (cr) cr.onclick = () => { BOARD.forEach(p => p.ready = false); saveBoard(); render(); };
+  const ci = document.getElementById("countin");
+  if (ci) ci.onclick = () => {
+    BOARD.forEach(p => p.ready = false); saveBoard();
+    countIn(() => render());
   };
   document.getElementById("prac").onchange = e => { setPractice(e.target.checked); render(); };
   document.getElementById("back").onclick = () => { location.hash = ""; go("home"); };
