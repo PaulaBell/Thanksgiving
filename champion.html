@@ -80,6 +80,15 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 .dots i.on { background: var(--gold); }
 .dots i.now { background: var(--cran); transform: scale(1.4); }
 
+/* Memory pads */
+.mstate { font-family: var(--display); font-size: 1.6rem; text-align: center; color: var(--muted); letter-spacing: .06em; }
+.pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; aspect-ratio: 1; max-width: 100%; touch-action: manipulation; }
+.pad { border: 0; border-radius: 16px; padding: 0; min-width: 0; display: grid; place-items: center;
+  background: var(--pb); color: var(--pi); font-family: var(--display); font-size: clamp(1.1rem, 6vw, 1.9rem);
+  letter-spacing: .04em; opacity: .62; transition: opacity .09s, transform .09s, background-color .09s; }
+.pad.lit { background: var(--po); opacity: 1; transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .pad { transition: opacity .09s, background-color .09s } .pad.lit { transform: none } }
+
 /* Between rounds / total */
 .done { text-align: center; display: flex; flex-direction: column; gap: 16px; align-items: center; }
 .done .tick { font-family: var(--display); font-size: 3.4rem; color: var(--green); line-height: 1; }
@@ -129,7 +138,8 @@ const ROUNDS = [
   { n: 1,  id: "trivia",   name: "Trivia",              built: true,
     rules: ["10 questions, four answers each", "20 seconds a question", "Most right wins, your time splits a tie"],
     together: true },
-  { n: 2,  id: "memory",   name: "Memory",              built: false },
+  { n: 2,  id: "memory",   name: "Memory",              built: true,
+    rules: ["Four pads light up in a sequence", "Tap them back in the same order", "It gets one longer each time you get it right", "One slip and the round is over"] },
   { n: 3,  id: "riddles",  name: "Riddles",             built: false },
   { n: 4,  id: "catch",    name: "Pumpkin Pie Catch",   built: false },
   { n: 5,  id: "scramble", name: "Scramble",            built: false },
@@ -257,7 +267,6 @@ function betweenScreen() {
     <div class="card done">
       <div class="tick">&#10003;</div>
       <h2>Round ${n} done</h2>
-      <p class="muted">No score, no hints, nothing to report. That's the whole idea.</p>
       ${nxt ? (nxt.built
         ? `<button class="btn" id="next">On to round ${nxt.n}: ${esc(nxt.name)}</button>`
         : `<div class="wip">Round ${nxt.n}, ${esc(nxt.name)}, isn't built yet. You're up to date.</div>`)
@@ -285,6 +294,7 @@ function finalScreen() {
 /* ====================================================  round: 1  ===== */
 function startRound(r) {
   if (r.id === "trivia") return triviaStart(r);
+  if (r.id === "memory") return memoryStart(r);
 }
 
 const Q_SECS = 20;
@@ -339,6 +349,86 @@ function triviaView() {
   });
 }
 
+/* ====================================================  round: 2  ===== */
+const PADS = [
+  { w: "TURKEY",  bg: "#A8332E", on: "#E8615A", ink: "#FFF4F0" },
+  { w: "PUMPKIN", bg: "#C96F14", on: "#FBA03C", ink: "#2A1704" },
+  { w: "GRAVY",   bg: "#55381F", on: "#8A5F36", ink: "#F7EADC" },
+  { w: "PIE",     bg: "#C2A22F", on: "#F3D561", ink: "#2A2204" },
+];
+const START_LEN = 3, PAD_PTS = 12;
+
+function memoryStart(r) {
+  S.q = { r, seq: [Math.floor(Math.random() * 4), Math.floor(Math.random() * 4), Math.floor(Math.random() * 4)],
+    level: START_LEN, done: 0, step: 0, phase: "show", lit: -1, dead: false };
+  S.view = "memory";
+  render();
+  playSeq();
+}
+function padPaint() {
+  const q = S.q;
+  if (!q) return;
+  app.querySelectorAll(".pad").forEach((el, i) => el.classList.toggle("lit", q.lit === i));
+  const st = app.querySelector("#mstate");
+  if (st) st.textContent = q.phase === "show" ? "Watch" : "Your turn";
+}
+function playSeq() {
+  const q = S.q;
+  q.phase = "show"; q.step = 0; q.lit = -1;
+  padPaint();
+  const on = Math.max(260, 620 - (q.level - START_LEN) * 32);
+  const gap = Math.max(100, 230 - (q.level - START_LEN) * 12);
+  let i = 0;
+  const step = () => {
+    if (!S.q || S.q !== q) return;
+    if (i >= q.seq.length) { q.phase = "input"; q.lit = -1; padPaint(); return; }
+    q.lit = q.seq[i]; padPaint();
+    later(() => {
+      if (!S.q || S.q !== q) return;
+      const repeat = q.seq[i] === q.seq[i + 1];
+      q.lit = -1; padPaint(); i++;
+      later(step, repeat ? Math.round(gap * 2.4) : gap);
+    }, on);
+  };
+  later(step, 650);
+}
+function padTap(i) {
+  const q = S.q;
+  if (!q || q.phase !== "input" || q.dead) return;
+  q.lit = i; padPaint();
+  later(() => { if (S.q === q && q.phase === "input") { q.lit = -1; padPaint(); } }, 160);
+  if (i !== q.seq[q.step]) {
+    q.dead = true; q.phase = "over";
+    stopAll();
+    later(() => finishRound(q.r.n, Math.max(0, (q.done - 2) * PAD_PTS)), 700);
+    const st = app.querySelector("#mstate");
+    if (st) st.textContent = "Round over";
+    return;
+  }
+  q.step++;
+  if (q.step >= q.seq.length) {
+    q.done = q.level;
+    q.level++;
+    q.seq.push(Math.floor(Math.random() * 4));
+    q.phase = "show";
+    padPaint();
+    const lv = app.querySelector("#mlevel");
+    if (lv) lv.textContent = q.seq.length;
+    later(() => { if (S.q === q) playSeq(); }, 550);
+  }
+}
+function memoryView() {
+  const q = S.q;
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Memory</span><span class="tag">Length <b id="mlevel">${q.seq.length}</b></span></div>
+    <div class="mstate" id="mstate">Watch</div>
+    <div class="pads">${PADS.map((p, i) =>
+      `<button class="pad" data-p="${i}" style="--pb:${p.bg};--po:${p.on};--pi:${p.ink}" aria-label="${p.w}"><span>${p.w}</span></button>`).join("")}</div>
+    <p class="muted" style="font-size:.88rem;text-align:center">One slip and that's the round.</p>`;
+  app.querySelectorAll(".pad").forEach(b => b.onclick = () => padTap(+b.dataset.p));
+  padPaint();
+}
+
 /* =================================================  host / TV  ======= */
 function boardView() {
   const rows = BOARD.slice().sort((a, b) => b.pts - a.pts);
@@ -383,6 +473,7 @@ function render() {
   if ((location.hash || "").replace("#", "") === "board") return boardView();
   const v = S.view;
   if (v === "trivia" && S.q) return triviaView();
+  if (v === "memory" && S.q) return memoryView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
   if (!S.name) return nameScreen();
