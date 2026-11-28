@@ -2342,7 +2342,7 @@ function render() {
   if (v === "final") return finalScreen();
   if (FB.on && !FB.uid && !S.solo) return signInScreen();
   if (!S.name) return nameScreen();
-  if (hosted()) {
+  if (hosted() && S.name) {
     const r = ROUNDS.find(x => x.n === G.round);
     if (didRound(G.round)) return waitScreen("Round " + G.round + " done", "Sit tight. " + (ROUNDS.find(x => x.n === G.round + 1) ? "The host will release round " + (G.round + 1) + " shortly." : "That's the last one."));
     if (G.phase === "open" && r && r.built) return readyScreen(r);
@@ -2375,7 +2375,8 @@ function startWatching() {
         // a new round opening clears my own tick; only I may write my row
         if (G.phase === "open" && !didRound(G.round)) fbPush({ ready: false });
         // the host has started it: count in and go, unless I am already playing
-        if (G.phase === "running" && !didRound(G.round) && S.view !== "running") {
+        // never drag someone into a round before they have registered
+        if (G.phase === "running" && S.name && !didRound(G.round) && S.view !== "running") {
           const r = ROUNDS.find(x => x.n === G.round);
           if (r && r.built) { S.at = G.round; S.view = "running"; countIn(() => startRound(r)); return; }
         }
