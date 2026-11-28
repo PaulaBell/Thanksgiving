@@ -2140,7 +2140,7 @@ const FB = {
     messagingSenderId: "788091836904",
     appId: "1:788091836904:web:6d88ad2326b39d53a16c5d",
   },
-  on: false, db: null, uid: null, who: "", err: "", signInErr: "", watching: false,
+  on: false, db: null, uid: null, who: "", err: "", signInErr: "", watching: false, anonOff: false,
 };
 const IDKEY = "tuc.id";
 function myId() {
@@ -2173,6 +2173,15 @@ async function fbInit() {
       });
       setTimeout(() => { if (!done) { done = true; res(); } }, 5000);
     });
+    // Nobody wants a sign-in screen at a dinner table. If the project allows
+    // anonymous sign-in, everyone gets an identity without noticing; the rules
+    // still see a real signed-in user. Google stays as the fallback.
+    if (!FB.uid) {
+      try {
+        const cred = await firebase.auth().signInAnonymously();
+        FB.uid = cred.user.uid; FB.who = "";
+      } catch (e) { FB.anonOff = true; }
+    }
     return true;
   } catch (e) { FB.err = (e && e.code) || "failed"; return false; }
 }
