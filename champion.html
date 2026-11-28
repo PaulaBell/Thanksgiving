@@ -33,6 +33,7 @@ h2 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-heig
 p { margin: 0; line-height: 1.55; }
 .muted { color: var(--muted); }
 .tag { font-family: var(--display); font-size: 1rem; letter-spacing: .1em; color: var(--muted); }
+.live { font-family: var(--display); font-size: 1.35rem; color: var(--gold); letter-spacing: 0; font-variant-numeric: tabular-nums; }
 button { font: inherit; cursor: pointer; }
 button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .btn { border: 0; border-radius: 10px; padding: 16px 24px; font-weight: 700; font-size: 1.05rem;
@@ -98,6 +99,19 @@ input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; fon
 #pie .cut { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 #pie .cut.prev { stroke-dasharray: 5 4; opacity: .65; }
 .pierow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: .95rem; }
+
+/* Find a word */
+.fwgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; touch-action: none;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+.fwc { aspect-ratio: 1; border: 0; border-radius: 4px; background: transparent; color: var(--ink); min-width: 0;
+  font-family: var(--display); font-size: clamp(.8rem, 3.4vw, 1.15rem); padding: 0; }
+.fwc.pick { background: var(--gold); color: var(--onAccent); }
+.fwc.hit { background: var(--green); color: var(--onAccent); }
+.fwc.hit.pick { background: var(--gold); }
+.fwgrid.bad .fwc.pick { background: var(--cran); }
+.fwlist { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-family: var(--display);
+  font-size: 1.05rem; letter-spacing: .05em; }
+.fww.got { color: var(--muted); text-decoration: line-through; }
 
 /* Emoji feast */
 .pairs { display: flex; flex-direction: column; gap: 8px; }
@@ -286,7 +300,8 @@ const ROUNDS = [
     rules: ["Three turkeys hidden in the hay", "Every empty hole says how far to the nearest one", "Counting up, down, left and right, never diagonally", "Three minutes, and every dig past nine costs you"] },
   { n: 7,  id: "emoji",    name: "Emoji Feast",         built: true,
     rules: ["Six dishes written in emoji", "Eight words to choose from, so two are duds", "Tap a word to place it, tap it again to take it back", "Ninety seconds, then submit. It won't tell you how you did"] },
-  { n: 8,  id: "findword", name: "Find a Word",         built: false },
+  { n: 8,  id: "findword", name: "Find a Word",         built: true,
+    rules: ["Eight words hidden in the letters", "Any direction, including backwards and diagonal", "Drag across a word, or tap the first and last letter", "Three minutes"] },
   { n: 9,  id: "spot",     name: "Spot the Difference", built: false },
   { n: 10, id: "murdoku",  name: "Who Killed the Turkey", built: false },
 ];
@@ -457,6 +472,7 @@ function startRound(r) {
   if (r.id === "scramble") return scramStart(r);
   if (r.id === "hunt") return huntStart(r);
   if (r.id === "emoji") return emojiStart(r);
+  if (r.id === "findword") return fwStart(r);
 }
 
 const STOP = ["the", "a", "an", "my", "of", "is", "it", "are", "there"];
@@ -844,7 +860,7 @@ function pickKind() {
 function catchView() {
   const q = S.q;
   app.innerHTML = `
-    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Pie Catch</span><span class="tag" id="csecs">${CATCH_SECS}</span></div>
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Pie Catch</span><span class="tag"><span class="live" id="cpts">0</span> &middot; <b id="csecs">${CATCH_SECS}</b>s</span></div>
     <div class="meter"><div class="track"><div class="fill" id="cfill" style="width:100%"></div></div></div>
     <div id="arena"><canvas id="cv"></canvas></div>
     <p class="muted" style="font-size:.86rem;text-align:center">🥧 2 &nbsp; 🍰 5 &nbsp; 🏆 20 &nbsp; 🥦 −10</p>`;
@@ -925,6 +941,8 @@ function catchView() {
       ctx.globalAlpha = 1;
     }
     const secs = document.getElementById("csecs"), fill = document.getElementById("cfill");
+    const live = document.getElementById("cpts");
+    if (live) live.textContent = Math.max(0, Math.min(100, Math.round(q.pts * 0.75)));
     if (secs) secs.textContent = Math.max(0, Math.ceil(CATCH_SECS - el / 1000));
     if (fill) { const left = 1 - prog; fill.style.width = (left * 100) + "%"; fill.style.background = left > .5 ? "var(--green)" : left > .25 ? "var(--gold)" : "var(--cran)"; }
     q.raf = requestAnimationFrame(frame);
@@ -940,7 +958,7 @@ const WORDS = [
   { w: "FAMILY",   c: "You don't get to pick them" },
   { w: "HEALTH",   c: "You only notice it once it's gone" },
   { w: "TRAVEL",   c: "The only thing you buy that leaves you richer" },
-  { w: "LUCAS AND MARY", c: "The two who did all the work today" },
+  { w: "LUCAS AND MARY", c: "Our Wonderful Hosts!" },
 ];
 const SCRAM_SECS = 60;
 
@@ -1024,7 +1042,7 @@ function scramView() {
   }).join("");
   const tray = q.tiles.filter(t => t.at === null);
   app.innerHTML = `
-    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Scramble</span><span class="tag">${q.i + 1} / ${q.items.length}</span></div>
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Scramble</span><span class="tag">${q.i + 1} / ${q.items.length} &middot; <span class="live">${Math.round(q.earned)}</span></span></div>
     <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (SCRAM_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
     <div class="qbox">
       <div class="theme">Five things we give thanks for</div>
@@ -1138,6 +1156,8 @@ function huntTick() {
     if (q.ms <= 0) { clearInterval(iv); huntEnd(false); }
   }, 250);
 }
+// what the round is worth right now, so the cost of another dig is visible
+const huntWorth = () => Math.max(20, 100 - Math.max(0, S.q.digs - PAR) * 4);
 function huntEnd(all) {
   const q = S.q;
   stopAll();
@@ -1170,7 +1190,7 @@ function huntView() {
     return `<button class="bale dug" disabled aria-label="${d} away" style="color:var(--${heatOf(d)[0]})">${d}</button>`;
   }).join("");
   app.innerHTML = `
-    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Turkey Hunt</span><span class="tag">Digs <b>${q.digs}</b> &middot; par ${PAR}</span></div>
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Turkey Hunt</span><span class="tag">Digs <b>${q.digs}</b> &middot; <span class="live">${huntWorth()}</span></span></div>
     <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (HUNT_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
     <div class="field8">${cells}</div>
     <div class="hint" aria-live="polite">${q.msg}</div>
@@ -1247,6 +1267,146 @@ function emojiView() {
     render();
   });
   document.getElementById("submit").onclick = () => emojiEnd();
+}
+
+/* ====================================================  round: 8  ===== */
+const FW_WORDS = ["TURKEY", "PUMPKIN", "NOVEMBER", "THANKFUL", "FEAST", "PARADE", "AUTUMN", "GOBBLE"];
+const FW_N = 10, FW_SECS = 180;
+const DIRS8 = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+
+function buildGrid(words, N) {
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const g = Array.from({ length: N }, () => Array(N).fill(""));
+    let ok = true;
+    for (const w of shuffle(words.slice())) {
+      let placed = false;
+      for (let t = 0; t < 400 && !placed; t++) {
+        const [dr, dc] = DIRS8[Math.floor(Math.random() * 8)];
+        const r0 = Math.floor(Math.random() * N), c0 = Math.floor(Math.random() * N);
+        const r1 = r0 + dr * (w.length - 1), c1 = c0 + dc * (w.length - 1);
+        if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
+        let fits = true;
+        for (let i = 0; i < w.length; i++) {
+          const ch = g[r0 + dr * i][c0 + dc * i];
+          if (ch && ch !== w[i]) { fits = false; break; }
+        }
+        if (!fits) continue;
+        for (let i = 0; i < w.length; i++) g[r0 + dr * i][c0 + dc * i] = w[i];
+        placed = true;
+      }
+      if (!placed) { ok = false; break; }
+    }
+    if (!ok) continue;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!g[r][c]) g[r][c] = A[Math.floor(Math.random() * 26)];
+    return g;
+  }
+  return null;
+}
+function fwStart(r) {
+  const g = buildGrid(FW_WORDS, FW_N);
+  S.q = { r, g, found: [], hits: new Set(), a: null, bsel: null, ms: FW_SECS * 1000, bad: false };
+  S.view = "findword";
+  render();
+  fwTick();
+}
+function fwTick() {
+  const q = S.q;
+  const iv = every(() => {
+    if (!S.q || S.q !== q) return;
+    q.ms -= 250;
+    const fill = app.querySelector(".meter .fill"), secs = app.querySelector(".meter .secs");
+    const f = Math.max(0, q.ms / (FW_SECS * 1000));
+    if (fill) { fill.style.width = (f * 100) + "%"; fill.style.background = f > .5 ? "var(--green)" : f > .25 ? "var(--gold)" : "var(--cran)"; }
+    if (secs) secs.textContent = Math.max(0, Math.ceil(q.ms / 1000));
+    if (q.ms <= 0) { clearInterval(iv); fwEnd(); }
+  }, 250);
+}
+function fwEnd() {
+  const q = S.q;
+  stopAll();
+  finishRound(q.r.n, 100 * q.found.length / FW_WORDS.length, { found: q.found.length, of: FW_WORDS.length });
+}
+// the straight run of cells between two points, or null if it isn't straight
+function fwLine(a, b) {
+  const r0 = Math.floor(a / FW_N), c0 = a % FW_N, r1 = Math.floor(b / FW_N), c1 = b % FW_N;
+  const dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0);
+  const len = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0)) + 1;
+  if (!(r0 === r1 || c0 === c1 || Math.abs(r1 - r0) === Math.abs(c1 - c0))) return null;
+  const out = [];
+  for (let i = 0; i < len; i++) out.push((r0 + dr * i) * FW_N + (c0 + dc * i));
+  return out;
+}
+function fwTry(a, b) {
+  const q = S.q;
+  const line = fwLine(a, b);
+  q.a = null; q.bsel = null;
+  if (!line || line.length < 3) { render(); return; }
+  const s = line.map(i => q.g[Math.floor(i / FW_N)][i % FW_N]).join("");
+  const hit = FW_WORDS.find(w => !q.found.includes(w) && (w === s || w === [...s].reverse().join("")));
+  if (hit) {
+    q.found.push(hit);
+    line.forEach(i => q.hits.add(i));
+    q.bad = false;
+    if (q.found.length === FW_WORDS.length) { render(); later(() => fwEnd(), 700); return; }
+  } else q.bad = true;
+  render();
+  if (q.bad) later(() => { if (S.q === q) { q.bad = false; render(); } }, 400);
+}
+function fwView() {
+  const q = S.q;
+  const preview = q.a != null && q.bsel != null ? (fwLine(q.a, q.bsel) || []) : (q.a != null ? [q.a] : []);
+  const cells = [];
+  for (let i = 0; i < FW_N * FW_N; i++) {
+    const cls = (q.hits.has(i) ? " hit" : "") + (preview.includes(i) ? " pick" : "");
+    cells.push(`<button class="fwc${cls}" data-c="${i}">${q.g[Math.floor(i / FW_N)][i % FW_N]}</button>`);
+  }
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="tag">Round ${q.r.n} &middot; Find a Word</span><span class="tag">${q.found.length} / ${FW_WORDS.length}</span></div>
+    <div class="meter"><div class="track"><div class="fill" style="width:${(q.ms / (FW_SECS * 1000)) * 100}%"></div></div><span class="secs">${Math.ceil(q.ms / 1000)}</span></div>
+    <div class="fwgrid${q.bad ? " bad" : ""}" id="fwg">${cells.join("")}</div>
+    <div class="fwlist">${FW_WORDS.map(w => `<span class="fww${q.found.includes(w) ? " got" : ""}">${w}</span>`).join("")}</div>`;
+  const grid = document.getElementById("fwg");
+  const cellAt = e => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    return el && el.dataset && el.dataset.c != null ? +el.dataset.c : null;
+  };
+  // Repaint the selection by hand. Re-rendering mid-drag would replace the
+  // grid element under the pointer and the drag would die on the first move.
+  const paint = () => {
+    const line = q.a != null && q.bsel != null ? (fwLine(q.a, q.bsel) || [q.a]) : [];
+    app.querySelectorAll("[data-c]").forEach(el => el.classList.toggle("pick", line.includes(+el.dataset.c)));
+  };
+  // One pointer flow handles both dragging across a word and tapping its first
+  // and last letter. A separate click handler fought with this and broke tapping.
+  let dragging = false, startedAnchor = false;
+  grid.addEventListener("pointerdown", e => {
+    const c = cellAt(e);
+    if (c == null) return;
+    dragging = true;
+    grid.setPointerCapture(e.pointerId);
+    startedAnchor = q.a == null;
+    if (startedAnchor) q.a = c;
+    q.bsel = c;
+    paint();
+  });
+  grid.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const c = cellAt(e);
+    if (c == null || c === q.bsel) return;
+    q.bsel = c;
+    paint();
+  });
+  const up = e => {
+    if (!dragging) return;
+    dragging = false;
+    const c = cellAt(e) ?? q.bsel;
+    if (c != null && c !== q.a) fwTry(q.a, c);         // dragged across, or tapped the far end
+    else if (!startedAnchor) { q.a = null; q.bsel = null; paint(); }   // tapped it again: cancel
+    else { q.bsel = q.a; paint(); }                   // first letter chosen, waiting for the last
+  };
+  grid.addEventListener("pointerup", up);
+  grid.addEventListener("pointercancel", up);
 }
 
 /* =================================================  host / TV  ======= */
@@ -1376,6 +1536,7 @@ function render() {
   if (v === "scramble" && S.q) return scramView();
   if (v === "hunt" && S.q) return huntView();
   if (v === "emoji" && S.q) return emojiView();
+  if (v === "findword" && S.q) return fwView();
   if (v === "between") return betweenScreen();
   if (v === "final") return finalScreen();
   if (!S.name) return nameScreen();
