@@ -133,6 +133,9 @@ ol.ans li b { display: block; color: var(--ink); font-size: 1rem; }
 /* live sync + selfies */
 .synced { font-size: .84rem; font-weight: 700; color: var(--green); text-align: center; padding: 6px 0; }
 .synced.off { color: var(--muted); }
+.reloadbar { background: var(--gold); color: #1a1407; font-weight: 800; font-size: .86rem;
+  text-align: center; padding: 8px 12px; border-radius: 10px; margin: 0 0 10px; }
+.med.struck { opacity: .3; text-decoration: line-through; }
 .selfiebox { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; }
 .selfie { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
 .selfie.empty { display: grid; place-items: center; background: var(--panel2); font-size: 1.4rem; border-style: dashed; }
@@ -477,6 +480,7 @@ function finishRound(n, pts, extra) {
   fbPush({ ["r" + n]: { pts: S.results[n].pts, ms: took }, ready: false });
   if (hosted()) S.view = "waiting";
   go("between");
+  if (RELOADWHY) setTimeout(doReload, 1200);   // held back while the round was running
 }
 
 /* ======================================================  screens  ==== */
@@ -555,8 +559,21 @@ function nameScreen() {
   const ok = () => {
     const v = i.value.trim().slice(0, 16);
     if (!v) return;
+    let seat = slug(v);
+    // Someone of this name is already on the board. Either it is them on a
+    // second device - in which case they take their own row back, scores and
+    // all - or it is a different person, who needs a row of their own.
+    const taken = BOARDLIVE.find(p => p.id === seat);
+    if (taken && taken.owner && taken.owner !== FB.uid && seat !== mySeat()) {
+      const played = [...Array(TOTAL_ROUNDS)].map((_, k) => k + 1).filter(n => taken["r" + n]).length;
+      const mine = confirm(`There is already a ${taken.name || v} on the board` +
+        (played ? ` with ${played} round${played > 1 ? "s" : ""} played` : "") +
+        `.\n\nOK - that's me, this is my other device.\nCancel - different person, give me my own row.`);
+      if (!mine) { let k = 2; while (BOARDLIVE.some(p => p.id === seat + k)) k++; seat = seat + k; }
+    }
+    setSeat(seat);
     S.name = v; NAMEDRAFT = ""; save();
-    fbPush({ name: v, photo: S.photo || null });
+    fbPush({ name: v, photo: S.photo || null, owner: FB.uid || null });
     go("home");
   };
   document.getElementById("ok").onclick = ok;
@@ -2049,6 +2066,14 @@ function boardView() {
               ${ROUNDS.map(r => {
                 const m = p.medals && p.medals[r.n];
                 const open = r.n === ENTRY;
+                // host striking a round off: any score in the chosen column
+                // becomes a button, struck through while it is not counting
+                if (STRIKE && IS_HOST && live && r.n === ENTRY) {
+                  const raw = (BOARDLIVE.find(x => x.id === p.id) || {})["r" + r.n];
+                  if (!raw) return `<td class="opencol"><span class="dash">&middot;</span></td>`;
+                  const off = isVoid(p.id, r.n);
+                  return `<td class="opencol"><button class="rtick${off ? "" : " on"}" data-void="${esc(p.id)}:${r.n}" title="${raw.pts} points" aria-label="${esc(p.nm)} round ${r.n}">${off ? "&#10005;" : raw.pts}</button></td>`;
+                }
                 if (m) return `<td class="${open ? "opencol" : ""}"><span class="med">${marks[m - 1]}</span></td>`;
                 // played, but the host hasn't revealed that round yet.
                 // This is per player: asking whether ANYONE had played the
@@ -2095,7 +2120,10 @@ function boardView() {
         <div class="row">
           <button class="btn ghost" id="hNext">Next round &rarr;</button>
           <button class="btn ghost" id="hHold">Hold</button>
+          <button class="btn ghost" id="hReload">Reload everyone</button>
         </div>
+        ${STRIKE ? `<p class="muted" style="font-size:.82rem;margin:0"><b>Strike-off on.</b> Tap a score in column ${ENTRY} to stop it counting, tap again to restore it.</p>` : ""}
+        <div class="row"><button class="btn ghost${STRIKE ? " sel" : ""}" id="hStrike">${STRIKE ? "Done striking" : "Strike a round off"}</button></div>
         <p class="muted" style="font-size:.82rem;margin:0">Release it, they tap ready, then you start it and every phone begins together.</p>
       </div>` : ""}
 
@@ -2142,6 +2170,15 @@ function boardView() {
   if (hb("hStart")) hb("hStart").onclick = () => fbSetGame({ round: ENTRY, phase: "running", startAt: Date.now() });
   if (hb("hNext")) hb("hNext").onclick = () => { ENTRY = Math.min(TOTAL_ROUNDS, ENTRY + 1); fbSetGame({ round: ENTRY, phase: "open" }); render(); };
   if (hb("hHold")) hb("hHold").onclick = () => fbSetGame({ phase: "waiting" });
+  if (hb("hReload")) hb("hReload").onclick = () => fbSetGame({ reloadAt: Date.now() });
+  if (hb("hStrike")) hb("hStrike").onclick = () => { STRIKE = !STRIKE; render(); };
+  app.querySelectorAll("[data-void]").forEach(b => b.onclick = () => {
+    const key = b.dataset.void;
+    const list = (G.void || []).slice();
+    const i = list.indexOf(key);
+    if (i >= 0) list.splice(i, 1); else list.push(key);
+    fbSetGame({ void: list });
+  });
   if (hb("hAns")) hb("hAns").onclick = () => { SHOWANS = !SHOWANS; render(); };
   if (hb("hReveal")) hb("hReveal").onclick = () => {
     const r = G.revealed.slice();
@@ -2210,7 +2247,17 @@ const FB = {
   },
   on: false, db: null, uid: null, who: "", err: "", signInErr: "", watching: false, anonOff: false,
 };
+const BUILD = "2026-11-29-0043";       // bumped by bump.mjs; version.json must match
 const IDKEY = "tuc.id";
+const SEATKEY = "tuc.seat";        // which row on the board is mine
+
+// A player's row is keyed by their name, not by the browser. Last year the
+// same person on a second device became a second player and their scores
+// split in two. Keyed this way, any device that claims the name writes to
+// the same row.
+const slug = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 20) || "player";
+function mySeat() { try { return localStorage.getItem(SEATKEY) || ""; } catch (e) { return ""; } }
+function setSeat(v) { try { localStorage.setItem(SEATKEY, v); } catch (e) {} }
 function myId() {
   try {
     let v = localStorage.getItem(IDKEY);
@@ -2219,13 +2266,41 @@ function myId() {
   } catch (e) { return "p" + Math.random().toString(36).slice(2, 10); }
 }
 let BOARDLIVE = [];
+const LOADED = Date.now();
+let RELOADWHY = "";
+
+// A phone that loaded an old copy kept running it all night. Now it checks
+// for a new build and reloads itself - but never in the middle of a round.
+function wantReload(why) {
+  if (RELOADWHY) return;
+  RELOADWHY = why;
+  if (!S.q) return doReload();
+  render();                      // the banner shows; the reload waits for the round to end
+}
+function doReload() {
+  try { const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.toString()); }
+  catch (e) { location.reload(); }
+}
+async function checkBuild() {
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j && j.build && j.build !== BUILD) wantReload("a newer version of the game is ready");
+  } catch (e) {}
+}
 let NAMEDRAFT = "";
 // The host owns the flow. Every phone follows this doc.
 //   phase "waiting" nothing open yet
 //   phase "open"    round released, players tap ready
 //   phase "running" host has started it, phones begin
-let G = { round: 1, phase: "waiting", startAt: 0, revealed: [] };
+let G = { round: 1, phase: "waiting", startAt: 0, revealed: [], reloadAt: 0, void: [] };
+// "seat:round" entries the host has struck off, e.g. "mary:4". The score stays
+// on the row but stops counting, so a round played by mistake can be undone
+// without touching anyone's data.
+const isVoid = (seat, n) => (G.void || []).indexOf(seat + ":" + n) >= 0;
 let SHOWANS = false;
+let STRIKE = false;      // host is tapping scores to strike them off
 async function fbInit() {
   if (typeof firebase === "undefined") { FB.err = "offline"; return false; }
   try {
@@ -2282,11 +2357,21 @@ function shrink(file, px) {
     img.src = url;
   });
 }
-const pdoc = () => FB.db.collection("tuc_players").doc(FB.uid || myId());
+const pdoc = () => FB.db.collection("tuc_players").doc(mySeat() || FB.uid || myId());
 async function fbPush(patch) {
   if (!FB.on || !FB.uid) return;
-  try { await pdoc().set(Object.assign({ at: Date.now() }, patch), { merge: true }); }
-  catch (e) { FB.err = (e && e.code) || "write failed"; }
+  const body = Object.assign({ at: Date.now() }, patch);
+  try { await pdoc().set(body, { merge: true }); FB.err = ""; return; }
+  catch (e) {
+    // Rules that only allow a phone to write the document named after its own
+    // uid will refuse a name-keyed row. Fall back to the old scheme so the
+    // game still runs; firestore.rules in the repo lifts this.
+    if (e && e.code === "permission-denied" && mySeat() && mySeat() !== FB.uid) {
+      setSeat(FB.uid);
+      try { await pdoc().set(body, { merge: true }); FB.err = ""; return; } catch (e2) {}
+    }
+    FB.err = (e && e.code) || "write failed";
+  }
 }
 function fbWatchPlayers(cb) {
   if (!FB.on) return () => {};
@@ -2313,7 +2398,7 @@ function medalTable(players, revealed) {
   for (const r of ROUNDS) {
     if (revealed && revealed.indexOf(r.n) < 0) continue;
     const runners = players
-      .map(p => ({ id: p.id, res: p["r" + r.n] }))
+      .map(p => ({ id: p.id, res: isVoid(p.id, r.n) ? null : p["r" + r.n] }))
       .filter(x => x.res && typeof x.res.pts === "number")
       .sort((a, b) => b.res.pts - a.res.pts || (a.res.ms || 0) - (b.res.ms || 0));
     runners.forEach((x, i) => {
@@ -2360,7 +2445,16 @@ function answersFor(n) {
 const hosted = () => FB.on && FB.uid && !S.solo;
 const didRound = n => S.results[n] != null;
 
+function banner() {
+  if (!RELOADWHY) return "";
+  return `<div class="reloadbar">Updating &mdash; ${esc(RELOADWHY)}. This phone will reload when the round ends.</div>`;
+}
 function render() {
+  const out = render_();
+  if (RELOADWHY && app.firstChild) app.insertAdjacentHTML("afterbegin", banner());
+  return out;
+}
+function render_() {
   const onBoard = (location.hash || "").replace("#", "") === "board";
   app.classList.toggle("boardmode", onBoard);
   app.classList.toggle("compact", onBoard && BOARD.length > 6);
@@ -2403,6 +2497,9 @@ async function boot() {
   window.addEventListener("hashchange", () => { stopAll(); render(); });
   render();
   if (await fbInit()) { startWatching(); render(); }
+  checkBuild();
+  setInterval(checkBuild, 90000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkBuild(); });
 }
 
 // Listening before sign-in just collects permission errors, so wait.
@@ -2415,13 +2512,15 @@ function startWatching() {
   // Re-announce on every connect. A phone that already knows its name skips
   // registration, so without this a row deleted from the board never returns
   // and that player stays invisible.
-  if (S.name) fbPush({ name: S.name, photo: S.photo || null });
+  if (S.name) fbPush({ name: S.name, photo: S.photo || null, owner: FB.uid || null });
   fbWatchPlayers(list => { if (list) { BOARDLIVE = list; render(); } });
   {
     const onGame = g => {
       if (!g) return;
       const was = G.round + "/" + G.phase;
-      G = { round: g.round || 1, phase: g.phase || "waiting", startAt: g.startAt || 0, revealed: g.revealed || [] };
+      G = { round: g.round || 1, phase: g.phase || "waiting", startAt: g.startAt || 0, revealed: g.revealed || [],
+            reloadAt: g.reloadAt || 0, void: g.void || [] };
+      if (G.reloadAt > LOADED) wantReload("the host asked every phone to reload");
       ENTRY = G.round;
       if (was !== G.round + "/" + G.phase) {
         // a new round opening clears my own tick; only I may write my row

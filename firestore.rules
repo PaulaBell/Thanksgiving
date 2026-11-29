@@ -1,0 +1,24 @@
+// Thanksgiving Ultimate Champion - RULES FRAGMENT, NOT A WHOLE FILE.
+//
+// ⚠ Do not paste this over your existing rules. The farmtrack project shares
+// this database, and replacing its rules would lock that app out. Paste only
+// the two match blocks below, INSIDE your existing
+//   match /databases/{database}/documents { ... }
+// alongside the rules farmtrack already has.
+//
+// Why these are open to any signed-in user: the game is on a public URL with
+// anonymous sign-in, a player's row is keyed by their name so they can rejoin
+// from another device, and the host has to be able to clear a row that went
+// wrong. This is NOT a security boundary. Keep anything that matters out of
+// the tuc_ collections.
+//
+// After the party, delete the tuc_players documents: they hold guests' names
+// and selfies.
+
+    match /tuc_players/{seat} {
+      allow read, create, update, delete: if request.auth != null;
+    }
+
+    match /tuc_game/{doc} {
+      allow read, write: if request.auth != null;
+    }
